@@ -49,9 +49,8 @@ pub enum MatchCallTiming {
 
 const GBA_FRAMES_PER_SECOND: f64 = 59.7275;
 
-// Assumed range of time between soft resetting and loading the save.
+// Assumed earliest time between soft resetting and loading the save.
 const MIN_LOAD_SECONDS: f64 = 5.0;
-const MAX_LOAD_SECONDS: f64 = 40.0;
 
 // On load, the game stores the RTC minute plus 10, then rejects match calls until the RTC is 10 minutes past that.
 // Both checks compare whole RTC minutes, so each edge can land up to a minute early.
@@ -59,13 +58,17 @@ const MATCH_CALL_BLOCK_START_SECONDS: f64 = 10.0 * 60.0;
 const MATCH_CALL_BLOCK_END_SECONDS: f64 = 20.0 * 60.0;
 const RTC_MINUTE_SECONDS: f64 = 60.0;
 
-fn match_call_timing(held_advance: usize, battery: RtcBattery) -> MatchCallTiming {
+fn match_call_timing_at(
+    held_advance: usize,
+    battery: RtcBattery,
+    max_load_seconds: u16,
+) -> MatchCallTiming {
     if battery == RtcBattery::Dry {
         return MatchCallTiming::Possible;
     }
 
     let seconds_since_reset = held_advance as f64 / GBA_FRAMES_PER_SECOND;
-    let earliest_seconds_since_load = seconds_since_reset - MAX_LOAD_SECONDS;
+    let earliest_seconds_since_load = seconds_since_reset - f64::from(max_load_seconds);
     let latest_seconds_since_load = seconds_since_reset - MIN_LOAD_SECONDS;
 
     let is_never_blocked = latest_seconds_since_load
@@ -230,6 +233,7 @@ pub struct Egg3HeldOptions {
     pub has_roamer: bool,
     pub has_lightning_rod: bool,
     pub battery: RtcBattery,
+    pub max_load_seconds: u16,
     pub registered_trainers: Vec<PokeNavTrainer>,
     pub calibration: usize,
     pub min_redraw: usize,
@@ -274,6 +278,7 @@ fn generate_redraw_states(
         has_roamer: opts.has_roamer,
         has_lightning_rod: opts.has_lightning_rod,
         battery: opts.battery,
+        max_load_seconds: opts.max_load_seconds,
         filter_impossible_to_hit: opts.filter_impossible_to_hit,
         advance: 0,
         redraws: 0,
@@ -428,6 +433,7 @@ pub struct NoEggMatchCallOpts {
     max_advances: usize,
     has_lightning_rod: bool,
     battery: RtcBattery,
+    max_load_seconds: u16,
     has_roamer: bool,
     registered_trainers: Vec<PokeNavTrainer>,
     match_call_filter: Option<PokeNavTrainer>,
@@ -453,7 +459,8 @@ pub fn generate_no_egg_match_calls(opts: NoEggMatchCallOpts) -> Vec<NoEggMatchCa
         .skip(opts.initial_advances)
         .take(opts.max_advances.saturating_add(1))
         .map(|(advance, mut rng)| {
-            let match_call_timing = match_call_timing(advance, opts.battery);
+            let match_call_timing =
+                match_call_timing_at(advance, opts.battery, opts.max_load_seconds);
             let match_call = timed_match_call(
                 &mut rng,
                 match_call_timing,
@@ -484,6 +491,7 @@ struct GenerateStateOpts<'a> {
     has_roamer: bool,
     has_lightning_rod: bool,
     battery: RtcBattery,
+    max_load_seconds: u16,
     advance: usize,
     redraws: usize,
     filter_impossible_to_hit: bool,
@@ -515,7 +523,7 @@ fn generate_state(opts: &GenerateStateOpts) -> Option<Gen3HeldEggPid> {
     }
 
     let pid = (go.rand_max::<u16>(0xfffe) + 1) as u32 | ((trng.rand::<u16>() as u32) << 16);
-    let match_call_timing = match_call_timing(held_advance, opts.battery);
+    let match_call_timing = match_call_timing_at(held_advance, opts.battery, opts.max_load_seconds);
     let match_call = timed_match_call(
         &mut go,
         match_call_timing,
@@ -562,6 +570,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: true,
             battery,
+            max_load_seconds: 40,
             registered_trainers: register_all_trainers(),
             initial_advances,
             max_advances,
@@ -593,6 +602,7 @@ mod test {
             max_advances: 2,
             has_lightning_rod: true,
             battery,
+            max_load_seconds: 40,
             has_roamer: false,
             registered_trainers: register_all_trainers(),
             match_call_filter,
@@ -602,17 +612,23 @@ mod test {
     #[test]
     fn match_call_timing_boundaries() {
         let results = [
-            (32551, RtcBattery::Live),
-            (32552, RtcBattery::Live),
-            (38225, RtcBattery::Live),
-            (38226, RtcBattery::Live),
-            (68387, RtcBattery::Live),
-            (68388, RtcBattery::Live),
-            (74062, RtcBattery::Live),
-            (74063, RtcBattery::Live),
-            (50000, RtcBattery::Dry),
+            (32551, RtcBattery::Live, 40),
+            (32552, RtcBattery::Live, 40),
+            (38225, RtcBattery::Live, 40),
+            (38226, RtcBattery::Live, 40),
+            (68387, RtcBattery::Live, 40),
+            (68388, RtcBattery::Live, 40),
+            (74062, RtcBattery::Live, 40),
+            (74063, RtcBattery::Live, 40),
+            (41211, RtcBattery::Live, 90),
+            (41212, RtcBattery::Live, 90),
+            (77048, RtcBattery::Live, 90),
+            (77049, RtcBattery::Live, 90),
+            (50000, RtcBattery::Dry, 40),
         ]
-        .map(|(held_advance, battery)| match_call_timing(held_advance, battery));
+        .map(|(held_advance, battery, max_load_seconds)| {
+            match_call_timing_at(held_advance, battery, max_load_seconds)
+        });
 
         let expected = [
             MatchCallTiming::Possible,
@@ -621,6 +637,10 @@ mod test {
             MatchCallTiming::Blocked,
             MatchCallTiming::Blocked,
             MatchCallTiming::Uncertain,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Possible,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Blocked,
             MatchCallTiming::Uncertain,
             MatchCallTiming::Possible,
             MatchCallTiming::Possible,
@@ -877,6 +897,26 @@ mod test {
     }
 
     #[test]
+    fn no_egg_live_battery_trainer_filter_drops_blocked_and_other_uncertain_calls() {
+        let results = generate_no_egg_match_calls(NoEggMatchCallOpts {
+            max_advances: 16,
+            ..no_egg_window_opts(
+                RtcBattery::Live,
+                38212,
+                Some(PokeNavTrainer::TriathleteAbigail),
+            )
+        });
+
+        let expected = [NoEggMatchCall {
+            advance: 38212,
+            match_call: PokeNavTrainer::TriathleteAbigail,
+            match_call_timing: MatchCallTiming::Uncertain,
+        }];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
     fn generates_results() {
         let opts = Egg3HeldOptions {
             delay: 0,
@@ -886,6 +926,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 0,
             max_advances: 10,
@@ -1077,6 +1118,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 10,
@@ -1346,6 +1388,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1459,6 +1502,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1598,6 +1642,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1644,6 +1689,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1731,6 +1777,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1772,6 +1819,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1813,6 +1861,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1854,6 +1903,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 101,
             max_advances: 5,
@@ -1955,6 +2005,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![],
             initial_advances: 101,
             max_advances: 5,
@@ -2056,6 +2107,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 2100,
@@ -2104,6 +2156,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: vec![
                 AromaLadyRose,
                 RuinManiacAndres,
@@ -2162,6 +2215,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 100,
@@ -2224,6 +2278,7 @@ mod test {
             has_roamer: false,
             has_lightning_rod: false,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 2100,
@@ -2271,6 +2326,7 @@ mod test {
             has_roamer: true,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             registered_trainers: register_all_trainers(),
             initial_advances: 6600,
             max_advances: 200,
@@ -2315,6 +2371,7 @@ mod test {
             calibration: 20,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             has_roamer: false,
             max_advances: 12,
             registered_trainers: register_all_trainers(),
@@ -2358,6 +2415,7 @@ mod test {
             calibration: 20,
             has_lightning_rod: true,
             battery: RtcBattery::Dry,
+            max_load_seconds: 40,
             has_roamer: false,
             max_advances: 12,
             registered_trainers: register_all_trainers(),
@@ -2457,6 +2515,7 @@ mod test {
                 has_roamer: false,
                 has_lightning_rod: false,
                 battery: RtcBattery::Dry,
+                max_load_seconds: 40,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,
@@ -2491,6 +2550,7 @@ mod test {
                 has_roamer: false,
                 has_lightning_rod: false,
                 battery: RtcBattery::Dry,
+                max_load_seconds: 40,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,
@@ -2525,6 +2585,7 @@ mod test {
                 has_roamer: false,
                 has_lightning_rod: false,
                 battery: RtcBattery::Dry,
+                max_load_seconds: 40,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,

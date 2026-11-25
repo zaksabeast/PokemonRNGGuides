@@ -23,6 +23,7 @@ import { gender } from "~/types/gender";
 import { z } from "zod";
 import { Translations } from "~/translations";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
+import { DEFAULT_MAX_LOAD_SECONDS } from "./retailEmeraldEgg/state";
 
 const getColumns = (t: Translations): ResultColumn<Gen3HeldEgg>[] => {
   return [
@@ -194,6 +195,7 @@ export const EmeraldHeldEgg = ({ lua = false }: Props) => {
       has_lightning_rod: false,
       has_roamer: false,
       battery: "Dry",
+      max_load_seconds: DEFAULT_MAX_LOAD_SECONDS,
       registered_trainers: [],
       lua_adjustment: lua,
       filter_impossible_to_hit: false,

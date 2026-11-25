@@ -56,14 +56,24 @@ export const usePokeNavGameLanguage = () => useAtom(pokeNavGameLanguage);
 
 export const rtcBatteries = ["Live", "Dry"] as const satisfies RtcBattery[];
 
+export const DEFAULT_MAX_LOAD_SECONDS = 40;
+
 const RtcBatterySchema = z.object({
   battery: z.enum(rtcBatteries),
+  maxLoadSeconds: z
+    .number()
+    .int()
+    .min(0)
+    .nullable()
+    .optional()
+    .default(DEFAULT_MAX_LOAD_SECONDS),
 });
 
 type RtcBatterySetting = z.infer<typeof RtcBatterySchema>;
 
 const initialRtcBattery: RtcBatterySetting = {
   battery: "Dry",
+  maxLoadSeconds: DEFAULT_MAX_LOAD_SECONDS,
 };
 
 const rtcBattery = atomWithPersistence(
@@ -80,6 +90,7 @@ type HeldEggSettings = {
   has_lightning_rod: boolean;
   has_roamer: boolean;
   battery: RtcBattery;
+  max_load_seconds: number;
 };
 
 export type HeldEggState = {
@@ -97,6 +108,7 @@ const initialHeldState: HeldEggState = {
     has_lightning_rod: false,
     has_roamer: false,
     battery: "Dry",
+    max_load_seconds: DEFAULT_MAX_LOAD_SECONDS,
   },
 };
 

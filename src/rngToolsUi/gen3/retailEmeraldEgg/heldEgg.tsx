@@ -21,7 +21,12 @@ import {
   pkmFilterSchema,
 } from "~/components/form/pokemon/pkmFilterFields";
 import { z } from "zod";
-import { useHeldEggState, useRegisteredTrainers, useRtcBattery } from "./state";
+import {
+  DEFAULT_MAX_LOAD_SECONDS,
+  useHeldEggState,
+  useRegisteredTrainers,
+  useRtcBattery,
+} from "./state";
 import { useHydrate } from "~/hooks/useHydrate";
 import { Skeleton } from "antd";
 import { approximateGen3FrameTime } from "~/utils/approximateGen3FrameTime";
@@ -249,11 +254,13 @@ const Fields = ({ t }: FieldsProps) => {
 type InnerProps = {
   registeredTrainers: PokeNavTrainer[];
   battery: RtcBattery;
+  maxLoadSeconds: number;
 };
 
 const InnerRetailEmeraldHeldEgg = ({
   registeredTrainers,
   battery,
+  maxLoadSeconds,
 }: InnerProps) => {
   const t = useActiveRouteTranslations();
   const { translatedTrainers } = usePokeNavTrainerTranslations();
@@ -265,6 +272,7 @@ const InnerRetailEmeraldHeldEgg = ({
       ...opts,
       delay: 0,
       battery,
+      max_load_seconds: maxLoadSeconds,
       registered_trainers: registeredTrainers,
       lua_adjustment: true,
       min_redraw: 0,
@@ -288,7 +296,10 @@ const InnerRetailEmeraldHeldEgg = ({
       })),
     );
 
-    setState((prev) => ({ ...prev, eggSettings: { ...opts, battery } }));
+    setState((prev) => ({
+      ...prev,
+      eggSettings: { ...opts, battery, max_load_seconds: maxLoadSeconds },
+    }));
   };
 
   const columns = getColumns({
@@ -327,6 +338,7 @@ export const RetailEmeraldHeldEgg = () => {
     <InnerRetailEmeraldHeldEgg
       registeredTrainers={client.registeredTrainers}
       battery={batteryClient.battery}
+      maxLoadSeconds={batteryClient.maxLoadSeconds ?? DEFAULT_MAX_LOAD_SECONDS}
     />
   );
 };

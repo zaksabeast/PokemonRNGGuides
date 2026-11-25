@@ -3,6 +3,7 @@ import { Skeleton } from "antd";
 import { Flex } from "~/components";
 import {
   FormCard,
+  NumberField,
   OutlinedButton,
   PrimaryButton,
   RadioField,
@@ -112,7 +113,19 @@ export const PokeNavInput = () => {
           label: t[rtcBatteryLabels[battery]],
           value: battery,
         }))}
-        onChange={(battery) => setBattery(hydrationLock({ battery }))}
+        onChange={(battery) =>
+          setBattery(hydrationLock({ ...batteryClient, battery }))
+        }
+      />
+      <NumberField
+        label={t["Max load time (seconds)"]}
+        numType="decimal"
+        maxLength={3}
+        disabled={batteryClient.battery === "Dry"}
+        value={batteryClient.maxLoadSeconds}
+        onChange={(maxLoadSeconds) =>
+          setBattery(hydrationLock({ ...batteryClient, maxLoadSeconds }))
+        }
       />
       <Flex gap={12} wrap="wrap">
         <PrimaryButton

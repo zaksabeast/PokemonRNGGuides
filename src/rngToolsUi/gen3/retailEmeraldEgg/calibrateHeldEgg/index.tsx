@@ -248,6 +248,7 @@ const calcNoEggs = async ({
     calibration,
     has_lightning_rod: state.eggSettings.has_lightning_rod,
     battery: state.eggSettings.battery,
+    max_load_seconds: state.eggSettings.max_load_seconds,
     max_advances: maxAdvances,
     registered_trainers: registeredTrainers,
     seed: state.seed,

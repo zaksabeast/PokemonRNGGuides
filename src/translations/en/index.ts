@@ -438,6 +438,7 @@ export const translations = {
   Battery: "Battery",
   Live: "Live",
   Dry: "Dry",
+  "Max load time (seconds)": "Max load time (seconds)",
   "No call (timer)": "No call (timer)",
   "Call uncertain": "Call uncertain",
   "Select None": "Select None",

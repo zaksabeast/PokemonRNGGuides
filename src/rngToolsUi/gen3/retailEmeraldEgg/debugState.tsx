@@ -40,6 +40,7 @@ const formatHeldEgg = ({
     `- Lightning rod: ${eggSettings.has_lightning_rod ? "Yes" : "No"}`,
     `- Roamer: ${eggSettings.has_roamer ? "Yes" : "No"}`,
     `- Battery: ${eggSettings.battery}`,
+    `- Max load time: ${eggSettings.max_load_seconds}s`,
     `- Registered Trainer count: ${registeredTrainers.length} / 64`,
   ];
 

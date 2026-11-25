@@ -40,6 +40,7 @@ import { sortLocale } from "~/utils/sortLocale";
 import { createGen3TimerAtom } from "~/rngToolsUi/timer/atoms";
 import { Validator, HeldEggCalibrationFilters as FormState } from "./validator";
 import { HeldEggCalibrationResult as Result } from "./result";
+import { MatchCallCell } from "../matchCallCell";
 
 const timerAtom = createGen3TimerAtom();
 
@@ -114,7 +115,14 @@ const getColumns = ({
   {
     title: t["Match call"],
     dataIndex: "match_call",
-    render: (matchCall) => translatedTrainers[matchCall],
+    render: (matchCall, result) => (
+      <MatchCallCell
+        matchCall={matchCall}
+        timing={result.match_call_timing}
+        t={t}
+        translatedTrainers={translatedTrainers}
+      />
+    ),
   },
 ];
 
@@ -239,6 +247,7 @@ const calcNoEggs = async ({
     has_roamer: target.has_roamer,
     calibration,
     has_lightning_rod: state.eggSettings.has_lightning_rod,
+    battery: state.eggSettings.battery,
     max_advances: maxAdvances,
     registered_trainers: registeredTrainers,
     seed: state.seed,

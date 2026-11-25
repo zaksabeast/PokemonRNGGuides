@@ -193,6 +193,7 @@ export const EmeraldHeldEgg = ({ lua = false }: Props) => {
       ...opts,
       has_lightning_rod: false,
       has_roamer: false,
+      battery: "Dry",
       registered_trainers: [],
       lua_adjustment: lua,
       filter_impossible_to_hit: false,

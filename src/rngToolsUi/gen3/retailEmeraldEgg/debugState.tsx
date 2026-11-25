@@ -39,6 +39,7 @@ const formatHeldEgg = ({
     `- Compatability: ${eggSettings.compatability}`,
     `- Lightning rod: ${eggSettings.has_lightning_rod ? "Yes" : "No"}`,
     `- Roamer: ${eggSettings.has_roamer ? "Yes" : "No"}`,
+    `- Battery: ${eggSettings.battery}`,
     `- Registered Trainer count: ${registeredTrainers.length} / 64`,
   ];
 
@@ -55,6 +56,7 @@ const formatHeldEgg = ({
           `- Shiny: ${shinyLabels[target.shiny]}`,
           `- Has roamer: ${target.has_roamer ? "Yes" : "No"}`,
           `- Match call: ${target.match_call}`,
+          `- Match call timing: ${target.match_call_timing}`,
         ]
       : ["None selected"];
 
@@ -102,13 +104,21 @@ const formatCalibration = ({
   const omitted = allResults.length - shownResults.length;
 
   const resultsTable = formatMarkdownTable(
-    ["Advance", "Pokedex", "Calibration", "Nature", "Match Call"],
+    [
+      "Advance",
+      "Pokedex",
+      "Calibration",
+      "Nature",
+      "Match Call",
+      "Match Call Timing",
+    ],
     shownResults.map((result) => [
       `${result.advance}`,
       `${result.redraws ?? "?"}`,
       `${result.calibration}`,
       result.nature ?? "No Egg",
       result.match_call,
+      result.match_call_timing,
     ]),
   );
 

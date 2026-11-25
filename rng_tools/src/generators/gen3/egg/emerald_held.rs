@@ -30,6 +30,86 @@ pub enum Compatability {
     GetAlongVeryWell = 70,
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Tsify, Serialize, Deserialize)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+pub enum RtcBattery {
+    #[default]
+    Live,
+    Dry,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Tsify, Serialize, Deserialize)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+pub enum MatchCallTiming {
+    #[default]
+    Possible,
+    Blocked,
+    Uncertain,
+}
+
+const GBA_FRAMES_PER_SECOND: f64 = 59.7275;
+
+// Assumed range of time between soft resetting and loading the save.
+const MIN_LOAD_SECONDS: f64 = 10.0;
+const MAX_LOAD_SECONDS: f64 = 40.0;
+
+// On load, the game stores the RTC minute plus 10, then rejects match calls until the RTC is 10 minutes past that.
+// Both checks compare whole RTC minutes, so each edge can land up to a minute early.
+const MATCH_CALL_BLOCK_START_SECONDS: f64 = 10.0 * 60.0;
+const MATCH_CALL_BLOCK_END_SECONDS: f64 = 20.0 * 60.0;
+const RTC_MINUTE_SECONDS: f64 = 60.0;
+
+fn match_call_timing(held_advance: usize, battery: RtcBattery) -> MatchCallTiming {
+    if battery == RtcBattery::Dry {
+        return MatchCallTiming::Possible;
+    }
+
+    let seconds_since_reset = held_advance as f64 / GBA_FRAMES_PER_SECOND;
+    let earliest_seconds_since_load = seconds_since_reset - MAX_LOAD_SECONDS;
+    let latest_seconds_since_load = seconds_since_reset - MIN_LOAD_SECONDS;
+
+    let is_never_blocked = latest_seconds_since_load
+        <= MATCH_CALL_BLOCK_START_SECONDS - RTC_MINUTE_SECONDS
+        || earliest_seconds_since_load >= MATCH_CALL_BLOCK_END_SECONDS;
+    if is_never_blocked {
+        return MatchCallTiming::Possible;
+    }
+
+    let is_always_blocked = earliest_seconds_since_load >= MATCH_CALL_BLOCK_START_SECONDS
+        && latest_seconds_since_load < MATCH_CALL_BLOCK_END_SECONDS - RTC_MINUTE_SECONDS;
+    if is_always_blocked {
+        return MatchCallTiming::Blocked;
+    }
+
+    MatchCallTiming::Uncertain
+}
+
+fn timed_match_call(
+    rng: &mut Pokerng,
+    timing: MatchCallTiming,
+    has_lightning_rod: bool,
+    ordered_trainers: &[PokeNavTrainer],
+) -> PokeNavTrainer {
+    match timing {
+        MatchCallTiming::Blocked => PokeNavTrainer::None,
+        MatchCallTiming::Possible | MatchCallTiming::Uncertain => {
+            generate_match_call(rng, has_lightning_rod, ordered_trainers)
+        }
+    }
+}
+
+fn passes_match_call_filter(
+    filter: Option<PokeNavTrainer>,
+    match_call: PokeNavTrainer,
+    timing: MatchCallTiming,
+) -> bool {
+    let Some(filter) = filter else {
+        return true;
+    };
+
+    filter == match_call || (timing == MatchCallTiming::Uncertain && filter == PokeNavTrainer::None)
+}
+
 struct Gen3HeldEggPid {
     advance: usize,
     redraws: usize,
@@ -37,6 +117,7 @@ struct Gen3HeldEggPid {
     has_roamer: bool,
     pid: u32,
     match_call: PokeNavTrainer,
+    match_call_timing: MatchCallTiming,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Tsify, Serialize, Deserialize)]
@@ -52,6 +133,7 @@ pub struct Gen3HeldEgg {
     pub nature: Nature,
     pub ability: AbilityType,
     pub match_call: PokeNavTrainer,
+    pub match_call_timing: MatchCallTiming,
 }
 
 impl Gen3HeldEgg {
@@ -98,6 +180,7 @@ impl Gen3HeldEgg {
             shiny: gen3_shiny(pid, tid, sid),
             ability: AbilityType::from_gen3_pid(pid),
             match_call: egg.match_call,
+            match_call_timing: egg.match_call_timing,
         }
     }
 }
@@ -134,13 +217,7 @@ impl Egg3HeldFilters {
             return false;
         }
 
-        if let Some(match_call) = self.match_call
-            && egg.match_call != match_call
-        {
-            return false;
-        }
-
-        true
+        passes_match_call_filter(self.match_call, egg.match_call, egg.match_call_timing)
     }
 }
 
@@ -152,6 +229,7 @@ pub struct Egg3HeldOptions {
     pub max_advances: usize,
     pub has_roamer: bool,
     pub has_lightning_rod: bool,
+    pub battery: RtcBattery,
     pub registered_trainers: Vec<PokeNavTrainer>,
     pub calibration: usize,
     pub min_redraw: usize,
@@ -195,6 +273,7 @@ fn generate_redraw_states(
         calibration,
         has_roamer: opts.has_roamer,
         has_lightning_rod: opts.has_lightning_rod,
+        battery: opts.battery,
         filter_impossible_to_hit: opts.filter_impossible_to_hit,
         advance: 0,
         redraws: 0,
@@ -348,6 +427,7 @@ pub struct NoEggMatchCallOpts {
     calibration: usize,
     max_advances: usize,
     has_lightning_rod: bool,
+    battery: RtcBattery,
     has_roamer: bool,
     registered_trainers: Vec<PokeNavTrainer>,
     match_call_filter: Option<PokeNavTrainer>,
@@ -358,6 +438,7 @@ pub struct NoEggMatchCallOpts {
 pub struct NoEggMatchCall {
     advance: usize,
     match_call: PokeNavTrainer,
+    match_call_timing: MatchCallTiming,
 }
 
 #[wasm_bindgen]
@@ -371,16 +452,27 @@ pub fn generate_no_egg_match_calls(opts: NoEggMatchCallOpts) -> Vec<NoEggMatchCa
         .enumerate()
         .skip(opts.initial_advances)
         .take(opts.max_advances.saturating_add(1))
-        .filter_map(|(advance, mut rng)| {
-            let match_call =
-                generate_match_call(&mut rng, opts.has_lightning_rod, &ordered_trainers);
-            match opts.match_call_filter {
-                Some(filter) if match_call != filter => None,
-                _ => Some(NoEggMatchCall {
-                    advance,
-                    match_call,
-                }),
+        .map(|(advance, mut rng)| {
+            let match_call_timing = match_call_timing(advance, opts.battery);
+            let match_call = timed_match_call(
+                &mut rng,
+                match_call_timing,
+                opts.has_lightning_rod,
+                &ordered_trainers,
+            );
+
+            NoEggMatchCall {
+                advance,
+                match_call,
+                match_call_timing,
             }
+        })
+        .filter(|call| {
+            passes_match_call_filter(
+                opts.match_call_filter,
+                call.match_call,
+                call.match_call_timing,
+            )
         })
         .collect()
 }
@@ -391,6 +483,7 @@ struct GenerateStateOpts<'a> {
     calibration: usize,
     has_roamer: bool,
     has_lightning_rod: bool,
+    battery: RtcBattery,
     advance: usize,
     redraws: usize,
     filter_impossible_to_hit: bool,
@@ -422,13 +515,22 @@ fn generate_state(opts: &GenerateStateOpts) -> Option<Gen3HeldEggPid> {
     }
 
     let pid = (go.rand_max::<u16>(0xfffe) + 1) as u32 | ((trng.rand::<u16>() as u32) << 16);
+    let match_call_timing = match_call_timing(held_advance, opts.battery);
+    let match_call = timed_match_call(
+        &mut go,
+        match_call_timing,
+        has_lightning_rod,
+        opts.ordered_trainers,
+    );
+
     Some(Gen3HeldEggPid {
         redraws,
         calibration: remove_roamer(calibration, opts.has_roamer),
         has_roamer: opts.has_roamer,
         pid,
         advance: held_advance,
-        match_call: generate_match_call(&mut go, has_lightning_rod, opts.ordered_trainers),
+        match_call,
+        match_call_timing,
     })
 }
 
@@ -446,6 +548,334 @@ mod test {
         trainers_from_bits(u64::MAX)
     }
 
+    fn match_call_window_opts(
+        battery: RtcBattery,
+        initial_advances: usize,
+        max_advances: usize,
+        match_call: Option<PokeNavTrainer>,
+    ) -> Egg3HeldOptions {
+        Egg3HeldOptions {
+            delay: 0,
+            filter_impossible_to_hit: false,
+            compatability: Compatability::GetAlongVeryWell,
+            calibration: 21,
+            has_roamer: false,
+            has_lightning_rod: true,
+            battery,
+            registered_trainers: register_all_trainers(),
+            initial_advances,
+            max_advances,
+            min_redraw: 0,
+            max_redraw: 0,
+            tid: 0,
+            sid: 0,
+            lua_adjustment: false,
+            egg_species: Species::Ralts,
+            filters: Egg3HeldFilters {
+                ability: None,
+                shiny: ShinyFilter::Any,
+                nature: vec![],
+                gender: None,
+                match_call,
+            },
+        }
+    }
+
+    fn no_egg_window_opts(
+        battery: RtcBattery,
+        initial_advances: usize,
+        match_call_filter: Option<PokeNavTrainer>,
+    ) -> NoEggMatchCallOpts {
+        NoEggMatchCallOpts {
+            seed: 0,
+            initial_advances,
+            calibration: 20,
+            max_advances: 2,
+            has_lightning_rod: true,
+            battery,
+            has_roamer: false,
+            registered_trainers: register_all_trainers(),
+            match_call_filter,
+        }
+    }
+
+    #[test]
+    fn match_call_timing_boundaries() {
+        let results = [
+            (32850, RtcBattery::Live),
+            (32851, RtcBattery::Live),
+            (38225, RtcBattery::Live),
+            (38226, RtcBattery::Live),
+            (68686, RtcBattery::Live),
+            (68687, RtcBattery::Live),
+            (74062, RtcBattery::Live),
+            (74063, RtcBattery::Live),
+            (50000, RtcBattery::Dry),
+        ]
+        .map(|(held_advance, battery)| match_call_timing(held_advance, battery));
+
+        let expected = [
+            MatchCallTiming::Possible,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Blocked,
+            MatchCallTiming::Blocked,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Uncertain,
+            MatchCallTiming::Possible,
+            MatchCallTiming::Possible,
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn dry_battery_rolls_match_calls_in_live_window() {
+        let opts = match_call_window_opts(RtcBattery::Dry, 50003, 1, None);
+
+        let results = emerald_egg_held_states(&opts);
+
+        let expected = [
+            Gen3HeldEgg {
+                advance: 49982,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x3d8a9191,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Lax,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::SailorCory,
+                match_call_timing: MatchCallTiming::Possible,
+            },
+            Gen3HeldEgg {
+                advance: 49983,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x7f5159dd,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Adamant,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::CamperEthan,
+                match_call_timing: MatchCallTiming::Possible,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn live_battery_blocks_match_calls() {
+        let opts = match_call_window_opts(RtcBattery::Live, 50003, 1, None);
+
+        let results = emerald_egg_held_states(&opts);
+
+        let expected = [
+            Gen3HeldEgg {
+                advance: 49982,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x3d8a9191,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Lax,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Blocked,
+            },
+            Gen3HeldEgg {
+                advance: 49983,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x7f5159dd,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Adamant,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Blocked,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn dry_battery_no_call_filter() {
+        let opts = match_call_window_opts(RtcBattery::Dry, 33000, 3, Some(PokeNavTrainer::None));
+
+        let results = emerald_egg_held_states(&opts);
+
+        let expected = [Gen3HeldEgg {
+            advance: 32980,
+            redraws: 0,
+            calibration: 21,
+            has_roamer: false,
+            pid: 0xe136ea09,
+            gender: Female,
+            shiny: ShinyType::NotShiny,
+            nature: Relaxed,
+            ability: AbilityType::Second,
+            match_call: PokeNavTrainer::None,
+            match_call_timing: MatchCallTiming::Possible,
+        }];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn live_battery_uncertain_calls_pass_no_call_filter() {
+        let opts = match_call_window_opts(RtcBattery::Live, 33000, 3, Some(PokeNavTrainer::None));
+
+        let results = emerald_egg_held_states(&opts);
+
+        let expected = [
+            Gen3HeldEgg {
+                advance: 32979,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x9f6f38f3,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Rash,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::CoolTrainerWilton,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+            Gen3HeldEgg {
+                advance: 32980,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0xe136ea09,
+                gender: Female,
+                shiny: ShinyType::NotShiny,
+                nature: Relaxed,
+                ability: AbilityType::Second,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+            Gen3HeldEgg {
+                advance: 32982,
+                redraws: 0,
+                calibration: 21,
+                has_roamer: false,
+                pid: 0x64c2e4c0,
+                gender: Male,
+                shiny: ShinyType::NotShiny,
+                nature: Rash,
+                ability: AbilityType::First,
+                match_call: PokeNavTrainer::TriathletePablo,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn no_egg_dry_battery_rolls_match_calls_in_live_window() {
+        let results = generate_no_egg_match_calls(no_egg_window_opts(RtcBattery::Dry, 50003, None));
+
+        let expected = [
+            NoEggMatchCall {
+                advance: 50003,
+                match_call: PokeNavTrainer::BlackBeltKoji,
+                match_call_timing: MatchCallTiming::Possible,
+            },
+            NoEggMatchCall {
+                advance: 50004,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
+            },
+            NoEggMatchCall {
+                advance: 50005,
+                match_call: PokeNavTrainer::SwimmerJenny,
+                match_call_timing: MatchCallTiming::Possible,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn no_egg_live_battery_blocks_match_calls() {
+        let results =
+            generate_no_egg_match_calls(no_egg_window_opts(RtcBattery::Live, 50003, None));
+
+        let expected = [
+            NoEggMatchCall {
+                advance: 50003,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Blocked,
+            },
+            NoEggMatchCall {
+                advance: 50004,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Blocked,
+            },
+            NoEggMatchCall {
+                advance: 50005,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Blocked,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn no_egg_dry_battery_no_call_filter() {
+        let results = generate_no_egg_match_calls(no_egg_window_opts(
+            RtcBattery::Dry,
+            33000,
+            Some(PokeNavTrainer::None),
+        ));
+
+        let expected = [NoEggMatchCall {
+            advance: 33001,
+            match_call: PokeNavTrainer::None,
+            match_call_timing: MatchCallTiming::Possible,
+        }];
+
+        assert_list_eq!(results, expected);
+    }
+
+    #[test]
+    fn no_egg_live_battery_uncertain_calls_pass_no_call_filter() {
+        let results = generate_no_egg_match_calls(no_egg_window_opts(
+            RtcBattery::Live,
+            33000,
+            Some(PokeNavTrainer::None),
+        ));
+
+        let expected = [
+            NoEggMatchCall {
+                advance: 33000,
+                match_call: PokeNavTrainer::AromaLadyRose,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+            NoEggMatchCall {
+                advance: 33001,
+                match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+            NoEggMatchCall {
+                advance: 33002,
+                match_call: PokeNavTrainer::BlackBeltKoji,
+                match_call_timing: MatchCallTiming::Uncertain,
+            },
+        ];
+
+        assert_list_eq!(results, expected);
+    }
+
     #[test]
     fn generates_results() {
         let opts = Egg3HeldOptions {
@@ -455,6 +885,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 0,
             max_advances: 10,
@@ -486,6 +917,7 @@ mod test {
                 nature: Mild,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967278,
@@ -498,6 +930,7 @@ mod test {
                 nature: Lonely,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967278,
@@ -510,6 +943,7 @@ mod test {
                 nature: Relaxed,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967278,
@@ -522,6 +956,7 @@ mod test {
                 nature: Jolly,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967278,
@@ -534,6 +969,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967278,
@@ -546,6 +982,7 @@ mod test {
                 nature: Naughty,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -558,6 +995,7 @@ mod test {
                 nature: Naughty,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -570,6 +1008,7 @@ mod test {
                 nature: Timid,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -582,6 +1021,7 @@ mod test {
                 nature: Calm,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -594,6 +1034,7 @@ mod test {
                 nature: Lonely,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -606,6 +1047,7 @@ mod test {
                 nature: Relaxed,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 4294967281,
@@ -618,6 +1060,7 @@ mod test {
                 nature: Jolly,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -633,6 +1076,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 10,
@@ -664,6 +1108,7 @@ mod test {
                 nature: Quirky,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -676,6 +1121,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -688,6 +1134,7 @@ mod test {
                 nature: Modest,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -700,6 +1147,7 @@ mod test {
                 nature: Relaxed,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -712,6 +1160,7 @@ mod test {
                 nature: Jolly,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -724,6 +1173,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -736,6 +1186,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -748,6 +1199,7 @@ mod test {
                 nature: Hardy,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -760,6 +1212,7 @@ mod test {
                 nature: Docile,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -772,6 +1225,7 @@ mod test {
                 nature: Serious,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -784,6 +1238,7 @@ mod test {
                 nature: Bashful,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -796,6 +1251,7 @@ mod test {
                 nature: Adamant,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -808,6 +1264,7 @@ mod test {
                 nature: Adamant,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -820,6 +1277,7 @@ mod test {
                 nature: Jolly,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -832,6 +1290,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -844,6 +1303,7 @@ mod test {
                 nature: Hardy,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -856,6 +1316,7 @@ mod test {
                 nature: Docile,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 987,
@@ -868,6 +1329,7 @@ mod test {
                 nature: Serious,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -883,6 +1345,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -914,6 +1377,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 982,
@@ -926,6 +1390,7 @@ mod test {
                 nature: Modest,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -938,6 +1403,7 @@ mod test {
                 nature: Quirky,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -950,6 +1416,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -962,6 +1429,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -974,6 +1442,7 @@ mod test {
                 nature: Hardy,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -989,6 +1458,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1020,6 +1490,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 982,
@@ -1032,6 +1503,7 @@ mod test {
                 nature: Modest,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -1044,6 +1516,7 @@ mod test {
                 nature: Quirky,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 983,
@@ -1056,6 +1529,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -1068,6 +1542,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -1080,6 +1555,7 @@ mod test {
                 nature: Hardy,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 985,
@@ -1092,6 +1568,7 @@ mod test {
                 nature: Calm,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 985,
@@ -1104,6 +1581,7 @@ mod test {
                 nature: Lonely,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1119,6 +1597,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1149,6 +1628,7 @@ mod test {
             ability: AbilityType::Second,
             gender: Gender::Female,
             match_call: PokeNavTrainer::None,
+            match_call_timing: MatchCallTiming::Possible,
         }];
 
         assert_list_eq!(results, expected);
@@ -1163,6 +1643,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1194,6 +1675,7 @@ mod test {
                 nature: Lax,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 982,
@@ -1206,6 +1688,7 @@ mod test {
                 nature: Modest,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -1218,6 +1701,7 @@ mod test {
                 nature: Rash,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 984,
@@ -1230,6 +1714,7 @@ mod test {
                 nature: Hardy,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1245,6 +1730,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1285,6 +1771,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1325,6 +1812,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 1000,
             max_advances: 3,
@@ -1365,6 +1853,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 101,
             max_advances: 5,
@@ -1397,6 +1886,7 @@ mod test {
                 ability: AbilityType::First,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 84,
@@ -1409,6 +1899,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 85,
@@ -1421,6 +1912,7 @@ mod test {
                 ability: AbilityType::First,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 86,
@@ -1433,6 +1925,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Male,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 88,
@@ -1445,6 +1938,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1460,6 +1954,7 @@ mod test {
             calibration: 18,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![],
             initial_advances: 101,
             max_advances: 5,
@@ -1492,6 +1987,7 @@ mod test {
                 ability: AbilityType::First,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 84,
@@ -1504,6 +2000,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 85,
@@ -1516,6 +2013,7 @@ mod test {
                 ability: AbilityType::First,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 86,
@@ -1528,6 +2026,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Male,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 88,
@@ -1540,6 +2039,7 @@ mod test {
                 ability: AbilityType::Second,
                 gender: Gender::Female,
                 match_call: PokeNavTrainer::None,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1555,6 +2055,7 @@ mod test {
             calibration: 21,
             has_roamer: false,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 2100,
@@ -1586,6 +2087,7 @@ mod test {
             ability: AbilityType::First,
             gender: Gender::Female,
             match_call: PokeNavTrainer::GuitaristFernando,
+            match_call_timing: MatchCallTiming::Possible,
         }];
 
         assert_list_eq!(result, expected);
@@ -1601,6 +2103,7 @@ mod test {
             calibration: 21,
             has_roamer: false,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             registered_trainers: vec![
                 AromaLadyRose,
                 RuinManiacAndres,
@@ -1643,6 +2146,7 @@ mod test {
             ability: AbilityType::First,
             gender: Gender::Female,
             match_call: PokeNavTrainer::RuinManiacDusty,
+            match_call_timing: MatchCallTiming::Possible,
         }];
 
         assert_list_eq!(result, expected);
@@ -1657,6 +2161,7 @@ mod test {
             calibration: 21,
             has_roamer: false,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 100,
@@ -1689,6 +2194,7 @@ mod test {
                 nature: Calm,
                 ability: AbilityType::First,
                 match_call: PokeNavTrainer::FishermanElliot,
+                match_call_timing: MatchCallTiming::Possible,
             },
             Gen3HeldEgg {
                 advance: 2042,
@@ -1701,6 +2207,7 @@ mod test {
                 nature: Calm,
                 ability: AbilityType::Second,
                 match_call: PokeNavTrainer::FishermanElliot,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1716,6 +2223,7 @@ mod test {
             calibration: 21,
             has_roamer: false,
             has_lightning_rod: false,
+            battery: RtcBattery::Dry,
             registered_trainers: register_all_trainers(),
             initial_advances: 2000,
             max_advances: 2100,
@@ -1747,6 +2255,7 @@ mod test {
             ability: AbilityType::First,
             gender: Gender::Female,
             match_call: PokeNavTrainer::None,
+            match_call_timing: MatchCallTiming::Possible,
         }];
 
         assert_list_eq!(result, expected);
@@ -1761,6 +2270,7 @@ mod test {
             calibration: 22,
             has_roamer: true,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             registered_trainers: register_all_trainers(),
             initial_advances: 6600,
             max_advances: 200,
@@ -1792,6 +2302,7 @@ mod test {
             ability: AbilityType::First,
             gender: Gender::Female,
             match_call: PokeNavTrainer::CoolTrainerCristin,
+            match_call_timing: MatchCallTiming::Possible,
         }];
 
         assert_eq!(result, expected);
@@ -1803,6 +2314,7 @@ mod test {
             initial_advances: 0,
             calibration: 20,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             has_roamer: false,
             max_advances: 12,
             registered_trainers: register_all_trainers(),
@@ -1832,6 +2344,7 @@ mod test {
         .map(|(advance, match_call)| NoEggMatchCall {
             advance,
             match_call,
+            match_call_timing: MatchCallTiming::Possible,
         })
         .collect();
 
@@ -1844,6 +2357,7 @@ mod test {
             initial_advances: 0,
             calibration: 20,
             has_lightning_rod: true,
+            battery: RtcBattery::Dry,
             has_roamer: false,
             max_advances: 12,
             registered_trainers: register_all_trainers(),
@@ -1857,10 +2371,12 @@ mod test {
             NoEggMatchCall {
                 advance: 8,
                 match_call: PokeNavTrainer::TriathleteBenjamin,
+                match_call_timing: MatchCallTiming::Possible,
             },
             NoEggMatchCall {
                 advance: 10,
                 match_call: PokeNavTrainer::TriathleteBenjamin,
+                match_call_timing: MatchCallTiming::Possible,
             },
         ];
 
@@ -1903,6 +2419,7 @@ mod test {
                         nature,
                         ability,
                         match_call: PokeNavTrainer::None,
+                        match_call_timing: MatchCallTiming::Possible,
                     }
                 })
                 .collect()
@@ -1939,6 +2456,7 @@ mod test {
                 calibration: 18,
                 has_roamer: false,
                 has_lightning_rod: false,
+                battery: RtcBattery::Dry,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,
@@ -1972,6 +2490,7 @@ mod test {
                 calibration: 18,
                 has_roamer: false,
                 has_lightning_rod: false,
+                battery: RtcBattery::Dry,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,
@@ -2005,6 +2524,7 @@ mod test {
                 calibration: 18,
                 has_roamer: false,
                 has_lightning_rod: false,
+                battery: RtcBattery::Dry,
                 registered_trainers: vec![],
                 initial_advances: 100,
                 max_advances: 100,

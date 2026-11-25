@@ -4,6 +4,7 @@ import {
   Species,
   Compatability,
   Gen3PickupMethod,
+  RtcBattery,
 } from "~/rngTools";
 import { atomWithPersistence } from "~/state/localStorage";
 import { maxIvs } from "~/types/ivs";
@@ -53,11 +54,32 @@ const pokeNavGameLanguage = atomWithPersistence(
 
 export const usePokeNavGameLanguage = () => useAtom(pokeNavGameLanguage);
 
+export const rtcBatteries = ["Live", "Dry"] as const satisfies RtcBattery[];
+
+const RtcBatterySchema = z.object({
+  battery: z.enum(rtcBatteries),
+});
+
+type RtcBatterySetting = z.infer<typeof RtcBatterySchema>;
+
+const initialRtcBattery: RtcBatterySetting = {
+  battery: "Live",
+};
+
+const rtcBattery = atomWithPersistence(
+  "emerald_rtc_battery",
+  RtcBatterySchema,
+  initialRtcBattery,
+);
+
+export const useRtcBattery = () => useAtom(rtcBattery);
+
 type HeldEggSettings = {
   compatability: Compatability;
   egg_species: Species;
   has_lightning_rod: boolean;
   has_roamer: boolean;
+  battery: RtcBattery;
 };
 
 export type HeldEggState = {
@@ -74,6 +96,7 @@ const initialHeldState: HeldEggState = {
     egg_species: "Bulbasaur",
     has_lightning_rod: false,
     has_roamer: false,
+    battery: "Live",
   },
 };
 

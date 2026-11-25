@@ -13,7 +13,7 @@ import {
   type ToolFormSubmit,
 } from "~/components/form";
 import { useCurrentStep } from "~/components/stepper/state";
-import { rngTools, Gen3HeldEgg, PokeNavTrainer } from "~/rngTools";
+import { rngTools, Gen3HeldEgg, PokeNavTrainer, RtcBattery } from "~/rngTools";
 import { species } from "~/types/species";
 import { getGen3SpeciesOptions } from "~/components/form/pokemon/speciesOptions";
 import {
@@ -21,7 +21,7 @@ import {
   pkmFilterSchema,
 } from "~/components/form/pokemon/pkmFilterFields";
 import { z } from "zod";
-import { useHeldEggState, useRegisteredTrainers } from "./state";
+import { useHeldEggState, useRegisteredTrainers, useRtcBattery } from "./state";
 import { useHydrate } from "~/hooks/useHydrate";
 import { Skeleton } from "antd";
 import { approximateGen3FrameTime } from "~/utils/approximateGen3FrameTime";
@@ -31,6 +31,7 @@ import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
 import { PokeNavTrainerTranslations } from "~/translations/en/pokeNav";
 import { useField, useWatch } from "~/hooks/form";
 import { compatability, getCompatabilityOptions } from "./constants";
+import { MatchCallCell } from "./matchCallCell";
 
 const DEFAULT_CALIBRATION = 19;
 
@@ -123,7 +124,14 @@ const getColumns = ({
   {
     title: t["Match call"],
     dataIndex: "match_call",
-    render: (match_call) => translatedTrainers[match_call],
+    render: (match_call, result) => (
+      <MatchCallCell
+        matchCall={match_call}
+        timing={result.match_call_timing}
+        t={t}
+        translatedTrainers={translatedTrainers}
+      />
+    ),
   },
   {
     title: t["PID"],
@@ -240,9 +248,13 @@ const Fields = ({ t }: FieldsProps) => {
 
 type InnerProps = {
   registeredTrainers: PokeNavTrainer[];
+  battery: RtcBattery;
 };
 
-const InnerRetailEmeraldHeldEgg = ({ registeredTrainers }: InnerProps) => {
+const InnerRetailEmeraldHeldEgg = ({
+  registeredTrainers,
+  battery,
+}: InnerProps) => {
   const t = useActiveRouteTranslations();
   const { translatedTrainers } = usePokeNavTrainerTranslations();
   const [, setState] = useHeldEggState();
@@ -252,6 +264,7 @@ const InnerRetailEmeraldHeldEgg = ({ registeredTrainers }: InnerProps) => {
     const results = await rngTools.emerald_egg_held_states({
       ...opts,
       delay: 0,
+      battery,
       registered_trainers: registeredTrainers,
       lua_adjustment: true,
       min_redraw: 0,
@@ -275,7 +288,7 @@ const InnerRetailEmeraldHeldEgg = ({ registeredTrainers }: InnerProps) => {
       })),
     );
 
-    setState((prev) => ({ ...prev, eggSettings: opts }));
+    setState((prev) => ({ ...prev, eggSettings: { ...opts, battery } }));
   };
 
   const columns = getColumns({
@@ -302,12 +315,18 @@ const InnerRetailEmeraldHeldEgg = ({ registeredTrainers }: InnerProps) => {
 export const RetailEmeraldHeldEgg = () => {
   const [lockedState] = useRegisteredTrainers();
   const { hydrated, client } = useHydrate(lockedState);
+  const [lockedBattery] = useRtcBattery();
+  const { hydrated: isBatteryHydrated, client: batteryClient } =
+    useHydrate(lockedBattery);
 
-  if (!hydrated) {
+  if (!hydrated || !isBatteryHydrated) {
     return <Skeleton />;
   }
 
   return (
-    <InnerRetailEmeraldHeldEgg registeredTrainers={client.registeredTrainers} />
+    <InnerRetailEmeraldHeldEgg
+      registeredTrainers={client.registeredTrainers}
+      battery={batteryClient.battery}
+    />
   );
 };

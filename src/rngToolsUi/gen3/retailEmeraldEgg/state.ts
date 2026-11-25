@@ -63,7 +63,7 @@ const RtcBatterySchema = z.object({
 type RtcBatterySetting = z.infer<typeof RtcBatterySchema>;
 
 const initialRtcBattery: RtcBatterySetting = {
-  battery: "Live",
+  battery: "Dry",
 };
 
 const rtcBattery = atomWithPersistence(
@@ -96,7 +96,7 @@ const initialHeldState: HeldEggState = {
     egg_species: "Bulbasaur",
     has_lightning_rod: false,
     has_roamer: false,
-    battery: "Live",
+    battery: "Dry",
   },
 };
 

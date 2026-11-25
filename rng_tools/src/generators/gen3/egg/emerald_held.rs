@@ -33,8 +33,8 @@ pub enum Compatability {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Tsify, Serialize, Deserialize)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub enum RtcBattery {
-    #[default]
     Live,
+    #[default]
     Dry,
 }
 
@@ -50,7 +50,7 @@ pub enum MatchCallTiming {
 const GBA_FRAMES_PER_SECOND: f64 = 59.7275;
 
 // Assumed range of time between soft resetting and loading the save.
-const MIN_LOAD_SECONDS: f64 = 10.0;
+const MIN_LOAD_SECONDS: f64 = 5.0;
 const MAX_LOAD_SECONDS: f64 = 40.0;
 
 // On load, the game stores the RTC minute plus 10, then rejects match calls until the RTC is 10 minutes past that.
@@ -602,12 +602,12 @@ mod test {
     #[test]
     fn match_call_timing_boundaries() {
         let results = [
-            (32850, RtcBattery::Live),
-            (32851, RtcBattery::Live),
+            (32551, RtcBattery::Live),
+            (32552, RtcBattery::Live),
             (38225, RtcBattery::Live),
             (38226, RtcBattery::Live),
-            (68686, RtcBattery::Live),
-            (68687, RtcBattery::Live),
+            (68387, RtcBattery::Live),
+            (68388, RtcBattery::Live),
             (74062, RtcBattery::Live),
             (74063, RtcBattery::Live),
             (50000, RtcBattery::Dry),

@@ -32,6 +32,7 @@ import {
   MdSearch,
   MdOutlineCalendarToday,
   MdOutlineSchedule,
+  MdOutlinePauseCircle,
 } from "react-icons/md";
 import { BiMessageAltError } from "react-icons/bi";
 import { TiWarningOutline } from "react-icons/ti";
@@ -128,6 +129,7 @@ const icons = {
   Search: MdSearch,
   Calendar: MdOutlineCalendarToday,
   Schedule: MdOutlineSchedule,
+  PauseCircle: MdOutlinePauseCircle,
 } as const;
 
 export type IconName = keyof typeof icons;

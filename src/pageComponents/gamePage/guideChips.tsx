@@ -1,23 +1,17 @@
 import styled from "@emotion/styled";
 import { type Color } from "@emotion/react";
 import { Icon, Tag, type IconName } from "~/components";
-import {
-  getOtherGuideSetup,
-  type GameGuideRow,
-  type GuideSetup,
-} from "~/guides";
-import { getSetupLabel } from "./utils";
+import { type GameGuideRow } from "~/guides";
 
 type ChipConfig = {
   key: string;
   label: string;
   icon: IconName;
   iconColor?: Color;
-  tone?: "info" | "new";
+  tone?: "new";
 };
 
-const getChips = (guide: GameGuideRow, setup: GuideSetup): ChipConfig[] => {
-  const otherSetupLabel = getSetupLabel(getOtherGuideSetup(setup));
+const getChips = (guide: GameGuideRow): ChipConfig[] => {
   const chips: (ChipConfig | null)[] = [
     guide.isNew
       ? { key: "new", label: "New", icon: "Sparkles", tone: "new" }
@@ -27,14 +21,6 @@ const getChips = (guide: GameGuideRow, setup: GuideSetup): ChipConfig[] => {
       : null,
     guide.displayAttributes.includes("video_guide")
       ? { key: "video", label: "Video", icon: "PlayCircle" }
-      : null,
-    guide.otherSetupLink != null
-      ? {
-          key: "other_setup",
-          label: `Also on ${otherSetupLabel.toLowerCase()}`,
-          icon: "SwapHoriz",
-          tone: "info",
-        }
       : null,
     guide.displayAttributes.includes("rough_draft")
       ? {
@@ -58,12 +44,11 @@ const ChipRow = styled.div({
 
 type Props = {
   guide: GameGuideRow;
-  setup: GuideSetup;
   className?: string;
 };
 
-export const GuideChips = ({ guide, setup, className }: Props) => {
-  const chips = getChips(guide, setup);
+export const GuideChips = ({ guide, className }: Props) => {
+  const chips = getChips(guide);
 
   if (chips.length === 0) {
     return null;
@@ -79,16 +64,6 @@ export const GuideChips = ({ guide, setup, className }: Props) => {
             icon={<Icon name={chip.icon} size={16} color="Success" />}
             color="Success"
             backgroundColor="SuccessBg"
-          >
-            {chip.label}
-          </Tag>
-        ) : chip.tone === "info" ? (
-          <Tag
-            key={chip.key}
-            icon={<Icon name={chip.icon} size={16} color="Info" />}
-            color="InfoTonal"
-            backgroundColor="InfoTonalBg"
-            borderColor="InfoTonalBorder"
           >
             {chip.label}
           </Tag>

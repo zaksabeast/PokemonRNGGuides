@@ -36,8 +36,7 @@ export const ListSurface = styled(
   }),
 }));
 
-const rowStyles = (theme: Theme) => ({
-  ...theme.interactive,
+const rowLayoutStyles = (theme: Theme) => ({
   position: "relative" as const,
   display: "flex",
   alignItems: "center",
@@ -47,6 +46,14 @@ const rowStyles = (theme: Theme) => ({
   boxSizing: "border-box" as const,
   color: theme.token.colorText,
   fontWeight: 400,
+  [theme.containerQueries.mobile]: {
+    paddingRight: 8,
+  },
+});
+
+const rowStyles = (theme: Theme) => ({
+  ...theme.interactive,
+  ...rowLayoutStyles(theme),
   ":hover": {
     color: theme.token.colorText,
     backgroundColor: theme.token.colorStateLayerHover,
@@ -59,10 +66,13 @@ const rowStyles = (theme: Theme) => ({
     ...theme.interactive[":focus-visible"],
     outlineOffset: -2,
   },
-  [theme.containerQueries.mobile]: {
-    paddingRight: 8,
-  },
 });
+
+export const DisabledListRow = styled.div(({ theme }) => ({
+  ...rowLayoutStyles(theme),
+  color: theme.token.colorTextDisabled,
+  cursor: "not-allowed",
+}));
 
 const InternalRow = styled(Link)(({ theme }) => rowStyles(theme));
 

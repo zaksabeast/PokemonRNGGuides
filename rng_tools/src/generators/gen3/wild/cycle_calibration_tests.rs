@@ -178,6 +178,20 @@ fn wild3_cycle_calib_egg_route102_old_rod() {
 }
 
 #[test]
+fn wild3_cycle_calib_egg_route102_old_rod_retail() {
+    let cycle_error = 53.65;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::OldRod,
+        "egg_route102_retail.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_egg_route102_super_rod() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Egg,

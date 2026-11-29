@@ -59,7 +59,7 @@ fn FishingWildEncounter(
     map_data: &Wild3MapGameData,
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<Wild3GeneratorResults> {
-    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 1186 } else { 1186 });
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 1186 } else { 1260 });
     cycle_counter.on_moment_reached(Moment::FishingWildEncounter);
 
     let is_feebas = CheckFeebas(rng, opts, cycle_counter);
@@ -119,7 +119,7 @@ fn CheckFeebas(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::CheckFeebas);
     if opts.feebas_state == Wild3FeebasState::NotInMap {
-        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 47 } else { 47 });
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 47 } else { 73 });
         return false;
     }
     if rng.rand::<u16>() % 100 > 49 {
@@ -1448,8 +1448,8 @@ fn get_method2_range(pid: u32, opts: &Wild3GeneratorOptions) -> usize {
         350, 577, 0, 768, 611, 350, 798, 50,
     ];
     const RETAIL_PERMUTATION_CYCLES: [usize; 24] = [
-        3960, 3411, 4419, 4213, 3906, 3990, 4368, 4206, 4277, 4512, 4214, 3957, 3204, 3332, 2905,
-        3255, 2413, 2255, 2961, 3621, 3672, 3213, 3605, 3015,
+        3955, 3951, 4307, 4213, 3910, 3813, 4348, 4500, 4256, 4514, 4214, 3946, 2900, 3367, 2905,
+        2854, 2413, 2560, 2961, 3613, 3447, 3001, 3509, 2306,
     ];
 
     let permutation_index = (pid % 24) as usize;
@@ -1474,8 +1474,8 @@ fn get_method4_range(pid: u32, opts: &Wild3GeneratorOptions) -> usize {
         131, 224, 124, 131, 92,
     ];
     const RETAIL_PERMUTATION_CYCLES: [usize; 24] = [
-        1346, 1402, 1508, 1435, 1637, 1361, 1488, 1438, 1598, 1562, 1756, 1490, 1328, 1059, 967,
-        1274, 787, 729, 984, 1471, 1622, 1110, 1221, 1001,
+        1346, 1473, 1506, 1509, 1578, 1357, 1466, 1541, 1598, 1614, 1541, 1418, 1180, 1296, 967,
+        1166, 1110, 841, 984, 1392, 1378, 1074, 1215, 737,
     ];
 
     let permutation_index = (pid % 24) as usize;

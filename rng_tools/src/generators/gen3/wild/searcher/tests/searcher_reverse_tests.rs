@@ -935,7 +935,8 @@ fn test_search_reverse_wild3_feebas_vblank_counts() {
                 ..Default::default()
             },
             gen3_filter: Gen3PkmFilter {
-                lvl: Some(level),
+                min_lvl: Some(level),
+                max_lvl: Some(level),
                 species: Some(Species::Feebas),
                 ..Default::default()
             },

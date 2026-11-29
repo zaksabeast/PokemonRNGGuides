@@ -116,37 +116,23 @@ If you're on Platinum, set your console date to **12/31/2099** on NDS or **12/31
 </Gen4ShowIf>
 
 1. Your party should have:
-
-   <Gen4ShowIf game="dppt">
-
-   - At least one Chatot with Chatter (two is optimal).
-
-   </Gen4ShowIf>
-
-   <Gen4ShowIf game="hgss">
-
-   - Optionally, at least one Chatot with Chatter (two is optimal) if you want to advance the RNG with Chatot instead of Pokégear calls.
-
-   </Gen4ShowIf>
-
-   <Static4ShowIfLead lead="None">
-
-   - A lead Pokémon without sync or cute charm.
-
-   </Static4ShowIfLead>
-
-   <Static4ShowIfLead lead="Cutecharm">
-
-   - A lead Pokémon with the Cute Charm ability for your trainer's ID
-
-   </Static4ShowIfLead>
-
-   <Static4ShowIfLead lead="Synchronize">
-
-   - A lead Pokémon with the Synchronize ability and <Static4SyncNature /> nature.
-
-   </Static4ShowIfLead>
-
+   - <Gen4ShowIf game="dppt">
+       At least one Chatot with Chatter (two is optimal).
+     </Gen4ShowIf>
+     <Gen4ShowIf game="hgss">
+       Optionally, at least one Chatot with Chatter (two is optimal) if you want
+       to advance the RNG with Chatot instead of Pokégear calls.
+     </Gen4ShowIf>
+   - <Static4ShowIfLead lead="None">
+       A lead Pokémon without sync or cute charm.
+     </Static4ShowIfLead>
+     <Static4ShowIfLead lead="Cutecharm">
+       A lead Pokémon with the Cute Charm ability for your trainer's ID
+     </Static4ShowIfLead>
+     <Static4ShowIfLead lead="Synchronize">
+       A lead Pokémon with the Synchronize ability and <Static4SyncNature />{" "}
+       nature.
+     </Static4ShowIfLead>
 2. <Gen4ShowIf game="dppt">
      Switch your Poketch to the Coin Flip app.
    </Gen4ShowIf>

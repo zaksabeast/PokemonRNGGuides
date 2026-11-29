@@ -20,6 +20,20 @@ fn wild3_cycle_calib_egg_route101_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_egg_route101_retail() {
+    let cycle_error = 28.63;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_route101_retail.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_vanilla_route101_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Vanilla,
@@ -28,6 +42,20 @@ fn wild3_cycle_calib_vanilla_route101_mgba() {
         &route101_map_data(),
         None,
         14.32,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_route101_retail() {
+    let cycle_error = 56.39;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Vanilla,
+        Wild3Action::SweetScentLand,
+        "vanilla_route101_retail.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        cycle_error,
     );
 }
 
@@ -56,6 +84,20 @@ fn wild3_cycle_calib_synchronize_naive_route101_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_synchronize_naive_route101_retail() {
+    let cycle_error = 67.69;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Synchronize(crate::Nature::Naive),
+        Wild3Action::SweetScentLand,
+        "synchronize_naive_route101_retail.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_cute_charm_female_route101_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Female),
@@ -64,6 +106,20 @@ fn wild3_cycle_calib_cute_charm_female_route101_mgba() {
         &route101_map_data(),
         None,
         37.16,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_female_route101_retail() {
+    let cycle_error = 354.81;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::CuteCharm(crate::Gender::Female),
+        Wild3Action::SweetScentLand,
+        "cute_charm_female_route101_retail.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        cycle_error,
     );
 }
 

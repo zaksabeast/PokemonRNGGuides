@@ -153,7 +153,7 @@ fn wild3_cycle_calib_egg_route102_water() {
 
 #[test]
 fn wild3_cycle_calib_egg_route102_water_retail() {
-    let cycle_error = 10_000.0;
+    let cycle_error = 27.40;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentWater,

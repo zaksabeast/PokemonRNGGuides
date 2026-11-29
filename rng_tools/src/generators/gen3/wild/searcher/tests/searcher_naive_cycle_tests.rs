@@ -2,10 +2,9 @@ use crate::{
     AbilityType, EncounterSlot, Gender, HiddenPower, Ivs, Nature, PkmFilter, PokemonType,
     ShinyType, Species, assert_list_eq,
     gen3::{
-        CycleRange, Gen3Lead, Gen3Method, Wild3EncounterIndex, Wild3MapGameData, Wild3MapSetups,
-        Wild3PlayingSong, Wild3SearcherCycleData, Wild3SearcherCycleDataByLead,
-        Wild3SearcherCycleOpts, Wild3SearcherOptions, Wild3SearcherResultMon, Wild3Weather,
-        search_wild3_naive,
+        CycleRange, Gen3Lead, Gen3Method, Wild3EncounterIndex, Wild3PlayingSong,
+        Wild3SearcherCycleData, Wild3SearcherCycleDataByLead, Wild3SearcherCycleOpts,
+        Wild3SearcherOptions, Wild3SearcherResultMon, Wild3Weather, search_wild3_naive,
     },
     rng::lcrng::Pokerng,
 };

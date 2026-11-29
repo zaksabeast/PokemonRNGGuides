@@ -85,6 +85,7 @@ pub struct Wild3GeneratorOptions {
     pub filter: PkmFilter,
     pub gen3_filter: Gen3PkmFilter,
     pub cycle_opts: Wild3GeneratorCycleOpts,
+    pub use_cycle_timing_from_mgba: bool,
     pub roamer_state: Wild3RoamerState,
     pub mass_outbreak_state: Wild3MassOutbreakState,
     pub feebas_state: Wild3FeebasState,
@@ -110,6 +111,7 @@ impl Default for Wild3GeneratorOptions {
             feebas_state: Wild3FeebasState::default(),
             feebas_vblank_count: None,
             using_white_flute: true,
+            use_cycle_timing_from_mgba: true,
             safari_pokeblock: None,
         }
     }

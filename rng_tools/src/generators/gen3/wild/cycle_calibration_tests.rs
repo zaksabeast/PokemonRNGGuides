@@ -1,5 +1,8 @@
 use super::{
-    cycle_calibration::{calculate_cycle_score, is_wild3, map_pokeblock_cycle_calibration},
+    cycle_calibration::{
+        calculate_cycle_score, is_wild3, map_pokeblock_cycle_calibration,
+        map_pokeblock_cycle_calibration_with_timing,
+    },
     *,
 };
 use crate::Species;
@@ -145,6 +148,20 @@ fn wild3_cycle_calib_egg_route102_water() {
         &route102_map_data(),
         None,
         24.19,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_route102_water_retail() {
+    let cycle_error = 10_000.0;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentWater,
+        "egg_route102_retail.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        cycle_error,
     );
 }
 

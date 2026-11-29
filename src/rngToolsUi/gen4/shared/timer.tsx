@@ -5,23 +5,34 @@ import { MetronomeButton } from "~/components/metronome";
 import { useHydrate } from "~/hooks/useHydrate";
 import { useMetronome } from "~/hooks/useMetronome";
 import { useTimerSequence } from "~/hooks/useTimerSequence";
-import { GEN4_PHASE_LABELS } from "~/rngToolsUi/timer/atoms";
 import { RunView } from "~/rngToolsUi/timer/runView";
 import { TimerModeField, type TimerMode } from "~/rngToolsUi/timer/setupParts";
 import { useAtom } from "~/state/localStorage";
 import { multiTimerStateAtom } from "~/state/multiTimerState";
 import { hydrationLock } from "~/utils/hydration";
+import type { Gen4Console } from "~/rngToolsUi/gen4/gen4types";
 import { Gen4EmbeddedSetup } from "./embeddedSetup";
 import { useAtomValue, useSetAtom } from "jotai";
 import { gen4SetupAtom } from "./state/setup";
 import { gen4TimerAtom, setGen4TimerSettingsAtom } from "./state/timer";
 
-type InnerProps = {
+const firstPhaseLabels = {
+  NdsDsi: "Start game",
+  "3dsNormalSettings": "Soft reset",
+  "3dsAltSettings": "Soft reset",
+} as const satisfies Record<Gen4Console, string>;
+
+type Props = {
+  secondPhaseLabel?: string;
+};
+
+type InnerProps = Required<Props> & {
   maxBeepCount: number;
   setMaxBeepCount: (maxBeepCount: number) => void;
 };
 
 const InnerGen4EmbeddedTimer = ({
+  secondPhaseLabel,
   maxBeepCount,
   setMaxBeepCount,
 }: InnerProps) => {
@@ -33,6 +44,7 @@ const InnerGen4EmbeddedTimer = ({
   const sequence = useTimerSequence({ milliseconds: timer.ms, maxBeepCount });
 
   const is3ds = setup.console === "3dsNormalSettings";
+  const phaseLabels = [firstPhaseLabels[setup.console], secondPhaseLabel];
 
   return (
     <Flex vertical gap={16}>
@@ -51,7 +63,7 @@ const InnerGen4EmbeddedTimer = ({
           listTitle="Timers"
           rows={timer.ms.map((ms, index) => ({
             id: index,
-            label: GEN4_PHASE_LABELS[index] ?? `Phase ${index + 1}`,
+            label: phaseLabels[index] ?? `Phase ${index + 1}`,
             ms,
           }))}
           onEdit={() => setMode("setup")}
@@ -78,7 +90,9 @@ const InnerGen4EmbeddedTimer = ({
   );
 };
 
-export const Gen4EmbeddedTimer = () => {
+export const Gen4EmbeddedTimer = ({
+  secondPhaseLabel = "Load save",
+}: Props) => {
   const [lockedMultiTimerState, setLockedMultiTimerState] =
     useAtom(multiTimerStateAtom);
   const { hydrated, client: multiTimerState } = useHydrate(
@@ -89,6 +103,7 @@ export const Gen4EmbeddedTimer = () => {
     <Card>
       {hydrated ? (
         <InnerGen4EmbeddedTimer
+          secondPhaseLabel={secondPhaseLabel}
           maxBeepCount={multiTimerState.maxBeepCount}
           setMaxBeepCount={(maxBeepCount) =>
             setLockedMultiTimerState(

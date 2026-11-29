@@ -248,7 +248,7 @@
     "lastUpdated": "2026-05-05"
   },
   "/dppt-tid-sid/": {
-    "hash": "ecac65111ed384ef85035a239589d2afaf31f5adc2b44220a4b426ca906449dc",
+    "hash": "a0210b69ac73a1cc5ea9fa18224b0bbe8f596821cecbca2f63f2d0aa4d2fd937",
     "lastUpdated": "2026-09-19"
   },
   "/dppt-wild/": {
@@ -656,7 +656,7 @@
     "lastUpdated": "2026-05-14"
   },
   "/hgss-tid-sid/": {
-    "hash": "ecac65111ed384ef85035a239589d2afaf31f5adc2b44220a4b426ca906449dc",
+    "hash": "a0210b69ac73a1cc5ea9fa18224b0bbe8f596821cecbca2f63f2d0aa4d2fd937",
     "lastUpdated": "2026-09-19"
   },
   "/install-capturesight/": {
@@ -1280,7 +1280,7 @@
     "lastUpdated": "2026-10-28"
   },
   "/zh-dppt-tid-sid/": {
-    "hash": "e03629c6da9a926d51f96d35579f1c96b3ba75ff9bee8bea59afd943d1686098",
+    "hash": "974e063fb69279e384561a27338aa78c9e8a7472231825f3f9edc42f07139ea7",
     "lastUpdated": "2026-04-10"
   },
   "/zh-dppt-wild/": {
@@ -1564,7 +1564,7 @@
     "lastUpdated": "2026-05-14"
   },
   "/zh-hgss-tid-sid/": {
-    "hash": "e03629c6da9a926d51f96d35579f1c96b3ba75ff9bee8bea59afd943d1686098",
+    "hash": "974e063fb69279e384561a27338aa78c9e8a7472231825f3f9edc42f07139ea7",
     "lastUpdated": "2026-04-10"
   },
   "/zh-install-capturesight/": {

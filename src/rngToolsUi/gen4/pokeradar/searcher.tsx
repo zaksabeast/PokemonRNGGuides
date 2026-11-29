@@ -1,5 +1,5 @@
 import React from "react";
-import { sortBy, uniq, uniqBy, uniqueId } from "lodash-es";
+import { sortBy, uniq, uniqueId } from "lodash-es";
 import { z } from "zod";
 import { ResultColumn, Button } from "~/components";
 import {
@@ -8,7 +8,6 @@ import {
   FormRadioField,
   FormSection,
   FormSelectField,
-  FormSwitchField,
   NumberField,
   PkmFilter,
   ToolForm,
@@ -24,10 +23,10 @@ import {
   RadarShinyPatchResult,
   Patch,
   BattleResult,
+  EncounterSlotLevel,
   LeadAbility,
   Species,
 } from "~/rngTools";
-import { species } from "~/types/species";
 import { useWatch } from "~/hooks/form";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
 import { useBatchedTool } from "~/hooks/useBatchedTool";
@@ -42,19 +41,18 @@ import { formatHex } from "~/utils/formatHex";
 import { RustOption } from "~/types";
 import { toOptions } from "~/utils/options";
 import { static4LeadSchema, getLeadOptions } from "../shared/leads";
-import { DpPt, Gen3GameVersions } from "~/types/games";
-import { getEncounters } from "~/rngToolsUi/gen4/encounters/wild";
-import { ivColumns } from "~/rngToolsUi/shared/ivColumns";
-import { getGen4Species } from "~/components/form/pokemon/speciesOptions";
-import { FormSpeciesField } from "~/components/form/pokemon/speciesField";
+import { getSpeciesSlots } from "../shared/wildEncounter/encounters";
 import {
-  BATTLE_RESULTS,
-  TIMES,
-  POKERADAR_ROUTES,
-  TROPHY_GARDEN,
-  TROPHY_GARDEN_DP,
-  TROPHY_GARDEN_PT,
-} from "./constants";
+  useWildEncounters,
+  WildEncounterFields,
+} from "../shared/wildEncounter/fields";
+import {
+  initialEncounterModifiers,
+  wildEncounterSchema,
+} from "../shared/wildEncounter/schema";
+import { DpPt } from "~/types/games";
+import { ivColumns } from "~/rngToolsUi/shared/ivColumns";
+import { BATTLE_RESULTS, POKERADAR_ROUTES } from "./constants";
 import { useSetAtom } from "jotai";
 import { useCurrentStep } from "~/components/stepper/state";
 import { selectedShinyPatchAtom } from "./state";
@@ -73,18 +71,11 @@ const Validator = z
     maxAdvanceSpread: z.number().int().min(0),
     minAdvancePatch: z.number().int().min(0),
     maxAdvancePatch: z.number().int().min(0),
-    route: z.enum(POKERADAR_ROUTES),
-    species: z.enum(species),
     level: z.number().int().min(1).max(100),
-    timeOfDay: z.enum(TIMES),
-    swarmActive: z.boolean(),
-    dualSlotGame: z.enum(Gen3GameVersions).nullable(),
     chainCount: z.number().int().min(0).max(1000),
     battleResult: z.enum(BATTLE_RESULTS),
-    shouldReplaceTrophyGarden: z.boolean(),
-    newestTrophyGardenSpecies: z.enum(species),
-    olderTrophyGardenSpecies: z.enum(species),
   })
+  .extend(wildEncounterSchema.shape)
   .extend(pkmFilterSchema.shape);
 
 export type FormState = z.infer<typeof Validator>;
@@ -100,23 +91,19 @@ const initialValues: FormState = {
   maxAdvanceSpread: 1000,
   minAdvancePatch: 300,
   maxAdvancePatch: 400,
-  route: "Acuity Lakefront",
+  location: "Acuity Lakefront",
   species: "Snover",
   level: 5,
-  timeOfDay: "day",
-  swarmActive: false,
-  dualSlotGame: null,
   chainCount: 1,
   battleResult: "Catch",
-  shouldReplaceTrophyGarden: false,
-  newestTrophyGardenSpecies: "Jigglypuff",
-  olderTrophyGardenSpecies: "Clefairy",
+  ...initialEncounterModifiers,
   ...getPkmFilterInitialValues(),
 };
 
 type ResultRow = {
   key: string;
   seed: number;
+  hour: number;
   advance: number;
   patchAdvance: number;
   pid: number;
@@ -129,46 +116,24 @@ type ResultRow = {
   lead: LeadAbility;
 } & Ivs;
 
-type EncounterOpts = Pick<
-  FormState,
-  | "game"
-  | "route"
-  | "timeOfDay"
-  | "swarmActive"
-  | "dualSlotGame"
-  | "shouldReplaceTrophyGarden"
-  | "newestTrophyGardenSpecies"
-  | "olderTrophyGardenSpecies"
->;
-
-// Route encounters, with the Trophy Garden slots replaced by the
-// chosen substitutes (if "Replace?" is enabled).
-const getFormEncounters = (opts: EncounterOpts) =>
-  getEncounters({
-    game: opts.game,
-    location: opts.route,
-    timeOfDay: opts.timeOfDay,
-    swarmActive: opts.swarmActive,
-    dualSlotCartridge: opts.dualSlotGame,
-    radarActive: false,
-    trophyGardenReplacements: opts.shouldReplaceTrophyGarden
-      ? {
-          newest: opts.newestTrophyGardenSpecies,
-          older: opts.olderTrophyGardenSpecies,
-        }
-      : null,
-  });
-
-const getSpeciesEncounterSlots = (opts: FormState): number[] =>
-  getFormEncounters(opts).flatMap((enc, slot) =>
-    enc.species === opts.species ? [slot] : [],
+const getRadarSlots = (opts: FormState): EncounterSlotLevel[] => {
+  const speciesTimes = uniq(
+    getSpeciesSlots(opts).map((slot) => slot.time_of_day),
   );
+
+  return speciesTimes.map((time_of_day) => ({
+    encounter_slot: 0,
+    level: opts.level,
+    time_of_day,
+  }));
+};
 
 const toResultRow = (result: RadarShinyPatchResult): ResultRow => {
   const spread = result.state.state;
   return {
     key: uniqueId(),
     seed: spread.seed,
+    hour: result.state.seed_time.datetime.hour,
     advance: spread.advance,
     patchAdvance: result.patch_advance,
     pid: spread.pid,
@@ -185,47 +150,12 @@ const toResultRow = (result: RadarShinyPatchResult): ResultRow => {
 
 const FormContent = () => {
   const t = useActiveRouteTranslations();
-  const {
-    game,
-    route,
-    species,
-    timeOfDay,
-    swarmActive,
-    dualSlotGame,
-    shouldReplaceTrophyGarden,
-    newestTrophyGardenSpecies,
-    olderTrophyGardenSpecies,
-  } = useWatch({
+  const { game, species } = useWatch({
     validationSchema: Validator,
-    names: {
-      game: true,
-      route: true,
-      species: true,
-      timeOfDay: true,
-      swarmActive: true,
-      dualSlotGame: true,
-      shouldReplaceTrophyGarden: true,
-      newestTrophyGardenSpecies: true,
-      olderTrophyGardenSpecies: true,
-    },
+    names: { game: true, species: true },
   });
 
-  const encounters =
-    game == null || route == null || timeOfDay == null || swarmActive == null
-      ? []
-      : getFormEncounters({
-          game,
-          route,
-          timeOfDay,
-          swarmActive,
-          dualSlotGame: dualSlotGame ?? null,
-          shouldReplaceTrophyGarden: shouldReplaceTrophyGarden ?? false,
-          newestTrophyGardenSpecies:
-            newestTrophyGardenSpecies ??
-            initialValues.newestTrophyGardenSpecies,
-          olderTrophyGardenSpecies:
-            olderTrophyGardenSpecies ?? initialValues.olderTrophyGardenSpecies,
-        });
+  const encounters = useWildEncounters(game);
 
   const encounterLevels = encounters
     .filter((enc) => enc.species === species)
@@ -233,13 +163,6 @@ const FormContent = () => {
   const levelOptions = sortBy(
     toOptions(uniq(encounterLevels)),
     (opt) => opt.label,
-  );
-
-  const uniqueSpecies = uniqBy(encounters, ({ species }) => species);
-  const encounterSpecies = uniqueSpecies.map(({ species }) => species);
-
-  const trophyGardenSpecies = getGen4Species().byFilteredName(
-    game === "Platinum" ? TROPHY_GARDEN_PT : TROPHY_GARDEN_DP,
   );
 
   return (
@@ -273,52 +196,10 @@ const FormContent = () => {
       </FormSection>
 
       <FormSection title="Encounter">
-        <FormSelectField<FormState>
-          name="route"
-          label="Route"
-          options={sortBy(toOptions(POKERADAR_ROUTES), (opt) => opt.label)}
-        />
-        {route === TROPHY_GARDEN && (
-          <FormSwitchField<FormState>
-            name="shouldReplaceTrophyGarden"
-            label="Replace?"
-          />
-        )}
-        {route === TROPHY_GARDEN && shouldReplaceTrophyGarden && (
-          <FieldRow>
-            <FormSpeciesField<FormState>
-              name="newestTrophyGardenSpecies"
-              label="Newest Pokémon (slot 6)"
-              species={trophyGardenSpecies}
-            />
-            <FormSpeciesField<FormState>
-              name="olderTrophyGardenSpecies"
-              label="Older Pokémon (slot 7)"
-              species={trophyGardenSpecies}
-            />
-          </FieldRow>
-        )}
-        <FormSelectField<FormState>
-          name="timeOfDay"
-          label={t["Time"]}
-          options={[
-            { label: "Day", value: "day" },
-            { label: "Night", value: "night" },
-          ]}
-        />
-        <FormSwitchField<FormState> name="swarmActive" label="Swarm" />
-        <FormSelectField<FormState>
-          name="dualSlotGame"
-          label="Dual Slot Game"
-          options={[
-            { label: t["None"], value: null },
-            ...toOptions(Gen3GameVersions),
-          ]}
-        />
-        <FormSpeciesField<FormState>
-          name="species"
-          label={t["Species"]}
-          species={encounterSpecies}
+        <WildEncounterFields
+          game={game}
+          locations={POKERADAR_ROUTES}
+          locationLabel="Route"
         />
         <FormRadioField<FormState>
           name="level"
@@ -404,7 +285,7 @@ export const PokeRadar4ShinySearcher: React.FC = () => {
     sid: number;
     species: Species;
     level: number;
-    encounterSlots: number[];
+    encounterSlots: EncounterSlotLevel[];
   }>({
     chainCount: initialValues.chainCount,
     battleResult: initialValues.battleResult,
@@ -412,7 +293,7 @@ export const PokeRadar4ShinySearcher: React.FC = () => {
     sid: initialValues.sid,
     species: initialValues.species,
     level: initialValues.level,
-    encounterSlots: getSpeciesEncounterSlots(initialValues),
+    encounterSlots: getSpeciesSlots(initialValues),
   });
 
   const columns: ResultColumn<ResultRow>[] = [
@@ -425,6 +306,7 @@ export const PokeRadar4ShinySearcher: React.FC = () => {
           onClick={() => {
             setSelectedPatch({
               seed: row.seed,
+              hour: row.hour,
               advance: row.patchAdvance,
               spreadAdvance: row.advance,
               chainCount: searchMeta.chainCount,
@@ -488,7 +370,7 @@ export const PokeRadar4ShinySearcher: React.FC = () => {
       sid: opts.sid,
       species: opts.species,
       level: opts.level,
-      encounterSlots: getSpeciesEncounterSlots(opts),
+      encounterSlots: getSpeciesSlots(opts),
     });
 
     const baseSearch: Omit<RustOption<SearchStatic4Opts>, "filter"> = {
@@ -496,8 +378,7 @@ export const PokeRadar4ShinySearcher: React.FC = () => {
       sid: opts.sid,
       species: opts.species,
       offset: 0,
-      encounter_min_level: opts.level,
-      encounter_max_level: opts.level,
+      encounter_slots: getRadarSlots(opts),
       min_advance: opts.minAdvanceSpread,
       max_advance: opts.maxAdvanceSpread,
       min_delay: opts.minDelay,

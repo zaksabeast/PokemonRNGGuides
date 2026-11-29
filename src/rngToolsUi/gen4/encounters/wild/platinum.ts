@@ -5636,7 +5636,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
       rate: 30,
       slots: [
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 23,
         },
         {
@@ -5648,7 +5648,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 25,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 24,
         },
         {
@@ -5656,7 +5656,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 26,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 25,
         },
         {
@@ -5672,7 +5672,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 23,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 26,
         },
         {
@@ -5680,20 +5680,20 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 23,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 26,
         },
       ],
     },
-    swarm: ["Shellos_West", "Quagsire"],
-    day: ["Buizel", "Shellos_West"],
-    night: ["Buizel", "Shellos_West"],
+    swarm: ["Shellos_East", "Quagsire"],
+    day: ["Buizel", "Shellos_East"],
+    night: ["Buizel", "Shellos_East"],
     radar: ["Grimer", "Grimer", "Grimer", "Grimer"],
     dualSlots: {
-      Emerald: ["Buizel", "Shellos_West"],
+      Emerald: ["Buizel", "Shellos_East"],
       FireRed: ["Ekans", "Ekans"],
-      LeafGreen: ["Buizel", "Shellos_West"],
-      Ruby: ["Buizel", "Shellos_West"],
+      LeafGreen: ["Buizel", "Shellos_East"],
+      Ruby: ["Buizel", "Shellos_East"],
       Sapphire: ["Lombre", "Lotad"],
     },
   },
@@ -5703,7 +5703,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
       rate: 30,
       slots: [
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 24,
         },
         {
@@ -5723,7 +5723,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 25,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 25,
         },
         {
@@ -5739,7 +5739,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 25,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 26,
         },
         {
@@ -5747,21 +5747,21 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 25,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 26,
         },
       ],
     },
-    swarm: ["Shellos_West", "Buizel"],
+    swarm: ["Shellos_East", "Buizel"],
     day: ["Chatot", "Chatot"],
-    night: ["Shellos_West", "Buizel"],
+    night: ["Shellos_East", "Buizel"],
     radar: ["Swellow", "Swellow", "Swellow", "Swellow"],
     dualSlots: {
-      Emerald: ["Buizel", "Shellos_West"],
-      FireRed: ["Buizel", "Shellos_West"],
-      LeafGreen: ["Buizel", "Shellos_West"],
-      Ruby: ["Buizel", "Shellos_West"],
-      Sapphire: ["Buizel", "Shellos_West"],
+      Emerald: ["Buizel", "Shellos_East"],
+      FireRed: ["Buizel", "Shellos_East"],
+      LeafGreen: ["Buizel", "Shellos_East"],
+      Ruby: ["Buizel", "Shellos_East"],
+      Sapphire: ["Buizel", "Shellos_East"],
     },
   },
   "Route 214": {
@@ -6259,7 +6259,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
           level: 51,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 49,
         },
         {
@@ -6291,7 +6291,7 @@ export const platinumEncounters: Record<Location, WildEncounter> = {
     swarm: ["Natu", "Natu"],
     day: ["Bellsprout", "Bellsprout"],
     night: ["Oddish", "Oddish"],
-    radar: ["Pelipper", "Gastrodon_West", "Beautifly", "Dustox"],
+    radar: ["Pelipper", "Gastrodon_East", "Beautifly", "Dustox"],
     dualSlots: {
       Emerald: ["Shuckle", "Shuckle"],
       FireRed: ["Beautifly", "Dustox"],

@@ -2642,7 +2642,7 @@ export const guides = {
       id: "/dppt-wild/",
       categories: ["Diamond, Pearl, and Platinum"],
       section: "pokemon_rng",
-      guideVariants: ["retail", "cfw-emu"],
+      guideVariants: ["cfw-emu"],
       guideKey: "false-Wild RNG",
       isNew: false,
       title: "Diamond, Pearl, and Platinum Wild RNG Guide",
@@ -2664,7 +2664,7 @@ export const guides = {
       translations: { en: "/dppt-wild/", zh: "/zh-dppt-wild/" },
       guideGroupId: "en:false-Wild RNG:Diamond, Pearl, and Platinum",
       guideVariantLinks: {
-        retail: { type: "slug", slug: "/dppt-wild/" },
+        retail: null,
         cfwEmu: { type: "slug", slug: "/dppt-wild/" },
       },
       displayAttributes: [],
@@ -9419,6 +9419,44 @@ export const guides = {
       return file.default;
     }),
   },
+  "/retail-dppt-wild/": {
+    meta: {
+      id: "/retail-dppt-wild/",
+      categories: ["Diamond, Pearl, and Platinum"],
+      section: "pokemon_rng",
+      guideVariants: ["retail"],
+      guideKey: "true-Wild RNG",
+      isNew: false,
+      title: "Diamond, Pearl, and Platinum Wild Pokémon RNG Guide",
+      navDrawerTitle: "Wild RNG",
+      description:
+        "Learn how to RNG wild Pokémon in Diamond, Pearl, and Platinum for perfect IVs, natures, and shinies.",
+      slug: "/retail-dppt-wild/",
+      isRoughDraft: true,
+      orderPriority: 4,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: null,
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-11-29",
+      type: "baseGuide",
+      canonical: "/retail-dppt-wild/",
+      file: "guides/Gen 4/Retail Wild.mdx",
+      translations: null,
+      guideGroupId: "en:true-Wild RNG:Diamond, Pearl, and Platinum",
+      guideVariantLinks: {
+        retail: { type: "slug", slug: "/retail-dppt-wild/" },
+        cfwEmu: null,
+      },
+      displayAttributes: ["web_tool", "rough_draft"],
+    },
+    Guide: React.lazy(() => import("~/../guides/Gen 4/Retail Wild.mdx")),
+    getRawFile: memoize(async () => {
+      const file = await import("~/../guides/Gen 4/Retail Wild.mdx?raw");
+      return file.default;
+    }),
+  },
   "/retail-emerald-egg/": {
     meta: {
       id: "/retail-emerald-egg/",
@@ -13644,7 +13682,7 @@ export const guides = {
       id: "/dppt-wild/",
       categories: ["Diamond, Pearl, and Platinum"],
       section: "pokemon_rng",
-      guideVariants: ["retail", "cfw-emu"],
+      guideVariants: ["cfw-emu"],
       guideKey: "false-Wild RNG",
       isNew: false,
       title: "野生乱数",
@@ -20513,6 +20551,7 @@ export const guideSlugs = [
   "/retail-dppt-starter/",
   "/retail-dppt-static/",
   "/retail-dppt-swarm/",
+  "/retail-dppt-wild/",
   "/retail-emerald-egg/",
   "/retail-emerald-wild/",
   "/retail-hgss-starter/",

@@ -1,0 +1,129 @@
+FB090373	883	9	28	None	0: Starly	2	2B97D038	No	Adamant	0: Keen Eye	30	30	30	20	22	27	Flying	59	♀	Sturdy body
+B20B0330	816	11	22	None	0: Starly	2	1484A672	No	Relaxed	0: Keen Eye	30	30	30	20	31	28	Steel	54	♀	Somewhat vain
+81160328	808	22	18	None	0: Starly	2	7CD87467	No	Lax	1: Keen Eye	30	30	30	21	27	31	Ice	59	♀	Alert to sounds
+4E120321	801	18	5	None	6: Starly	3	FC614CEC	No	Mild	0: Keen Eye	30	30	30	22	29	28	Steel	44	♂	Loves to eat
+160D0377	887	13	14	None	0: Starly	2	FE600F6C	No	Bashful	0: Keen Eye	30	30	30	23	28	26	Ground	49	♀	Sturdy body
+2C05036D	877	5	23	None	6: Starly	3	6EDC48C0	No	Naughty	0: Keen Eye	30	30	30	24	23	25	Water	54	♂	Loves to eat
+2C05036D	877	5	13	None	2: Starly	3	6EDC48C0	No	Naughty	0: Keen Eye	30	30	30	24	23	25	Water	54	♂	Loves to eat
+4607032F	815	7	8	None	6: Starly	3	223A9FA9	No	Bold	1: Keen Eye	30	30	30	24	28	20	Fighting	34	♂	Loves to eat
+D80F0360	864	15	1	None	2: Starly	3	B63B80A4	No	Bashful	0: Keen Eye	30	30	30	24	28	26	Fighting	39	♂	Sturdy body
+6F100363	867	16	25	Yache Berry	0: Starly	2	CFE6F52E	No	Impish	0: Keen Eye	30	30	30	24	31	21	Water	54	♀	Somewhat vain
+71090323	803	9	5	None	2: Starly	3	69907AAA	No	Mild	0: Keen Eye	30	30	30	25	24	22	Ground	39	♂	Loves to eat
+1600036B	875	0	9	None	10: Starly	2	44616828	No	Rash	0: Keen Eye	30	30	30	25	25	30	Electric	39	♀	Loves to eat
+4C06037A	890	6	10	None	0: Starly	2	F21DE4B1	No	Hasty	1: Keen Eye	30	30	30	27	25	27	Ice	49	♂	Proud of its power
+9D160366	870	22	13	None	6: Starly	3	5913428C	No	Rash	0: Keen Eye	30	30	30	29	23	27	Ice	59	♂	Sturdy body
+BB080364	868	8	8	None	0: Starly	2	4B0F4CC4	No	Quiet	0: Keen Eye	30	30	30	29	31	24	Electric	54	♂	Somewhat vain
+6D09032F	815	9	21	None	0: Starly	2	AD7F336D	No	Bold	1: Keen Eye	30	30	30	31	25	20	Electric	44	♀	Mischievous
+6D09032F	815	9	3	None	4: Starly	3	AD7F336D	No	Bold	1: Keen Eye	30	30	30	31	25	20	Electric	44	♀	Mischievous
+7A14032E	814	20	5	None	0: Starly	2	9BF808AA	No	Lonely	0: Keen Eye	30	30	31	20	24	24	Fighting	34	♂	Capable of taking hits
+B0080378	888	8	24	None	4: Starly	3	E3F892F4	No	Bold	0: Keen Eye	30	30	31	22	30	20	Fighting	64	♂	Capable of taking hits
+30080378	888	8	0	None	0: Starly	2	63F812F4	No	Naive	0: Keen Eye	30	30	31	22	30	20	Fighting	64	♂	Capable of taking hits
+8108037B	891	8	18	None	0: Starly	2	1AFF9738	No	Impish	0: Keen Eye	30	30	31	23	28	31	Ghost	49	♀	Capable of taking hits
+6D17034F	847	23	2	None	2: Starly	3	13AB18CD	No	Lax	1: Keen Eye	30	30	31	23	31	25	Dragon	64	♂	Somewhat vain
+2C080338	824	8	7	None	0: Starly	2	7159B487	No	Brave	1: Keen Eye	30	30	31	25	22	31	Ghost	59	♂	Capable of taking hits
+0D02033D	829	2	21	None	4: Starly	3	C63C4CE3	No	Hasty	1: Keen Eye	30	30	31	26	22	27	Poison	70	♂	Capable of taking hits
+0D02033D	829	2	9	None	8: Starly	2	C63C4CE3	No	Hasty	1: Keen Eye	30	30	31	26	22	27	Poison	70	♂	Capable of taking hits
+AB12034C	844	18	9	None	2: Starly	3	F99B23CC	No	Adamant	0: Keen Eye	30	30	31	26	27	22	Fire	70	♂	Capable of taking hits
+7C100364	868	16	16	None	10: Starly	2	60776CCE	No	Quirky	0: Keen Eye	30	30	31	26	29	21	Grass	44	♂	Capable of taking hits
+FC100364	868	16	6	None	0: Starly	2	E077ECCE	No	Modest	0: Keen Eye	30	30	31	26	29	21	Grass	44	♂	Capable of taking hits
+D903035F	863	3	5	None	0: Starly	2	35637300	No	Brave	0: Keen Eye	30	30	31	27	28	22	Rock	49	♀	Capable of taking hits
+2005035A	858	5	8	None	2: Starly	3	8802874A	No	Relaxed	0: Keen Eye	30	30	31	27	31	30	Psychic	70	♀	Capable of taking hits
+CF0E0365	869	14	12	None	6: Starly	3	212D7776	No	Bold	0: Keen Eye	30	30	31	29	27	22	Psychic	59	♀	Capable of taking hits
+C4110326	806	17	9	None	8: Starly	2	B368090C	No	Quirky	0: Keen Eye	30	31	30	20	24	29	Poison	34	♀	Likes to thrash about
+22010375	885	1	3	None	6: Starly	3	2165EA90	No	Serious	0: Keen Eye	30	31	30	21	23	21	Ice	54	♂	Likes to thrash about
+3F0D0366	870	13	25	None	0: Starly	2	9469D897	No	Calm	1: Keen Eye	30	31	30	21	23	26	Electric	59	♂	Likes to thrash about
+F7050376	886	5	7	None	0: Starly	2	6D54877C	No	Brave	0: Keen Eye	30	31	30	21	31	31	Ice	59	♀	Alert to sounds
+F1000347	839	0	17	None	0: Starly	2	228FC01B	No	Gentle	1: Keen Eye	30	31	30	22	20	30	Fighting	49	♀	Likes to thrash about
+20020376	886	2	17	None	2: Starly	3	51F74B34	No	Modest	0: Keen Eye	30	31	30	22	25	20	Fire	44	♀	Likes to thrash about
+84030377	887	3	3	None	0: Starly	2	42379FD8	No	Docile	0: Keen Eye	30	31	30	22	31	28	Fire	64	♂	Somewhat vain
+28130373	883	19	13	None	4: Starly	3	66A2EC69	No	Timid	1: Keen Eye	30	31	30	24	25	26	Fire	39	♀	Likes to thrash about
+49130357	855	19	14	None	8: Starly	2	42A357AE	No	Calm	0: Keen Eye	30	31	30	26	31	28	Fire	64	♂	Somewhat vain
+C9130357	855	19	10	None	0: Starly	2	C2A3D7AE	No	Hasty	0: Keen Eye	30	31	30	26	31	28	Fire	64	♂	Somewhat vain
+0A03035A	858	3	29	None	8: Starly	2	701DD83D	No	Bashful	1: Keen Eye	30	31	30	28	24	22	Fighting	39	♀	Likes to thrash about
+DA070371	881	7	9	None	0: Starly	2	6132AAC9	No	Careful	1: Keen Eye	30	31	30	29	22	25	Ghost	54	♂	Likes to thrash about
+5011036C	876	17	25	None	2: Starly	3	4AB03D56	No	Sassy	0: Keen Eye	30	31	30	30	25	31	Grass	49	♀	Likes to thrash about
+D011036C	876	17	19	None	0: Starly	2	CAB0BD56	No	Jolly	0: Keen Eye	30	31	30	30	25	31	Grass	49	♀	Alert to sounds
+C8040365	869	4	23	None	0: Starly	2	54E9B5ED	No	Bold	1: Keen Eye	30	31	30	30	31	29	Grass	64	♂	Somewhat vain
+3F010368	872	1	0	Yache Berry	0: Starly	2	C560CDAA	No	Impish	0: Keen Eye	30	31	31	20	29	31	Grass	39	♂	Capable of taking hits
+870B0373	883	11	10	None	0: Starly	2	BCA68242	No	Bold	0: Keen Eye	30	31	31	22	25	23	Grass	49	♀	Likes to thrash about
+E30D034E	846	13	30	None	2: Starly	3	99BAF3D2	No	Serious	0: Keen Eye	30	31	31	23	23	20	Psychic	64	♂	Likes to thrash about
+3415033C	828	21	29	None	4: Starly	3	11920874	No	Quiet	0: Keen Eye	30	31	31	23	24	24	Bug	44	♀	Capable of taking hits
+BA0B034C	844	11	22	None	0: Starly	2	2AF7BB6A	No	Quiet	0: Keen Eye	30	31	31	23	29	28	Psychic	44	♀	Likes to thrash about
+B40F0381	897	15	9	None	4: Starly	3	81D2DD18	No	Quirky	0: Keen Eye	30	31	31	23	30	31	Steel	70	♀	Capable of taking hits
+B40F0381	897	15	7	None	0: Starly	2	81D2DD18	No	Quirky	0: Keen Eye	30	31	31	23	30	31	Steel	70	♀	Capable of taking hits
+340F0381	897	15	21	None	0: Starly	2	01D25D18	No	Impish	0: Keen Eye	30	31	31	23	30	31	Steel	70	♀	Likes to thrash about
+340F0381	897	15	15	None	0: Starly	2	01D25D18	No	Impish	0: Keen Eye	30	31	31	23	30	31	Steel	70	♀	Likes to thrash about
+860A034E	846	10	16	None	4: Starly	3	115D6DE4	No	Brave	0: Keen Eye	30	31	31	25	23	29	Dragon	54	♂	Likes to thrash about
+860A034E	846	10	0	None	2: Starly	3	115D6DE4	No	Brave	0: Keen Eye	30	31	31	25	23	29	Dragon	54	♂	Likes to thrash about
+080D0343	835	13	29	None	6: Starly	3	092C14B0	No	Quirky	0: Keen Eye	30	31	31	25	25	29	Dragon	34	♂	Likes to thrash about
+D5060359	857	6	1	Yache Berry	2: Starly	3	C7CA47FF	No	Serious	1: Keen Eye	30	31	31	25	28	30	Bug	39	♂	Likes to thrash about
+55060359	857	6	9	None	0: Starly	2	47CAC7FF	No	Relaxed	1: Keen Eye	30	31	31	25	28	30	Bug	39	♂	Likes to thrash about
+55060359	857	6	3	None	4: Starly	3	47CAC7FF	No	Relaxed	1: Keen Eye	30	31	31	25	28	30	Bug	39	♂	Likes to thrash about
+A4050357	855	5	22	None	10: Starly	2	E7B87A41	No	Quiet	1: Keen Eye	30	31	31	26	27	24	Water	64	♀	Likes to thrash about
+2B03037B	891	3	23	None	6: Starly	3	9B0D7447	No	Modest	1: Keen Eye	30	31	31	27	23	20	Psychic	64	♀	Likes to thrash about
+28080371	881	8	16	None	0: Starly	2	BC0B673C	No	Relaxed	0: Keen Eye	30	31	31	27	23	21	Dragon	64	♀	Capable of taking hits
+170A0360	864	10	30	Yache Berry	4: Starly	3	1142573C	No	Bold	0: Keen Eye	30	31	31	28	28	31	Ground	39	♀	Capable of taking hits
+7512034B	843	18	16	None	0: Starly	2	D6EFD854	No	Impish	0: Keen Eye	30	31	31	30	20	21	Ground	44	♀	Likes to thrash about
+AC0B0373	883	11	1	None	2: Starly	3	9EE8A96F	No	Bold	1: Keen Eye	30	31	31	30	28	26	Flying	49	♀	Likes to thrash about
+67100371	881	16	21	None	0: Starly	2	A9BBFF75	No	Impish	1: Keen Eye	31	30	30	20	28	30	Fighting	39	♀	Often dozes off
+080C0372	882	12	27	None	2: Starly	3	285D0F5A	No	Bashful	0: Keen Eye	31	30	30	21	30	27	Bug	59	♀	Often dozes off
+080C0372	882	12	23	None	0: Starly	2	285D0F5A	No	Bashful	0: Keen Eye	31	30	30	21	30	27	Bug	59	♀	Often dozes off
+890B032D	813	11	4	None	4: Starly	3	A4F7FFDE	No	Bashful	0: Keen Eye	31	30	30	22	24	26	Fighting	49	♂	Often dozes off
+27050322	802	5	19	None	8: Starly	2	6052156C	No	Sassy	0: Keen Eye	31	30	30	24	26	28	Fighting	54	♀	Often dozes off
+8506037D	893	6	19	None	0: Starly	2	2055F203	No	Brave	1: Keen Eye	31	30	30	25	25	24	Electric	34	♀	Often dozes off
+AD140377	887	20	15	None	4: Starly	3	7FFA861B	No	Jolly	1: Keen Eye	31	30	30	25	27	31	Ice	59	♀	Alert to sounds
+57160326	806	22	16	None	2: Starly	3	DF84E1A6	No	Hasty	0: Keen Eye	31	30	30	26	22	29	Poison	64	♂	Often dozes off
+AA03035C	860	3	8	None	2: Starly	3	7090C356	No	Relaxed	0: Keen Eye	31	30	30	27	28	26	Rock	49	♀	Often dozes off
+C1090373	883	9	27	None	4: Starly	3	D4ED457B	No	Hasty	1: Keen Eye	31	30	30	28	24	24	Fighting	34	♀	Often dozes off
+C1090373	883	9	13	None	0: Starly	2	D4ED457B	No	Hasty	1: Keen Eye	31	30	30	28	24	24	Fighting	34	♀	Often dozes off
+800B035A	858	11	23	None	8: Starly	2	90B614AE	No	Hardy	0: Keen Eye	31	30	30	29	25	24	Electric	34	♂	Often dozes off
+670C0345	837	12	14	None	6: Starly	3	9981871A	No	Adamant	0: Keen Eye	31	30	30	29	26	28	Rock	54	♀	Often dozes off
+BB05033C	828	5	11	None	0: Starly	2	B5C3D75A	No	Gentle	0: Keen Eye	31	30	30	30	31	26	Steel	70	♀	Often dozes off
+3B05033C	828	5	19	None	2: Starly	3	35C3575A	No	Bold	0: Keen Eye	31	30	30	30	31	26	Steel	70	♀	Somewhat vain
+BB070346	838	7	6	None	4: Starly	3	DC25AD3D	No	Lonely	1: Keen Eye	31	30	30	31	26	31	Bug	70	♀	Often dozes off
+C600034D	845	0	21	None	2: Starly	3	0BF76156	No	Hasty	0: Keen Eye	31	30	31	20	23	28	Fire	54	♀	Often dozes off
+6515037C	892	21	30	None	6: Starly	3	B3370110	No	Mild	0: Keen Eye	31	30	31	20	29	23	Grass	39	♀	Capable of taking hits
+6515037C	892	21	10	None	8: Starly	2	B3370110	No	Mild	0: Keen Eye	31	30	31	20	29	23	Grass	39	♀	Capable of taking hits
+2B030368	872	3	26	None	6: Starly	3	2DECB2FA	No	Lax	0: Keen Eye	31	30	31	21	30	20	Bug	54	♂	Often dozes off
+A00D0325	805	13	13	None	0: Starly	2	5AC39B8B	No	Naughty	1: Keen Eye	31	30	31	21	31	31	Dragon	59	♂	Alert to sounds
+07070371	881	7	26	None	4: Starly	3	AF0C1AB0	No	Naive	0: Keen Eye	31	30	31	22	28	23	Ground	49	♂	Capable of taking hits
+3B000340	832	0	4	None	2: Starly	3	27C20A1B	No	Calm	1: Keen Eye	31	30	31	22	30	22	Flying	70	♀	Often dozes off
+4A170359	857	23	11	None	2: Starly	3	1AB32D69	No	Timid	1: Keen Eye	31	30	31	23	22	22	Bug	70	♀	Capable of taking hits
+FF0E0372	882	14	7	None	4: Starly	3	59FB20F3	No	Calm	1: Keen Eye	31	30	31	25	25	24	Psychic	34	♂	Often dozes off
+C2100334	820	16	16	None	4: Starly	3	A0C13FA0	No	Gentle	0: Keen Eye	31	30	31	25	27	21	Dragon	54	♂	Often dozes off
+9B0E035E	862	14	17	None	6: Starly	3	9C902012	No	Modest	0: Keen Eye	31	30	31	25	28	31	Ghost	39	♀	Capable of taking hits
+95170340	832	23	3	None	0: Starly	2	E9900EA2	No	Impish	0: Keen Eye	31	30	31	26	27	22	Fire	70	♂	Often dozes off
+C206035E	862	6	21	None	2: Starly	3	CFFE1DFF	No	Timid	1: Keen Eye	31	30	31	27	30	22	Bug	70	♂	Capable of taking hits
+3705037E	894	5	4	None	8: Starly	2	13F8C667	No	Careful	1: Keen Eye	31	30	31	28	29	23	Grass	39	♀	Capable of taking hits
+B705037E	894	5	16	None	0: Starly	2	93F84667	No	Adamant	1: Keen Eye	31	30	31	28	29	23	Grass	39	♀	Capable of taking hits
+B705037E	894	5	14	None	4: Starly	3	93F84667	No	Adamant	1: Keen Eye	31	30	31	28	29	23	Grass	39	♀	Capable of taking hits
+A1160322	802	22	18	None	8: Starly	2	EB632468	No	Rash	0: Keen Eye	31	30	31	29	24	30	Bug	39	♀	Often dozes off
+0508037C	892	8	20	None	0: Starly	2	63324B34	No	Hasty	0: Keen Eye	31	30	31	29	26	30	Bug	59	♀	Often dozes off
+22150341	833	21	11	None	4: Starly	3	E0B37364	No	Bashful	0: Keen Eye	31	30	31	29	30	23	Ghost	59	♀	Often dozes off
+22150341	833	21	9	None	8: Starly	2	E0B37364	No	Bashful	0: Keen Eye	31	30	31	29	30	23	Ghost	59	♀	Often dozes off
+E30E0329	809	14	2	None	0: Starly	2	6FB735B2	No	Timid	0: Keen Eye	31	30	31	30	28	22	Flying	49	♂	Often dozes off
+C3150324	804	21	10	None	8: Starly	2	F1BB528C	No	Calm	0: Keen Eye	31	31	30	20	21	22	Fire	39	♂	Often dozes off
+C3150324	804	21	0	None	0: Starly	2	F1BB528C	No	Calm	0: Keen Eye	31	31	30	20	21	22	Fire	39	♂	Often dozes off
+3D0C0377	887	12	28	None	2: Starly	3	E7AEA895	No	Quiet	1: Keen Eye	31	31	30	20	29	24	Fire	34	♂	Often dozes off
+470D0322	802	13	5	None	0: Starly	2	B5B57AF4	No	Jolly	0: Keen Eye	31	31	30	21	20	23	Ghost	39	♂	Often dozes off
+13130359	857	19	0	None	0: Starly	2	1148AC93	No	Bashful	1: Keen Eye	31	31	30	24	27	27	Grass	59	♂	Often dozes off
+91070349	841	7	17	None	0: Starly	2	9B784846	No	Brave	0: Keen Eye	31	31	30	25	24	26	Rock	39	♀	Often dozes off
+91070349	841	7	1	None	0: Starly	2	9B784846	No	Brave	0: Keen Eye	31	31	30	25	24	26	Rock	39	♀	Often dozes off
+6213033D	829	19	19	None	8: Starly	2	45373FD0	No	Calm	0: Keen Eye	31	31	30	25	26	27	Ghost	59	♂	Often dozes off
+3A0F0354	852	15	10	None	2: Starly	3	4DAA14FD	No	Hardy	1: Keen Eye	31	31	30	25	31	31	Dragon	59	♂	Likes to thrash about
+9F16036F	879	22	2	None	0: Starly	2	C5BE8E4F	No	Careful	1: Keen Eye	31	31	30	26	21	26	Fire	49	♀	Often dozes off
+00020379	889	2	13	None	6: Starly	3	B643A486	No	Quiet	0: Keen Eye	31	31	30	26	25	24	Fire	44	♂	Often dozes off
+980E0328	808	14	10	None	0: Starly	2	91F26CCD	No	Timid	1: Keen Eye	31	31	30	26	27	27	Grass	70	♂	Likes to thrash about
+AC0E0365	869	14	28	None	10: Starly	2	3F9EC252	No	Quiet	0: Keen Eye	31	31	30	26	30	28	Fighting	64	♀	Often dozes off
+D6030348	840	3	24	None	0: Starly	2	53C95F2A	No	Lonely	0: Keen Eye	31	31	30	30	23	31	Grass	70	♀	Often dozes off
+40070322	802	7	25	None	2: Starly	3	5A0B8BF0	No	Timid	0: Keen Eye	31	31	30	30	29	25	Grass	44	♂	Often dozes off
+41080340	832	8	12	Yache Berry	0: Starly	2	94F50059	No	Brave	1: Keen Eye	31	31	30	31	29	30	Psychic	49	♀	Often dozes off
+4C140366	870	20	10	None	6: Starly	3	404AAB16	No	Hasty	0: Keen Eye	31	31	31	20	21	28	Water	34	♀	Often dozes off
+17040367	871	4	27	None	6: Starly	3	B6A938F4	No	Lonely	0: Keen Eye	31	31	31	24	29	31	Electric	39	♂	Often dozes off
+280F037A	890	15	21	None	6: Starly	3	5A795B5C	No	Lax	0: Keen Eye	31	31	31	25	30	20	Bug	54	♀	Often dozes off
+A80F037A	890	15	15	None	8: Starly	2	DA79DB5C	No	Hardy	0: Keen Eye	31	31	31	25	30	20	Bug	54	♀	Capable of taking hits
+8717037B	891	23	27	None	2: Starly	3	EA1736E1	No	Gentle	1: Keen Eye	31	31	31	26	31	23	Electric	70	♂	Somewhat vain
+30040322	802	4	27	None	2: Starly	3	23483B51	No	Serious	1: Keen Eye	31	31	31	27	20	26	Bug	49	♀	Likes to thrash about
+2B140324	804	20	27	None	6: Starly	3	091D3177	No	Lonely	1: Keen Eye	31	31	31	28	20	22	Flying	39	♀	Often dozes off
+510A0373	883	10	2	None	0: Starly	2	F96EAD1F	No	Jolly	1: Keen Eye	31	31	31	30	23	26	Water	70	♀	Often dozes off
+230B0375	885	11	8	None	4: Starly	3	458FC0E5	No	Impish	1: Keen Eye	31	31	31	31	21	23	Dark	49	♂	Mischievous

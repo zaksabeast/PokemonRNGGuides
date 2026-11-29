@@ -9,6 +9,7 @@ import type {
   Species,
   Static4Method,
 } from "~/rngTools";
+import type { Location } from "~/rngToolsUi/gen4/encounters/wild/locations";
 import type { MinMaxStats } from "~/types";
 import type { Gen4GameVersion } from "~/types/games";
 import { gen4SetupAtom, type Gen4Setup } from "./setup";
@@ -26,6 +27,7 @@ export type Static4Target = {
   level: number;
   species: Species;
   form?: number;
+  location?: Location;
   advanceOffset: number;
   minMaxStats: MinMaxStats;
   isFixedGender: boolean;

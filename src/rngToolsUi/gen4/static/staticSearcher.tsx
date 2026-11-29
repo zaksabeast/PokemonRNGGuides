@@ -1,13 +1,6 @@
 import React from "react";
-import { useAtomValue, useSetAtom } from "jotai";
-import { uniqueId, map, sortBy } from "lodash-es";
-import {
-  ResultColumn,
-  Button,
-  Flex,
-  ShinyIcon,
-  Typography,
-} from "~/components";
+import { useAtomValue } from "jotai";
+import { map, sortBy } from "lodash-es";
 import {
   FieldRow,
   FormNumberField,
@@ -16,11 +9,7 @@ import {
   PkmFilter,
   ToolForm,
 } from "~/components/form";
-import {
-  multiWorkerRngTools,
-  Static4State,
-  SearchStatic4Opts,
-} from "~/rngTools";
+import { multiWorkerRngTools } from "~/rngTools";
 import { z } from "zod";
 import {
   getPkmFilterInitialValues,
@@ -29,103 +18,24 @@ import {
 } from "~/components/form/pokemon/pkmFilterFields";
 import { SpeciesOptionIcon } from "~/components/form/pokemon/speciesOptionIcon";
 import { gen4SetupAtom } from "../shared/state/setup";
-import { selectGen4TargetAtom } from "../shared/state/target";
-import {
-  flattenIvs,
-  FlattenIvs,
-  ivColumns,
-} from "~/rngToolsUi/shared/ivColumns";
-import { useCurrentStep } from "~/components/stepper/state";
 import { useBatchedTool } from "~/hooks/useBatchedTool";
-import { formatSpeciesLabel, RustOption } from "~/types";
+import { formatSpeciesLabel } from "~/types";
 import { chunkIvs } from "~/utils/chunkIvs";
 import { MonthSchema, monthToRustFilter } from "~/utils/time";
 import { Gen4GameVersion } from "~/types/games";
-import { getStatRange } from "~/types/statRange";
 import { EncountersByGame as StaticEncountersByGame } from "../encounters/static";
 import { EncountersByGame as HoneyEncountersByGame } from "../encounters/honey";
-import { type Encounter } from "../encounters/encounter";
+import { getSlotPerLevel, type Encounter } from "../encounters/encounter";
 import { useField, useWatch } from "~/hooks/form";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
-import { normalizeTargetLead } from "./utils";
+import {
+  getStatic4Columns,
+  mapStatic4Result,
+  type Static4Result,
+  type Static4SearchOpts,
+} from "./results";
+import { Static4SearchFields, static4SearchSchema } from "./searchFields";
 import { static4LeadSchema, getLeadOptions } from "../shared/leads";
-
-type Result = FlattenIvs<
-  Static4State["state"] & {
-    seed_time: Static4State["seed_time"];
-    roamerAdvances: number;
-    encounter: Encounter;
-    advanceOffset: number;
-    key: string;
-    second: number;
-    seed: number;
-    delay: number;
-  }
->;
-
-type SearchOpts = RustOption<SearchStatic4Opts> & {
-  // Used to map results, not by search_static4
-  encounter: Encounter;
-};
-
-type SelectButtonProps = {
-  target: Result;
-};
-
-const SelectButton = ({ target }: SelectButtonProps) => {
-  const [, setCurrentStep] = useCurrentStep();
-  const selectTarget = useSetAtom(selectGen4TargetAtom);
-  const { isFixedGender, minLevel, maxLevel, species, form, method } =
-    target.encounter;
-
-  if (target.advance < target.roamerAdvances) {
-    return (
-      <Flex vertical gap={4}>
-        <Button trackerId="select_gen4_static" disabled>
-          Select
-        </Button>
-        <Typography.Text type="secondary">
-          Roamers use {target.roamerAdvances} advances when the save loads
-        </Typography.Text>
-      </Flex>
-    );
-  }
-
-  return (
-    <Button
-      trackerId="select_gen4_static"
-      onClick={async () => {
-        const minMaxStats = await getStatRange({
-          species,
-          levelRange: [minLevel, maxLevel],
-        });
-        selectTarget({
-          seedTime: target.seed_time,
-          lcrngAdvance: target.advance,
-          roamerAdvances: target.roamerAdvances,
-          details: {
-            tool: "static",
-            advanceCalibration: 0,
-            species,
-            form,
-            minMaxStats,
-            advanceOffset: target.advanceOffset,
-            isFixedGender,
-            method,
-            encounterMinLevel: minLevel,
-            encounterMaxLevel: maxLevel,
-            lead: target.lead,
-            gender: target.gender,
-            level: target.level,
-          },
-        });
-        setCurrentStep((prev) => prev + 1);
-      }}
-    >
-      Select
-    </Button>
-  );
-};
 
 const Validator = z
   .object({
@@ -134,16 +44,12 @@ const Validator = z
     encounter_id: z
       .string()
       .refine((val) => val.length > 0, { message: "Encounter is required" }),
-    min_advance: z.number().int().min(0),
-    max_advance: z.number().int().min(0),
-    min_delay: z.number().int().min(0),
-    max_delay: z.number().int().min(0),
     offset: z.number().int().min(0),
-    year: z.number().int().min(2000).max(2100),
     month: MonthSchema,
     lead: static4LeadSchema,
     force_second: z.number().int().min(0).max(59).nullable(),
   })
+  .extend(static4SearchSchema.shape)
   .extend(pkmFilterSchema.shape);
 
 type FormState = z.infer<typeof Validator>;
@@ -168,53 +74,6 @@ const hgssInitialValues: FormState = {
   ...dpptInitialValues,
   min_advance: 15,
 };
-
-const roamerAdvancesColumn: ResultColumn<Result> = {
-  title: "Roamer Advances",
-  dataIndex: "roamerAdvances",
-};
-
-const getColumns = (isHgss: boolean): ResultColumn<Result>[] => [
-  {
-    title: "Select",
-    dataIndex: "key",
-    disableVerticalPadding: true,
-    render: (_, target) => <SelectButton target={target} />,
-  },
-  {
-    title: "Shiny",
-    dataIndex: "shiny",
-    render: (shiny) => <ShinyIcon shiny={shiny} />,
-  },
-  { title: "Nature", dataIndex: "nature" },
-  { title: "Ability", dataIndex: "ability" },
-  { title: "Gender", dataIndex: "gender" },
-  ...ivColumns,
-  {
-    title: "Lead",
-    dataIndex: "lead",
-    render: (lead) => normalizeTargetLead(lead),
-  },
-  {
-    title: "PID",
-    dataIndex: "pid",
-    monospace: true,
-    render: (pid) => pid.toString(16).padStart(8, "0").toUpperCase(),
-  },
-  { title: "Advance", dataIndex: "advance" },
-  ...(isHgss ? [roamerAdvancesColumn] : []),
-  { title: "Delay", dataIndex: "delay" },
-  {
-    title: "Second",
-    dataIndex: "second",
-  },
-  {
-    title: "Seed",
-    dataIndex: "seed",
-    monospace: true,
-    render: (seed) => seed.toString(16).padStart(8, "0").toUpperCase(),
-  },
-];
 
 type OffsetFieldProps = { game: Gen4GameVersion; encounter: Encounter | null };
 
@@ -287,35 +146,7 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
       </FormSection>
 
       <FormSection title={t["Search"]}>
-        <FormNumberField<FormState>
-          name="year"
-          label={t["Year"]}
-          numType="decimal"
-        />
-        <FieldRow>
-          <FormNumberField<FormState>
-            name="min_delay"
-            label={t["Min Delay"]}
-            numType="decimal"
-          />
-          <FormNumberField<FormState>
-            name="max_delay"
-            label={t["Max Delay"]}
-            numType="decimal"
-          />
-        </FieldRow>
-        <FieldRow>
-          <FormNumberField<FormState>
-            name="min_advance"
-            label={t["Min Advance"]}
-            numType="decimal"
-          />
-          <FormNumberField<FormState>
-            name="max_advance"
-            label={t["Max Advance"]}
-            numType="decimal"
-          />
-        </FieldRow>
+        <Static4SearchFields />
       </FormSection>
 
       <FormSection title={t["Filters"]}>
@@ -332,21 +163,6 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
       </FormSection>
     </>
   );
-};
-
-const mapResult = (res: Static4State, opts: SearchOpts): Result => {
-  const { state, seed_time, roamer_advances } = res;
-  return {
-    ...flattenIvs(state),
-    seed_time,
-    roamerAdvances: roamer_advances,
-    encounter: opts.encounter,
-    advanceOffset: opts.offset,
-    key: uniqueId(),
-    second: seed_time.datetime.second,
-    seed: seed_time.seed,
-    delay: seed_time.delay,
-  };
 };
 
 type Static4SearcherProps = {
@@ -368,7 +184,7 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
     progressPercent,
     cancel,
   } = useBatchedTool(multiWorkerRngTools.search_static4, {
-    map: mapResult,
+    map: mapStatic4Result,
   });
 
   const onSubmit = async (opts: FormState) => {
@@ -379,7 +195,7 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
       return;
     }
 
-    const baseOpts: SearchOpts = {
+    const baseOpts: Static4SearchOpts = {
       encounter,
       filter: pkmFilterFieldsToRustInput(opts),
       force_second: opts.force_second,
@@ -394,8 +210,7 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
       year: opts.year,
       month: monthToRustFilter(opts.month),
       lead: opts.lead,
-      encounter_min_level: encounter.minLevel,
-      encounter_max_level: encounter.maxLevel,
+      encounter_slots: getSlotPerLevel(encounter),
       method: encounter.method,
       roamers: setup.group === "hgss" ? setup.roamers : null,
     };
@@ -413,8 +228,11 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
   };
 
   return (
-    <ToolForm<FormState, Result>
-      columns={getColumns(isHgss)}
+    <ToolForm<FormState, Static4Result>
+      columns={getStatic4Columns({
+        isHgss,
+        selectTrackerId: "select_gen4_static",
+      })}
       results={results}
       initialValues={isHgss ? hgssInitialValues : dpptInitialValues}
       validationSchema={Validator}

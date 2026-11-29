@@ -252,7 +252,7 @@
     "lastUpdated": "2026-09-19"
   },
   "/dppt-wild/": {
-    "hash": "aeb881560a0f42098e4a691d6dfcfc4a49927a0213b2b7a5c960aac9da31ce58",
+    "hash": "a67c186d5fbf0437a61773958d690e6d2e47f9f98cba0376b20689b60f323566",
     "lastUpdated": null
   },
   "/dream-radar-cart-patches/": {
@@ -878,6 +878,10 @@
   "/retail-dppt-swarm/": {
     "hash": "ae62711d4c490ba447d3ca61b32cf901b71d5257129bc49e9a2c81d3ee38af9b",
     "lastUpdated": "2026-11-26"
+  },
+  "/retail-dppt-wild/": {
+    "hash": "66276e433afe59eaeb30662a03d9ef338e7ca56b0b8d1810a80eab441691db82",
+    "lastUpdated": "2026-11-29"
   },
   "/retail-emerald-egg/": {
     "hash": "c32454346a4bbd200e639a6e23b5dee958ac9888c2b44b8b9b7dfd543f6d5e54",

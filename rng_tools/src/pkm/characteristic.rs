@@ -101,7 +101,7 @@ impl Characteristic {
             "Strong willed" => Characteristic::StrongWilled,
             "Strongly defiant" => Characteristic::StronglyDefiant,
             "Sturdy body" => Characteristic::SturdyBody,
-            "Takes plenty of siestas" => Characteristic::TakesPlentyOfSiestas,
+            "Takes plenty of siestas" | "Often dozes off" => Characteristic::TakesPlentyOfSiestas,
             "Thoroughly cunning" => Characteristic::ThoroughlyCunning,
             "Very finicky" => Characteristic::VeryFinicky,
             _ => panic!("Unknown characteristic string: {}", str),

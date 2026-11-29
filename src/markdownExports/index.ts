@@ -406,6 +406,14 @@ const tools = {
     () => import("~/rngToolsUi/gen4/static/staticSearcher"),
     (mod) => mod.Static4Searcher,
   ),
+  Wild4Searcher: lazyLoad(
+    () => import("~/rngToolsUi/gen4/wild/wildSearcher"),
+    (mod) => mod.Wild4Searcher,
+  ),
+  Wild4ShowIfSweetScentBlocker: lazyLoad(
+    () => import("~/rngToolsUi/gen4/wild/showIf"),
+    (mod) => mod.Wild4ShowIfSweetScentBlocker,
+  ),
   DpptCoinFlipSeedCalibrator: lazyLoad(
     () => import("~/rngToolsUi/gen4/shared/dpptCoinFlip/seedCalibrator"),
     (mod) => mod.DpptCoinFlipSeedCalibrator,

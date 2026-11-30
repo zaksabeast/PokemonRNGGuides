@@ -171,7 +171,7 @@ fn RockSmashWildEncounter(
     if !WildEncounterCheck(rng, map_data.rock_smash_rate, opts, cycle_counter) {
         return None;
     }
-    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 131 } else { 131 });
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 131 } else { 151 });
     let (encounter_idx, level) = TryGenerateWildMon(rng, opts, map_data, 0, cycle_counter)?;
     let encounter = get_encounter_if_respects_filter(opts, map_data, encounter_idx, level)?;
     CreateWildMon(
@@ -194,7 +194,7 @@ fn WildEncounterCheck(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::WildEncounterCheck);
     // Rock Smash ignores encounter-rate abilities, but still checks the held item.
-    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3298 } else { 3298 }, 8);
+    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3298 } else { 3490 }, 8);
     let mut rate = encounter_rate * 16;
     if opts.using_white_flute {
         rate += rate / 2;
@@ -922,7 +922,7 @@ fn TryGenerateWildMon(
             let cycles = if matches!(opts.lead, Gen3Lead::CuteCharm(_)) {
                 if opts.use_cycle_timing_from_mgba { 6482 } else { 6482 }
             } else {
-                if opts.use_cycle_timing_from_mgba { 6180 } else { 6180 }
+                if opts.use_cycle_timing_from_mgba { 6180 } else { 6870 }
             };
             cycle_counter.add(cycles, 16);
         }
@@ -1148,7 +1148,7 @@ fn pick_wild_mon_nature_safari(
     let pokeblock_gen_opt = &opts.safari_pokeblock;
     let roll = rand_next_u16(rng, "test_safari_zone_pokeblock", 100);
     cycle_counter.add_cycle(
-        (if opts.use_cycle_timing_from_mgba { 64 } else { 4926 })
+        (if opts.use_cycle_timing_from_mgba { 64 } else { 64 })
             + calc_modulo_cycle_unsigned(roll as u32, 100),
     );
     if roll % 100 >= 80 {
@@ -1157,13 +1157,13 @@ fn pick_wild_mon_nature_safari(
 
     if pokeblock_gen_opt.is_none() {
         // Checking for an active feeder still costs cycles when no Pokeblock is present.
-        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 626 } else { 626 });
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 626 } else { 520 });
     }
 
     pokeblock_gen_opt.as_ref().map(|pokeblock_gen_opt| {
         let (nature, pokeblock, cycles) =
             calculate_safari_pokeblock_nature_and_cycles(rng, pokeblock_gen_opt);
-        cycle_counter.add_cycle(cycles);
+        cycle_counter.add_cycle(cycles + if opts.use_cycle_timing_from_mgba { 0 } else { 4862 });
         (nature, pokeblock)
     })
 }

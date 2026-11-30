@@ -2,6 +2,7 @@ use super::{
     cycle_calibration::{
         calculate_cycle_score, is_wild3, map_pokeblock_cycle_calibration,
         map_pokeblock_cycle_calibration_with_timing,
+        map_pokeblock_cycle_calibration_with_timing_and_flute,
     },
     *,
 };
@@ -390,6 +391,21 @@ fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_retail() {
+    let cycle_error = 53.73;
+    map_pokeblock_cycle_calibration_with_timing_and_flute(
+        Gen3Lead::Vanilla,
+        Wild3Action::RockSmash,
+        "vanilla_safari_north_east_retail.jsonl",
+        &safari_northeast_map_data(),
+        None,
+        false,
+        true,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Vanilla,
@@ -398,6 +414,20 @@ fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_mgba() {
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([0, 50, 0, 0, 11])),
         20.61,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_retail() {
+    let cycle_error = 68.87;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Vanilla,
+        Wild3Action::SweetScentLand,
+        "vanilla_safari_middle_south_dry_sour_pokeblock_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([0, 50, 0, 0, 11])),
+        false,
+        cycle_error,
     );
 }
 
@@ -415,7 +445,7 @@ fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_mgba() 
 
 #[test]
 fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_retail() {
-    let cycle_error = 112.45;
+    let cycle_error = 63.62;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::SweetScentLand,
@@ -436,6 +466,20 @@ fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_mgba(
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 0, 0, 0, 0])),
         34.50,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_retail() {
+    let cycle_error = 74.46;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Synchronize(crate::Nature::Brave),
+        Wild3Action::SweetScentLand,
+        "synchronize_brave_safari_middle_south_spicy_pokeblock_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([1, 0, 0, 0, 0])),
+        false,
+        cycle_error,
     );
 }
 

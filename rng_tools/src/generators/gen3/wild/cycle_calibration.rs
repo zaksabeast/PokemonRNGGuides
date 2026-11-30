@@ -241,6 +241,28 @@ pub(super) fn map_pokeblock_cycle_calibration_with_timing(
     use_cycle_timing_from_mgba: bool,
     baseline_cycle_error: f64,
 ) {
+    map_pokeblock_cycle_calibration_with_timing_and_flute(
+        lead,
+        action,
+        data_file,
+        map_data,
+        safari_pokeblock,
+        use_cycle_timing_from_mgba,
+        false,
+        baseline_cycle_error,
+    );
+}
+
+pub(super) fn map_pokeblock_cycle_calibration_with_timing_and_flute(
+    lead: Gen3Lead,
+    action: Wild3Action,
+    data_file: &str,
+    map_data: &Wild3MapGameData,
+    safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
+    use_cycle_timing_from_mgba: bool,
+    using_white_flute: bool,
+    baseline_cycle_error: f64,
+) {
     let data_dir = match action {
         Wild3Action::SweetScentLand => "sweet_scent_land",
         Wild3Action::SweetScentWater => "sweet_scent_water",
@@ -260,7 +282,7 @@ pub(super) fn map_pokeblock_cycle_calibration_with_timing(
             Gen3Method::Wild4,
             Gen3Method::Wild5,
         ],
-        using_white_flute: false,
+        using_white_flute,
         use_cycle_timing_from_mgba,
         cycle_opts: Wild3GeneratorCycleOpts::CycleAtMomentWithEmuLog {
             lead_cycle_spd: 0,

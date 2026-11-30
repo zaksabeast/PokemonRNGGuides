@@ -400,10 +400,10 @@ fn PickWildMonNature(
         cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 438 } else { 455 });
     } else {
         let ability_cycles = match opts.lead {
-            Gen3Lead::Synchronize(_) => if opts.use_cycle_timing_from_mgba { 6177 } else { 6900 },
+            Gen3Lead::Synchronize(_) => if opts.use_cycle_timing_from_mgba { 6177 } else { 7019 },
             Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => if opts.use_cycle_timing_from_mgba { 6095 } else { 6736 },
             Gen3Lead::MagnetPull => if opts.use_cycle_timing_from_mgba { 6151 } else { 6151 },
-            _ => if opts.use_cycle_timing_from_mgba { 6183 } else { 7022 },
+            _ => if opts.use_cycle_timing_from_mgba { 6183 } else { 7080 },
         };
         cycle_counter.add(ability_cycles, 16);
     }
@@ -411,7 +411,7 @@ fn PickWildMonNature(
         cycle_counter.on_moment_reached(Moment::PickWildMonNature_RandomTestSynchro);
         if (rand_next_u16(rng, "PickWildMonNature", 2) & 1) == 0 {
             // The nature lookup performs another modulo operation on the lead PID.
-            cycle_counter.add(if opts.use_cycle_timing_from_mgba { 351 } else { 377 }, 1);
+            cycle_counter.add(if opts.use_cycle_timing_from_mgba { 351 } else { 442 }, 1);
             return (lead_nature, None);
         }
         cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 96 } else { 112 });
@@ -469,14 +469,14 @@ fn CreateWildMon(
                 cycle_counter.add_cycle(calc_modulo_cycle_unsigned(cute_charm_rand_val as u32, 3));
 
                 if !cute_charm_rand_val.is_multiple_of(3) {
-                    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3296 } else { 3719 }, 8);
+                    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3296 } else { 3724 }, 8);
                     Some(if lead_gender == Gender::Female {
                         Gender::Male
                     } else {
                         Gender::Female
                     })
                 } else {
-                    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 106 } else { 110 });
+                    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 106 } else { 118 });
                     None
                 }
             }
@@ -942,7 +942,7 @@ fn TryGetAbilityInfluencedWildMonIndex(
     cycle_counter.on_moment_reached(Moment::TryGetAbilityInfluencedWildMonIndex);
     if lead == Gen3Lead::Egg {
         cycle_counter.add_cycle(if steel {
-            if opts.use_cycle_timing_from_mgba { 296 } else { 296 }
+            if opts.use_cycle_timing_from_mgba { 296 } else { 314 }
         } else {
             if opts.use_cycle_timing_from_mgba { 279 } else { 297 }
         });
@@ -960,9 +960,9 @@ fn TryGetAbilityInfluencedWildMonIndex(
                 if opts.use_cycle_timing_from_mgba { 5992 } else { 5992 }
             }
         } else if steel {
-            if opts.use_cycle_timing_from_mgba { 6041 } else { 6981 }
+            if opts.use_cycle_timing_from_mgba { 6041 } else { 6883 }
         } else {
-            if opts.use_cycle_timing_from_mgba { 6024 } else { 6760 }
+            if opts.use_cycle_timing_from_mgba { 6024 } else { 6870 }
         };
         cycle_counter.add_cycle(ability_cycles);
         cycle_counter.add_mod(16);
@@ -1100,7 +1100,7 @@ fn ChooseWildMonLevel(
         Gen3Lead::HustleVitalSpiritPressure => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6118 } else { 6784 }, 16),
         Gen3Lead::Static => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6091 } else { 6091 }, 16),
         Gen3Lead::MagnetPull => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6147 } else { 6147 }, 16),
-        _ => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6179 } else { 6914 }, 16),
+        _ => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6179 } else { 7023 }, 16),
     }
     let mut increment = (value % range as u16) as u8;
     if lead == Gen3Lead::HustleVitalSpiritPressure {
@@ -1148,7 +1148,7 @@ fn pick_wild_mon_nature_safari(
     let pokeblock_gen_opt = &opts.safari_pokeblock;
     let roll = rand_next_u16(rng, "test_safari_zone_pokeblock", 100);
     cycle_counter.add_cycle(
-        (if opts.use_cycle_timing_from_mgba { 64 } else { 64 })
+        (if opts.use_cycle_timing_from_mgba { 64 } else { 4926 })
             + calc_modulo_cycle_unsigned(roll as u32, 100),
     );
     if roll % 100 >= 80 {

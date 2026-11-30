@@ -34,6 +34,20 @@ fn wild3_cycle_calib_egg_route101_retail() {
 }
 
 #[test]
+fn wild3_cycle_calib_egg_route119_retail() {
+    let cycle_error = 33.09;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_vanilla_route101_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Vanilla,
@@ -47,7 +61,7 @@ fn wild3_cycle_calib_vanilla_route101_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_route101_retail() {
-    let cycle_error = 56.39;
+    let cycle_error = 70.81;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Vanilla,
         Wild3Action::SweetScentLand,
@@ -136,6 +150,20 @@ fn wild3_cycle_calib_cute_charm_female_route119_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_cute_charm_female_route119_retail() {
+    let cycle_error = 63.64;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::CuteCharm(crate::Gender::Female),
+        Wild3Action::SweetScentLand,
+        "cute_charm_female_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_cute_charm_male_desert_underpass_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Male),
@@ -156,6 +184,20 @@ fn wild3_cycle_calib_synchronize_gentle_route119_mgba() {
         &route119_map_data(),
         None,
         32.68,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_synchronize_gentle_route119_retail() {
+    let cycle_error = 47.98;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Synchronize(crate::Nature::Gentle),
+        Wild3Action::SweetScentLand,
+        "synchronize_gentle_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        cycle_error,
     );
 }
 
@@ -368,6 +410,20 @@ fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_mgba() 
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 1, 1, 1, 0])),
         24.49,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_retail() {
+    let cycle_error = 112.45;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::SweetScentLand,
+        "male_cute_charm_safari_middle_south_pokeblock_white_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([1, 1, 1, 1, 0])),
+        false,
+        cycle_error,
     );
 }
 

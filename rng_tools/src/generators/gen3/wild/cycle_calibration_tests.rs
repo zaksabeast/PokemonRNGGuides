@@ -177,6 +177,20 @@ fn wild3_cycle_calib_cute_charm_male_desert_underpass_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_cute_charm_male_desert_underpass_retail() {
+    let cycle_error = 61.64;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::SweetScentLand,
+        "male_cute_charm_desert_underpass_retail.jsonl",
+        &desert_underpass_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_synchronize_gentle_route119_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Synchronize(crate::Nature::Gentle),
@@ -215,6 +229,34 @@ fn wild3_cycle_calib_egg_meteor_falls_stevens_room_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_egg_meteor_falls_stevens_cave_retail() {
+    let cycle_error = 66.53;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_meteor_falls_stevens_cave_retail.jsonl",
+        &meteor_falls_stevens_cave_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_granite_cave_stevens_room_retail() {
+    let cycle_error = 42.46;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_granite_cave_stevens_rom_retail.jsonl",
+        &granite_cave_stevens_room_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_static_route110_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Static,
@@ -227,6 +269,20 @@ fn wild3_cycle_calib_static_route110_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_static_route110_retail() {
+    let cycle_error = 144.72;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::Static,
+        Wild3Action::SweetScentLand,
+        "static_route110_retail.jsonl",
+        &route110_map_data(),
+        None,
+        false,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::MagnetPull,
@@ -235,6 +291,20 @@ fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_mgba() {
         &new_mauville_entrance_map_data(),
         None,
         24.26,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_retail() {
+    let cycle_error = 145.91;
+    map_pokeblock_cycle_calibration_with_timing(
+        Gen3Lead::MagnetPull,
+        Wild3Action::SweetScentLand,
+        "magnet_pull_new_mauville_entrance_retail.jsonl",
+        &new_mauville_entrance_map_data(),
+        None,
+        false,
+        cycle_error,
     );
 }
 
@@ -355,6 +425,21 @@ fn wild3_cycle_calib_magnet_pull_route111_rock_smash_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_magnet_pull_route111_rock_smash_retail() {
+    let cycle_error = 45.71;
+    map_pokeblock_cycle_calibration_with_timing_and_flute(
+        Gen3Lead::MagnetPull,
+        Wild3Action::RockSmash,
+        "magnet_pull_route111_retail.jsonl",
+        &route111_map_data(),
+        None,
+        false,
+        true,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_vanilla_route111_rock_smash_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::Vanilla,
@@ -367,6 +452,21 @@ fn wild3_cycle_calib_vanilla_route111_rock_smash_mgba() {
 }
 
 #[test]
+fn wild3_cycle_calib_vanilla_route111_rock_smash_retail() {
+    let cycle_error = 75.69;
+    map_pokeblock_cycle_calibration_with_timing_and_flute(
+        Gen3Lead::Vanilla,
+        Wild3Action::RockSmash,
+        "vanilla_route111_retail.jsonl",
+        &route111_map_data(),
+        None,
+        false,
+        true,
+        cycle_error,
+    );
+}
+
+#[test]
 fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_mgba() {
     map_pokeblock_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Male),
@@ -375,6 +475,21 @@ fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_mgba() {
         &victory_road_b1f_map_data(),
         None,
         83.07,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_retail() {
+    let cycle_error = 80.82;
+    map_pokeblock_cycle_calibration_with_timing_and_flute(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::RockSmash,
+        "male_cute_charm_victory_road_b1f_retail.jsonl",
+        &victory_road_b1f_map_data(),
+        None,
+        false,
+        true,
+        cycle_error,
     );
 }
 
@@ -392,7 +507,7 @@ fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_retail() {
-    let cycle_error = 53.73;
+    let cycle_error = 51.48;
     map_pokeblock_cycle_calibration_with_timing_and_flute(
         Gen3Lead::Vanilla,
         Wild3Action::RockSmash,
@@ -704,6 +819,38 @@ fn safari_south_map_data() -> Wild3MapGameData {
         ],
         is_safari: true,
         actions_with_safari_pokeblock: vec![Wild3Action::SweetScentLand],
+        ..Wild3MapGameData::default()
+    }
+}
+
+fn granite_cave_stevens_room_map_data() -> Wild3MapGameData {
+    let land_slots = [
+        (Species::Zubat, 7),
+        (Species::Makuhita, 8),
+        (Species::Makuhita, 7),
+        (Species::Zubat, 8),
+        (Species::Makuhita, 9),
+        (Species::Abra, 8),
+        (Species::Makuhita, 10),
+        (Species::Makuhita, 6),
+        (Species::Aron, 7),
+        (Species::Aron, 8),
+        (Species::Aron, 7),
+        (Species::Aron, 8),
+    ];
+    Wild3MapGameData {
+        map_id: "MAP_GRANITE_CAVE_STEVENS_ROOM".into(),
+        map_internal_idx: 45,
+        slots_by_action: vec![
+            land_slots
+                .into_iter()
+                .map(|(species, level)| Wild3EncounterGameData {
+                    min_level: level,
+                    max_level: level,
+                    species_data: SpeciesData { species },
+                })
+                .collect(),
+        ],
         ..Wild3MapGameData::default()
     }
 }

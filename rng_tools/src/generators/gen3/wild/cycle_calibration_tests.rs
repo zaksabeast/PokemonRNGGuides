@@ -22,7 +22,6 @@ fn wild3_cycle_calib_egg_route101_mgba() {
 
 #[test]
 fn wild3_cycle_calib_egg_route101_retail() {
-    let cycle_error = 28.63;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
@@ -30,13 +29,12 @@ fn wild3_cycle_calib_egg_route101_retail() {
         &route101_map_data(),
         None,
         false,
-        cycle_error,
+        28.63,
     );
 }
 
 #[test]
 fn wild3_cycle_calib_egg_route119_retail() {
-    let cycle_error = 33.09;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
@@ -44,7 +42,7 @@ fn wild3_cycle_calib_egg_route119_retail() {
         &route119_map_data(),
         None,
         false,
-        cycle_error,
+        33.09,
     );
 }
 
@@ -62,7 +60,6 @@ fn wild3_cycle_calib_vanilla_route101_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_route101_retail() {
-    let cycle_error = 70.81;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Vanilla,
         Wild3Action::SweetScentLand,
@@ -70,7 +67,7 @@ fn wild3_cycle_calib_vanilla_route101_retail() {
         &route101_map_data(),
         None,
         false,
-        cycle_error,
+        70.81,
     );
 }
 
@@ -100,7 +97,6 @@ fn wild3_cycle_calib_synchronize_naive_route101_mgba() {
 
 #[test]
 fn wild3_cycle_calib_synchronize_naive_route101_retail() {
-    let cycle_error = 67.69;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Synchronize(crate::Nature::Naive),
         Wild3Action::SweetScentLand,
@@ -108,7 +104,7 @@ fn wild3_cycle_calib_synchronize_naive_route101_retail() {
         &route101_map_data(),
         None,
         false,
-        cycle_error,
+        67.69,
     );
 }
 
@@ -126,7 +122,6 @@ fn wild3_cycle_calib_cute_charm_female_route101_mgba() {
 
 #[test]
 fn wild3_cycle_calib_cute_charm_female_route101_retail() {
-    let cycle_error = 354.81;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::CuteCharm(crate::Gender::Female),
         Wild3Action::SweetScentLand,
@@ -134,7 +129,7 @@ fn wild3_cycle_calib_cute_charm_female_route101_retail() {
         &route101_map_data(),
         None,
         false,
-        cycle_error,
+        33.92,
     );
 }
 
@@ -152,7 +147,6 @@ fn wild3_cycle_calib_cute_charm_female_route119_mgba() {
 
 #[test]
 fn wild3_cycle_calib_cute_charm_female_route119_retail() {
-    let cycle_error = 63.64;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::CuteCharm(crate::Gender::Female),
         Wild3Action::SweetScentLand,
@@ -160,7 +154,7 @@ fn wild3_cycle_calib_cute_charm_female_route119_retail() {
         &route119_map_data(),
         None,
         false,
-        cycle_error,
+        63.64,
     );
 }
 
@@ -178,7 +172,6 @@ fn wild3_cycle_calib_cute_charm_male_desert_underpass_mgba() {
 
 #[test]
 fn wild3_cycle_calib_cute_charm_male_desert_underpass_retail() {
-    let cycle_error = 61.64;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::SweetScentLand,
@@ -186,7 +179,7 @@ fn wild3_cycle_calib_cute_charm_male_desert_underpass_retail() {
         &desert_underpass_map_data(),
         None,
         false,
-        cycle_error,
+        61.64,
     );
 }
 
@@ -204,7 +197,6 @@ fn wild3_cycle_calib_synchronize_gentle_route119_mgba() {
 
 #[test]
 fn wild3_cycle_calib_synchronize_gentle_route119_retail() {
-    let cycle_error = 47.98;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Synchronize(crate::Nature::Gentle),
         Wild3Action::SweetScentLand,
@@ -212,7 +204,7 @@ fn wild3_cycle_calib_synchronize_gentle_route119_retail() {
         &route119_map_data(),
         None,
         false,
-        cycle_error,
+        47.98,
     );
 }
 
@@ -230,7 +222,6 @@ fn wild3_cycle_calib_egg_meteor_falls_stevens_room_mgba() {
 
 #[test]
 fn wild3_cycle_calib_egg_meteor_falls_stevens_cave_retail() {
-    let cycle_error = 66.53;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
@@ -238,13 +229,12 @@ fn wild3_cycle_calib_egg_meteor_falls_stevens_cave_retail() {
         &meteor_falls_stevens_cave_map_data(),
         None,
         false,
-        cycle_error,
+        60.09,
     );
 }
 
 #[test]
 fn wild3_cycle_calib_egg_granite_cave_stevens_room_retail() {
-    let cycle_error = 42.46;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
@@ -252,7 +242,7 @@ fn wild3_cycle_calib_egg_granite_cave_stevens_room_retail() {
         &granite_cave_stevens_room_map_data(),
         None,
         false,
-        cycle_error,
+        42.46,
     );
 }
 
@@ -270,7 +260,6 @@ fn wild3_cycle_calib_static_route110_mgba() {
 
 #[test]
 fn wild3_cycle_calib_static_route110_retail() {
-    let cycle_error = 144.72;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Static,
         Wild3Action::SweetScentLand,
@@ -278,7 +267,7 @@ fn wild3_cycle_calib_static_route110_retail() {
         &route110_map_data(),
         None,
         false,
-        cycle_error,
+        39.18,
     );
 }
 
@@ -296,7 +285,6 @@ fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_mgba() {
 
 #[test]
 fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_retail() {
-    let cycle_error = 145.91;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::MagnetPull,
         Wild3Action::SweetScentLand,
@@ -304,7 +292,7 @@ fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_retail() {
         &new_mauville_entrance_map_data(),
         None,
         false,
-        cycle_error,
+        54.10,
     );
 }
 
@@ -322,7 +310,6 @@ fn wild3_cycle_calib_egg_route102_water_mgba() {
 
 #[test]
 fn wild3_cycle_calib_egg_route102_water_retail() {
-    let cycle_error = 27.40;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SweetScentWater,
@@ -330,7 +317,7 @@ fn wild3_cycle_calib_egg_route102_water_retail() {
         &route102_map_data(),
         None,
         false,
-        cycle_error,
+        27.40,
     );
 }
 
@@ -348,7 +335,6 @@ fn wild3_cycle_calib_egg_route102_old_rod_mgba() {
 
 #[test]
 fn wild3_cycle_calib_egg_route102_old_rod_retail() {
-    let cycle_error = 53.65;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::OldRod,
@@ -356,7 +342,7 @@ fn wild3_cycle_calib_egg_route102_old_rod_retail() {
         &route102_map_data(),
         None,
         false,
-        cycle_error,
+        53.65,
     );
 }
 
@@ -374,7 +360,6 @@ fn wild3_cycle_calib_egg_route102_super_rod_mgba() {
 
 #[test]
 fn wild3_cycle_calib_egg_route102_super_rod_retail() {
-    let cycle_error = 54.43;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Egg,
         Wild3Action::SuperRod,
@@ -382,7 +367,7 @@ fn wild3_cycle_calib_egg_route102_super_rod_retail() {
         &route102_map_data(),
         None,
         false,
-        cycle_error,
+        54.43,
     );
 }
 
@@ -400,7 +385,6 @@ fn wild3_cycle_calib_pressure_route102_old_rod_mgba() {
 
 #[test]
 fn wild3_cycle_calib_pressure_route102_old_rod_retail() {
-    let cycle_error = 187.19;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::HustleVitalSpiritPressure,
         Wild3Action::OldRod,
@@ -408,7 +392,7 @@ fn wild3_cycle_calib_pressure_route102_old_rod_retail() {
         &route102_map_data(),
         None,
         false,
-        cycle_error,
+        187.19,
     );
 }
 
@@ -426,7 +410,6 @@ fn wild3_cycle_calib_magnet_pull_route111_rock_smash_mgba() {
 
 #[test]
 fn wild3_cycle_calib_magnet_pull_route111_rock_smash_retail() {
-    let cycle_error = 45.71;
     map_pokeblock_cycle_calibration_with_timing_and_flute(
         Gen3Lead::MagnetPull,
         Wild3Action::RockSmash,
@@ -435,7 +418,7 @@ fn wild3_cycle_calib_magnet_pull_route111_rock_smash_retail() {
         None,
         false,
         true,
-        cycle_error,
+        45.71,
     );
 }
 
@@ -453,7 +436,6 @@ fn wild3_cycle_calib_vanilla_route111_rock_smash_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_route111_rock_smash_retail() {
-    let cycle_error = 75.69;
     map_pokeblock_cycle_calibration_with_timing_and_flute(
         Gen3Lead::Vanilla,
         Wild3Action::RockSmash,
@@ -462,7 +444,7 @@ fn wild3_cycle_calib_vanilla_route111_rock_smash_retail() {
         None,
         false,
         true,
-        cycle_error,
+        75.69,
     );
 }
 
@@ -480,7 +462,6 @@ fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_mgba() {
 
 #[test]
 fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_retail() {
-    let cycle_error = 80.82;
     map_pokeblock_cycle_calibration_with_timing_and_flute(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::RockSmash,
@@ -489,7 +470,7 @@ fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_retail() {
         None,
         false,
         true,
-        cycle_error,
+        61.16,
     );
 }
 
@@ -507,7 +488,6 @@ fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_retail() {
-    let cycle_error = 51.48;
     map_pokeblock_cycle_calibration_with_timing_and_flute(
         Gen3Lead::Vanilla,
         Wild3Action::RockSmash,
@@ -516,7 +496,7 @@ fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_retail() {
         None,
         false,
         true,
-        cycle_error,
+        51.48,
     );
 }
 
@@ -534,7 +514,6 @@ fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_mgba() {
 
 #[test]
 fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_retail() {
-    let cycle_error = 68.87;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Vanilla,
         Wild3Action::SweetScentLand,
@@ -542,7 +521,7 @@ fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_retail() {
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([0, 50, 0, 0, 11])),
         false,
-        cycle_error,
+        61.85,
     );
 }
 
@@ -560,7 +539,6 @@ fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_mgba() 
 
 #[test]
 fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_retail() {
-    let cycle_error = 63.62;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::SweetScentLand,
@@ -568,7 +546,7 @@ fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_retail(
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 1, 1, 1, 0])),
         false,
-        cycle_error,
+        63.62,
     );
 }
 
@@ -586,7 +564,6 @@ fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_mgba(
 
 #[test]
 fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_retail() {
-    let cycle_error = 74.46;
     map_pokeblock_cycle_calibration_with_timing(
         Gen3Lead::Synchronize(crate::Nature::Brave),
         Wild3Action::SweetScentLand,
@@ -594,7 +571,7 @@ fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_retai
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 0, 0, 0, 0])),
         false,
-        cycle_error,
+        74.46,
     );
 }
 

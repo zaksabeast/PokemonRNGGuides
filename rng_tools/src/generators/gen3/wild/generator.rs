@@ -168,7 +168,7 @@ fn RockSmashWildEncounter(
 ) -> Option<Wild3GeneratorResults> {
     cycle_counter.on_moment_reached(Moment::RockSmashWildEncounter);
     GetCurrentMapWildMonHeaderId(map_data, cycle_counter);
-    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 0 } else { 36 });
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 0 } else { 226 });
     if !WildEncounterCheck(rng, map_data.rock_smash_rate, opts, cycle_counter) {
         return None;
     }
@@ -195,7 +195,7 @@ fn WildEncounterCheck(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::WildEncounterCheck);
     // Rock Smash ignores encounter-rate abilities, but still checks the held item.
-    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3298 } else { 3490 }, 8);
+    cycle_counter.add(if opts.use_cycle_timing_from_mgba { 3298 } else { 3585 }, 8);
     let mut rate = encounter_rate * 16;
     if opts.using_white_flute {
         rate += rate / 2;
@@ -404,7 +404,7 @@ fn PickWildMonNature(
             Gen3Lead::Synchronize(_) => if opts.use_cycle_timing_from_mgba { 6177 } else { 7019 },
             Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => if opts.use_cycle_timing_from_mgba { 6095 } else { 6736 },
             Gen3Lead::MagnetPull => if opts.use_cycle_timing_from_mgba { 6151 } else { 6986 },
-            _ => if opts.use_cycle_timing_from_mgba { 6183 } else { 7080 },
+            _ => if opts.use_cycle_timing_from_mgba { 6183 } else { 7108 },
         };
         cycle_counter.add(ability_cycles, 16);
     }
@@ -435,10 +435,10 @@ fn CreateWildMon(
 
     let check_cute_charm = encounter_gender_ratio.has_multiple_genders();
     if !check_cute_charm {
-        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 8092 } else { 8092 });
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 8092 } else { 8386 });
     } else {
         match opts.lead {
-            Gen3Lead::Egg => cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 8335 } else { 8640 }),
+            Gen3Lead::Egg => cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 8335 } else { 8623 }),
             Gen3Lead::Vanilla | Gen3Lead::Synchronize(_) => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 14062 } else { 15086 }, 16),
             Gen3Lead::MagnetPull => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 14030 } else { 15167 }, 16),
             Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => {
@@ -921,7 +921,7 @@ fn TryGenerateWildMon(
             cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 435 } else { 435 });
         } else {
             let cycles = if matches!(opts.lead, Gen3Lead::CuteCharm(_)) {
-                if opts.use_cycle_timing_from_mgba { 6482 } else { 7223 }
+                if opts.use_cycle_timing_from_mgba { 6482 } else { 7265 }
             } else {
                 if opts.use_cycle_timing_from_mgba { 6180 } else { 6870 }
             };
@@ -950,20 +950,20 @@ fn TryGetAbilityInfluencedWildMonIndex(
     } else {
         let ability_cycles = if lead == Gen3Lead::Static {
             if steel {
-                if opts.use_cycle_timing_from_mgba { 5953 } else { 5953 }
+                if opts.use_cycle_timing_from_mgba { 5953 } else { 6597 }
             } else {
-                if opts.use_cycle_timing_from_mgba { 5936 } else { 5936 }
+                if opts.use_cycle_timing_from_mgba { 5936 } else { 6596 }
             }
         } else if lead == Gen3Lead::MagnetPull {
             if steel {
-                if opts.use_cycle_timing_from_mgba { 6009 } else { 6009 }
+                if opts.use_cycle_timing_from_mgba { 6009 } else { 6839 }
             } else {
-                if opts.use_cycle_timing_from_mgba { 5992 } else { 5992 }
+                if opts.use_cycle_timing_from_mgba { 5992 } else { 6827 }
             }
         } else if steel {
-            if opts.use_cycle_timing_from_mgba { 6041 } else { 6883 }
+            if opts.use_cycle_timing_from_mgba { 6041 } else { 6831 }
         } else {
-            if opts.use_cycle_timing_from_mgba { 6024 } else { 6870 }
+            if opts.use_cycle_timing_from_mgba { 6024 } else { 6829 }
         };
         cycle_counter.add_cycle(ability_cycles);
         cycle_counter.add_mod(16);
@@ -1099,9 +1099,9 @@ fn ChooseWildMonLevel(
     match lead {
         Gen3Lead::Egg => cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba { 426 } else { 453 }),
         Gen3Lead::HustleVitalSpiritPressure => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6118 } else { 6784 }, 16),
-        Gen3Lead::Static => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6091 } else { 6091 }, 16),
-        Gen3Lead::MagnetPull => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6147 } else { 7146 }, 16),
-        _ => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6179 } else { 7023 }, 16),
+        Gen3Lead::Static => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6091 } else { 6745 }, 16),
+        Gen3Lead::MagnetPull => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6147 } else { 6993 }, 16),
+        _ => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 6179 } else { 6981 }, 16),
     }
     let mut increment = (value % range as u16) as u8;
     if lead == Gen3Lead::HustleVitalSpiritPressure {

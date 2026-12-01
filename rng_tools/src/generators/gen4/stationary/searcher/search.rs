@@ -1,13 +1,14 @@
 use super::base_state::{BaseStatic4State, Static4State};
 use super::method1::get_method1_states;
 use super::methodjk::{GateOnCheck1, get_methodjk_states, get_methodjk_sync_state};
-use super::opts::{SearchStatic4Opts, Static4LeadInput};
+use super::opts::{EncounterSlotLevel, SearchStatic4Opts, Static4LeadInput};
 use super::radar_shiny::get_radar_shiny_states;
 use super::seed_filter::SeedFilters;
 use crate::gen4::Static4Method;
-use crate::gen4::calc_level::{ReversedHoneyLevel, SetLevel};
 use crate::gen4::game_logic::{DpptLogic, HgssLogic};
-use crate::gen4::stationary::generator::encounter_strategy::{StaticEncounter, WildEncounter};
+use crate::gen4::stationary::generator::encounter_strategy::{
+    HoneyEncounter, StaticEncounter, WildEncounter,
+};
 use crate::generators::utils::recover_poke_rng_iv;
 use crate::{Ivs, Species, iv_iter};
 use wasm_bindgen::prelude::*;
@@ -18,19 +19,12 @@ macro_rules! search_iv_seeds {
     ($ivs:expr, $opts:expr, $mapper:expr) => {{
         let seeds = recover_poke_rng_iv(&$ivs, false);
         let states = seeds.into_iter().flat_map(move |seed| {
-            $mapper(
-                $opts.lead,
-                $opts.species,
-                $opts.encounter_min_level,
-                $opts.encounter_max_level,
-                $opts.tid,
-                $opts.sid,
-                $ivs,
-                seed,
-            )
+            $mapper($opts.lead, $opts.species, $opts.tid, $opts.sid, $ivs, seed)
         });
         // Don't check IVs since the states were derived from matching ivs
-        states.filter(|state| $opts.filter.pass_filter_no_ivs(state))
+        states
+            .filter(|state| $opts.filter.pass_filter_no_ivs(state))
+            .filter_map(|state| set_level_from_slot(state, &$opts.encounter_slots))
     }};
 }
 
@@ -47,43 +41,39 @@ pub fn search_static4(opts: &SearchStatic4Opts) -> Vec<Static4State> {
     match opts.method {
         Static4Method::One => search_seeds!(opts, get_method1_states),
         Static4Method::DpptJ => {
-            search_seeds!(opts, |lead, species, min, max, tid, sid, ivs, seed| {
-                get_methodjk_states::<DpptLogic, SetLevel, StaticEncounter>(
-                    lead, species, min, max, tid, sid, ivs, seed,
-                )
-            })
+            search_seeds!(opts, get_methodjk_states::<DpptLogic, StaticEncounter>)
         }
         Static4Method::HgssK => {
-            search_seeds!(opts, |lead, species, min, max, tid, sid, ivs, seed| {
-                get_methodjk_states::<HgssLogic, SetLevel, StaticEncounter>(
-                    lead, species, min, max, tid, sid, ivs, seed,
-                )
-            })
+            search_seeds!(opts, get_methodjk_states::<HgssLogic, StaticEncounter>)
         }
         Static4Method::Honey => {
-            search_seeds!(opts, |lead, species, min, max, tid, sid, ivs, seed| {
-                get_methodjk_states::<DpptLogic, ReversedHoneyLevel, StaticEncounter>(
-                    lead, species, min, max, tid, sid, ivs, seed,
-                )
-            })
+            search_seeds!(opts, get_methodjk_states::<DpptLogic, HoneyEncounter>)
         }
         Static4Method::Radar => search_seeds!(opts, get_radar_states),
         Static4Method::ShinyRadar => search_seeds!(opts, get_radar_shiny_states),
         Static4Method::DpptWild => {
-            search_seeds!(opts, |lead, species, min, max, tid, sid, ivs, seed| {
-                get_methodjk_states::<DpptLogic, SetLevel, WildEncounter>(
-                    lead, species, min, max, tid, sid, ivs, seed,
-                )
-            })
+            search_seeds!(opts, get_methodjk_states::<DpptLogic, WildEncounter>)
         }
     }
+}
+
+fn set_level_from_slot(
+    state: BaseStatic4State,
+    encounter_slots: &[EncounterSlotLevel],
+) -> Option<BaseStatic4State> {
+    let slot_level = encounter_slots
+        .iter()
+        .find(|slot_level| slot_level.encounter_slot == state.encounter_slot)?;
+
+    Some(BaseStatic4State {
+        level: slot_level.level,
+        ..state
+    })
 }
 
 fn get_radar_states(
     lead: Static4LeadInput,
     species: Species,
-    _min_level: u8,
-    max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
@@ -92,15 +82,13 @@ fn get_radar_states(
     match lead {
         Static4LeadInput::Pressure => vec![],
         Static4LeadInput::Synchronize => {
-            get_methodjk_sync_state::<DpptLogic, SetLevel, GateOnCheck1, StaticEncounter>(
-                species, max_level, max_level, tid, sid, ivs, seed,
+            get_methodjk_sync_state::<DpptLogic, GateOnCheck1, StaticEncounter>(
+                species, tid, sid, ivs, seed,
             )
             .collect()
         }
-        _ => get_methodjk_states::<DpptLogic, SetLevel, StaticEncounter>(
-            lead, species, max_level, max_level, tid, sid, ivs, seed,
-        )
-        .collect(),
+        _ => get_methodjk_states::<DpptLogic, StaticEncounter>(lead, species, tid, sid, ivs, seed)
+            .collect(),
     }
 }
 
@@ -110,6 +98,27 @@ mod tests {
     use crate::gen4::LeadAbility;
     use crate::gen4::seed_time::calc_seed;
     use crate::{AbilityType, Characteristic, Gender, Nature, PkmFilter, ShinyType, Species};
+
+    const MIN_HONEY_LEVEL: u8 = 5;
+    const MAX_HONEY_LEVEL: u8 = 15;
+
+    fn single_slot(level: u8) -> Vec<EncounterSlotLevel> {
+        vec![EncounterSlotLevel {
+            encounter_slot: 0,
+            level,
+            time_of_day: None,
+        }]
+    }
+
+    fn honey_slots() -> Vec<EncounterSlotLevel> {
+        (MIN_HONEY_LEVEL..=MAX_HONEY_LEVEL)
+            .map(|level| EncounterSlotLevel {
+                encounter_slot: level - MIN_HONEY_LEVEL,
+                level,
+                time_of_day: None,
+            })
+            .collect()
+    }
 
     fn parse_honey_states(lead: LeadAbility, str: &str) -> Vec<BaseStatic4State> {
         let mut results: Vec<BaseStatic4State> = Vec::new();
@@ -162,6 +171,22 @@ mod tests {
         };
     }
 
+    fn set_honey_slot(state: BaseStatic4State) -> BaseStatic4State {
+        BaseStatic4State {
+            encounter_slot: state.level - MIN_HONEY_LEVEL,
+            ..state
+        }
+    }
+
+    macro_rules! honey_slot_states {
+        ($lead:expr, $file:expr) => {
+            parse_honey_states($lead, include_str!($file))
+                .into_iter()
+                .map(set_honey_slot)
+                .collect::<Vec<_>>()
+        };
+    }
+
     fn parse_wild_states(lead: LeadAbility, str: &str) -> Vec<BaseStatic4State> {
         let mut results: Vec<BaseStatic4State> = Vec::new();
         for raw_line in str.lines() {
@@ -211,6 +236,24 @@ mod tests {
         ($lead:expr, $file:expr) => {
             parse_wild_states($lead, include_str!($file))
         };
+    }
+
+    fn drop_delay_and_hour(line: &str) -> String {
+        let mut columns: Vec<&str> = line.split("\t").collect();
+        columns.drain(1..3);
+
+        columns.join("\t")
+    }
+
+    macro_rules! pokefinder_wild_with_delay_and_hour {
+        ($lead:expr, $file:expr) => {{
+            let lines: Vec<String> = include_str!($file)
+                .lines()
+                .map(drop_delay_and_hour)
+                .collect();
+
+            parse_wild_states($lead, &lines.join("\n"))
+        }};
     }
 
     fn parse_static_states(lead: LeadAbility, str: &str) -> Vec<BaseStatic4State> {
@@ -275,8 +318,7 @@ mod tests {
                 offset: 10,
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -306,8 +348,7 @@ mod tests {
                 offset: 0,
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -338,8 +379,7 @@ mod tests {
                 offset: 0,
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 40,
@@ -370,7 +410,6 @@ mod tests {
                 seed,
                 Species::Omanyte,
                 Nature::Hardy,
-                1,
                 0,
                 12345,
                 54321,
@@ -389,6 +428,7 @@ mod tests {
                 max_delay: 1750,
                 force_second: Some(datetime.second),
                 roamers: None,
+                encounter_slots: single_slot(0),
             }
             .filter(std::iter::once(state));
 
@@ -406,7 +446,7 @@ mod tests {
                         shiny: ShinyType::NotShiny,
                         characteristic: Characteristic::LovesToEat,
                         lead: LeadAbility::None,
-                        level: 1,
+                        level: 0,
                         encounter_slot: 0
                     },
                     seed_time: SeedTime4 {
@@ -427,7 +467,6 @@ mod tests {
                 seed,
                 Species::Omanyte,
                 Nature::Hardy,
-                1,
                 0,
                 12345,
                 54321,
@@ -446,6 +485,7 @@ mod tests {
                 max_delay: 1750,
                 force_second: Some(datetime.second),
                 roamers: None,
+                encounter_slots: single_slot(0),
             }
             .filter(std::iter::once(state));
 
@@ -463,7 +503,7 @@ mod tests {
                         shiny: ShinyType::NotShiny,
                         characteristic: Characteristic::LovesToEat,
                         lead: LeadAbility::None,
-                        level: 1,
+                        level: 0,
                         encounter_slot: 0
                     },
                     seed_time: SeedTime4 {
@@ -490,7 +530,6 @@ mod tests {
                 seed,
                 Species::Omanyte,
                 Nature::Hardy,
-                1,
                 0,
                 12345,
                 54321,
@@ -509,6 +548,7 @@ mod tests {
                 max_delay: 1749,
                 force_second: Some(datetime.second),
                 roamers,
+                encounter_slots: single_slot(0),
             }
             .filter(std::iter::once(state))
         }
@@ -535,7 +575,7 @@ mod tests {
                         shiny: ShinyType::NotShiny,
                         characteristic: Characteristic::LovesToEat,
                         lead: LeadAbility::None,
-                        level: 1,
+                        level: 0,
                         encounter_slot: 0
                     },
                     seed_time: SeedTime4 {
@@ -566,7 +606,7 @@ mod tests {
                         shiny: ShinyType::NotShiny,
                         characteristic: Characteristic::LovesToEat,
                         lead: LeadAbility::None,
-                        level: 1,
+                        level: 0,
                         encounter_slot: 0
                     },
                     seed_time: SeedTime4 {
@@ -577,6 +617,97 @@ mod tests {
                     roamer_advances: 0,
                 }]
             );
+        }
+    }
+
+    mod slot_times {
+        use super::*;
+        use crate::gen4::TimeOfDay;
+        use crate::gen4::seed_time::SeedTime4;
+        use crate::{assert_list_eq, datetime, ivs};
+
+        const fn timed_slot(
+            encounter_slot: u8,
+            time_of_day: Option<TimeOfDay>,
+        ) -> EncounterSlotLevel {
+            EncounterSlotLevel {
+                encounter_slot,
+                level: 0,
+                time_of_day,
+            }
+        }
+
+        fn state_in_slot(encounter_slot: u8) -> BaseStatic4State {
+            let datetime = datetime!(2026-05-14 12:34:30).unwrap();
+
+            BaseStatic4State::new(
+                calc_seed(&datetime, 1749),
+                Species::Omanyte,
+                Nature::Hardy,
+                0,
+                12345,
+                54321,
+                ivs!(0 / 0 / 0 / 0 / 0 / 0),
+                LeadAbility::None,
+                encounter_slot,
+            )
+        }
+
+        fn day_state_in_slot(encounter_slot: u8) -> Static4State {
+            Static4State {
+                state: BaseStatic4State {
+                    seed: 0x860c06ef,
+                    advance: 0,
+                    pid: 0,
+                    ivs: ivs!(0 / 0 / 0 / 0 / 0 / 0),
+                    ability: AbilityType::First,
+                    gender: Gender::Female,
+                    nature: Nature::Hardy,
+                    shiny: ShinyType::NotShiny,
+                    characteristic: Characteristic::LovesToEat,
+                    lead: LeadAbility::None,
+                    level: 0,
+                    encounter_slot,
+                },
+                seed_time: SeedTime4 {
+                    seed: 0x860c06ef,
+                    datetime: datetime!(2026-05-09 12:59:30).unwrap(),
+                    delay: 1749,
+                },
+                roamer_advances: 0,
+            }
+        }
+
+        #[test]
+        fn day_seed_keeps_only_slots_active_during_the_day() {
+            let results = SeedFilters {
+                offset: 0,
+                min_advance: 0,
+                max_advance: 0,
+                year: Some(2026),
+                month: Some(5),
+                min_delay: 1749,
+                max_delay: 1749,
+                force_second: Some(30),
+                roamers: None,
+                encounter_slots: vec![
+                    timed_slot(0, None),
+                    timed_slot(1, Some(TimeOfDay::Morning)),
+                    timed_slot(2, Some(TimeOfDay::Day)),
+                    timed_slot(3, Some(TimeOfDay::Night)),
+                    timed_slot(4, Some(TimeOfDay::Morning)),
+                    timed_slot(4, Some(TimeOfDay::Day)),
+                ],
+            }
+            .filter((0..6).map(state_in_slot));
+
+            let expected = [
+                day_state_in_slot(0),
+                day_state_in_slot(2),
+                day_state_in_slot(4),
+            ];
+
+            assert_list_eq!(results, expected);
         }
     }
 
@@ -600,8 +731,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -630,8 +760,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -662,8 +791,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -693,8 +821,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -724,8 +851,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_delay: 800,
                 max_delay: 801,
                 min_advance: 0,
@@ -763,8 +889,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -793,8 +918,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -825,8 +949,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 25 / 25 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_advance: 0,
                 max_advance: 200,
                 min_delay: 800,
@@ -861,8 +984,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -892,8 +1014,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 0,
-                encounter_max_level: 0,
+                encounter_slots: single_slot(0),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -928,8 +1049,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 5,
-                encounter_max_level: 15,
+                encounter_slots: honey_slots(),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -940,7 +1060,7 @@ mod tests {
             };
             let results = search_static4(&opts);
             let expected =
-                pokefinder_honey!(LeadAbility::None, "test_data/method_honey/no_lead.txt");
+                honey_slot_states!(LeadAbility::None, "test_data/method_honey/no_lead.txt");
 
             assert_list_eq!(results, expected);
         }
@@ -959,8 +1079,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 25 / 25 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 5,
-                encounter_max_level: 15,
+                encounter_slots: honey_slots(),
                 min_advance: 0,
                 max_advance: 200,
                 min_delay: 800,
@@ -970,7 +1089,7 @@ mod tests {
                 force_second: None,
             };
             let results = search_static4(&opts);
-            let expected = pokefinder_honey!(LeadAbility::None, "test_data/method_honey/sync.txt")
+            let expected = honey_slot_states!(LeadAbility::None, "test_data/method_honey/sync.txt")
                 .into_iter()
                 .map(|mut state| {
                     state.lead = LeadAbility::Synchronize(state.nature);
@@ -995,8 +1114,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 5,
-                encounter_max_level: 15,
+                encounter_slots: honey_slots(),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -1006,7 +1124,7 @@ mod tests {
                 force_second: None,
             };
             let results = search_static4(&opts);
-            let expected = pokefinder_honey!(
+            let expected = honey_slot_states!(
                 LeadAbility::CutecharmF,
                 "test_data/method_honey/cutecharm_f.txt"
             );
@@ -1028,8 +1146,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 5,
-                encounter_max_level: 15,
+                encounter_slots: honey_slots(),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -1039,7 +1156,7 @@ mod tests {
                 force_second: None,
             };
             let results = search_static4(&opts);
-            let expected = pokefinder_honey!(
+            let expected = honey_slot_states!(
                 LeadAbility::CutecharmM,
                 "test_data/method_honey/cutecharm_m.txt"
             );
@@ -1061,8 +1178,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 5,
-                encounter_max_level: 15,
+                encounter_slots: honey_slots(),
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -1073,7 +1189,7 @@ mod tests {
             };
             let results = search_static4(&opts);
             let expected =
-                pokefinder_honey!(LeadAbility::Pressure, "test_data/method_honey/pressure.txt");
+                honey_slot_states!(LeadAbility::Pressure, "test_data/method_honey/pressure.txt");
 
             assert_list_eq!(results, expected);
         }
@@ -1084,14 +1200,22 @@ mod tests {
         use crate::{assert_list_eq, ivs};
 
         // Diamond Route 201 grass slot 0 is a level 2 Starly
-        const STARLY_SLOT: u8 = 0;
+        const STARLY_SLOT: EncounterSlotLevel = EncounterSlotLevel {
+            encounter_slot: 0,
+            level: 2,
+            time_of_day: None,
+        };
 
-        fn search_starly_slot_states(lead: Static4LeadInput) -> Vec<Static4State> {
+        fn search_wild_states(
+            species: Species,
+            lead: Static4LeadInput,
+            encounter_slots: Vec<EncounterSlotLevel>,
+        ) -> Vec<Static4State> {
             let opts = SearchStatic4Opts {
                 tid: 12345,
                 sid: 54321,
                 offset: 0,
-                species: Species::Starly,
+                species,
                 method: Static4Method::DpptWild,
                 roamers: None,
                 lead,
@@ -1099,8 +1223,7 @@ mod tests {
                     min_ivs: ivs!(30 / 30 / 30 / 20 / 20 / 20),
                     ..Default::default()
                 },
-                encounter_min_level: 2,
-                encounter_max_level: 2,
+                encounter_slots,
                 min_advance: 0,
                 max_advance: 30,
                 min_delay: 800,
@@ -1109,15 +1232,115 @@ mod tests {
                 month: None,
                 force_second: None,
             };
+
             search_static4(&opts)
-                .into_iter()
-                .filter(|result| result.state.encounter_slot == STARLY_SLOT)
+        }
+
+        fn search_starly_states(
+            lead: Static4LeadInput,
+            encounter_slots: Vec<EncounterSlotLevel>,
+        ) -> Vec<Static4State> {
+            search_wild_states(Species::Starly, lead, encounter_slots)
+        }
+
+        fn slot_levels(slot_level_pairs: &[(u8, u8)]) -> Vec<EncounterSlotLevel> {
+            slot_level_pairs
+                .iter()
+                .map(|&(encounter_slot, level)| EncounterSlotLevel {
+                    encounter_slot,
+                    level,
+                    time_of_day: None,
+                })
                 .collect()
+        }
+
+        fn state_in_slot(encounter_slot: u8, level: u8) -> BaseStatic4State {
+            BaseStatic4State {
+                seed: 0,
+                advance: 0,
+                pid: 0,
+                ivs: ivs!(0 / 0 / 0 / 0 / 0 / 0),
+                ability: AbilityType::First,
+                gender: Gender::Female,
+                nature: Nature::Hardy,
+                shiny: ShinyType::NotShiny,
+                characteristic: Characteristic::LovesToEat,
+                lead: LeadAbility::None,
+                level,
+                encounter_slot,
+            }
+        }
+
+        #[test]
+        fn each_slot_has_its_own_level() {
+            let encounter_slots = [
+                STARLY_SLOT,
+                EncounterSlotLevel {
+                    encounter_slot: 2,
+                    level: 3,
+                    time_of_day: None,
+                },
+            ];
+
+            let states = [
+                state_in_slot(0, 0),
+                state_in_slot(1, 0),
+                state_in_slot(2, 0),
+                state_in_slot(11, 0),
+            ];
+
+            let results = states
+                .into_iter()
+                .filter_map(|state| set_level_from_slot(state, &encounter_slots))
+                .collect::<Vec<_>>();
+
+            let expected = vec![state_in_slot(0, 2), state_in_slot(2, 3)];
+
+            assert_list_eq!(results, expected);
+        }
+
+        #[test]
+        fn no_encounter_slots() {
+            let results = search_starly_states(Static4LeadInput::None, vec![]);
+            let expected: Vec<BaseStatic4State> = vec![];
+
+            assert_list_eq!(results, expected);
+        }
+
+        #[test]
+        fn diamond_route_201_starly() {
+            let encounter_slots = slot_levels(&[(0, 2), (2, 3), (4, 3), (6, 3), (8, 2), (10, 2)]);
+
+            let results = search_starly_states(Static4LeadInput::None, encounter_slots);
+            let expected = pokefinder_wild_with_delay_and_hour!(
+                LeadAbility::None,
+                "test_data/method_dppt_wild/route_201_starly.txt"
+            );
+
+            assert_list_eq!(results, expected);
+        }
+
+        #[test]
+        fn platinum_route_213_shellos() {
+            let encounter_slots = slot_levels(&[(0, 24), (5, 25), (9, 26), (11, 26)]);
+
+            let results = search_wild_states(
+                Species::Shellos_East,
+                Static4LeadInput::None,
+                encounter_slots,
+            );
+
+            let expected = pokefinder_wild_with_delay_and_hour!(
+                LeadAbility::None,
+                "test_data/method_dppt_wild/route_213_shellos.txt"
+            );
+
+            assert_list_eq!(results, expected);
         }
 
         #[test]
         fn no_lead() {
-            let results = search_starly_slot_states(Static4LeadInput::None);
+            let results = search_starly_states(Static4LeadInput::None, vec![STARLY_SLOT]);
             let expected =
                 pokefinder_wild!(LeadAbility::None, "test_data/method_dppt_wild/no_lead.txt");
 
@@ -1126,7 +1349,7 @@ mod tests {
 
         #[test]
         fn sync() {
-            let results = search_starly_slot_states(Static4LeadInput::Synchronize);
+            let results = search_starly_states(Static4LeadInput::Synchronize, vec![STARLY_SLOT]);
             let expected =
                 pokefinder_wild!(LeadAbility::None, "test_data/method_dppt_wild/sync.txt")
                     .into_iter()
@@ -1141,7 +1364,7 @@ mod tests {
 
         #[test]
         fn cutecharm_f() {
-            let results = search_starly_slot_states(Static4LeadInput::CutecharmF);
+            let results = search_starly_states(Static4LeadInput::CutecharmF, vec![STARLY_SLOT]);
             let expected = pokefinder_wild!(
                 LeadAbility::CutecharmF,
                 "test_data/method_dppt_wild/cutecharm_f.txt"
@@ -1152,7 +1375,7 @@ mod tests {
 
         #[test]
         fn cutecharm_m() {
-            let results = search_starly_slot_states(Static4LeadInput::CutecharmM);
+            let results = search_starly_states(Static4LeadInput::CutecharmM, vec![STARLY_SLOT]);
             let expected = pokefinder_wild!(
                 LeadAbility::CutecharmM,
                 "test_data/method_dppt_wild/cutecharm_m.txt"
@@ -1182,8 +1405,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1213,8 +1435,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1250,8 +1471,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1283,8 +1503,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1321,8 +1540,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1354,8 +1572,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1393,8 +1610,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,
@@ -1426,8 +1642,7 @@ mod tests {
                 },
                 year: Some(2000),
                 month: None,
-                encounter_min_level: 33,
-                encounter_max_level: 33,
+                encounter_slots: single_slot(33),
                 min_delay: 800,
                 max_delay: 900,
                 min_advance: 0,

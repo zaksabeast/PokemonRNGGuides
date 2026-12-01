@@ -1,18 +1,21 @@
 import React from "react";
 import styled from "@emotion/styled";
-import { Button, Icon } from "~/components";
 import { track } from "~/analytics";
 import {
   getGuide,
   getGuidesBySectionForSlug,
   getOtherGuideSetup,
+  type GameGuideRow,
   type GuideSetup,
   type GuidesBySection,
 } from "~/guides";
 import { useActiveRoute } from "~/hooks/useActiveRoute";
 import { isRngGuideSection, rngGuideSections } from "~/guideSections";
-import { sumBy } from "lodash-es";
-import { sectionDisplayOrder, getSectionLabel, getSetupLabel } from "./utils";
+import {
+  sectionDisplayOrder,
+  getSectionLabel,
+  type PageSection,
+} from "./utils";
 import { SetupPicker } from "./setupPicker";
 import { GuideSection } from "./guideList";
 
@@ -26,26 +29,32 @@ const PageContent = styled.div(({ theme }) => ({
   },
 }));
 
-const SetupControls = styled.div(({ theme }) => ({
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "flex-end",
-  gap: 16,
-  [theme.containerQueries.mobile]: {
-    flexDirection: "column",
-    flexWrap: "nowrap",
-    alignItems: "stretch",
-    gap: 12,
-  },
-}));
-
 const getRngGuides = (guidesBySection: GuidesBySection, setup: GuideSetup) => {
   return rngGuideSections.flatMap((section) => guidesBySection[section][setup]);
 };
 
-const getOtherSetupOnlyLabel = (count: number, otherSetup: GuideSetup) => {
-  const guides = count === 1 ? "guide is" : "guides are";
-  return `${count} ${guides} ${getSetupLabel(otherSetup).toLowerCase()}-only`;
+type SectionGuides = {
+  guides: GameGuideRow[];
+  otherSetupOnlyGuides: GameGuideRow[];
+};
+
+const getSectionGuides = (
+  guidesBySection: GuidesBySection,
+  section: PageSection,
+  setup: GuideSetup,
+): SectionGuides => {
+  if (!isRngGuideSection(section)) {
+    return { guides: guidesBySection[section], otherSetupOnlyGuides: [] };
+  }
+
+  const otherSetupGuides = guidesBySection[section][getOtherGuideSetup(setup)];
+
+  return {
+    guides: guidesBySection[section][setup],
+    otherSetupOnlyGuides: otherSetupGuides.filter(
+      (guide) => guide.otherSetupLink == null,
+    ),
+  };
 };
 
 type GameGuidesProps = {
@@ -61,12 +70,6 @@ const GameGuides = ({ guidesBySection }: GameGuidesProps) => {
     counts.retail > 0 ? "retail" : "cfw-emu",
   );
 
-  const otherSetup = getOtherGuideSetup(setup);
-  const otherSetupOnlyCount = sumBy(
-    getRngGuides(guidesBySection, otherSetup),
-    (guide) => (guide.otherSetupLink == null ? 1 : 0),
-  );
-
   const pickSetup = (nextSetup: GuideSetup) => {
     track("Button clicked", { id: `game-page-setup-${nextSetup}` });
     setSetup(nextSetup);
@@ -75,31 +78,14 @@ const GameGuides = ({ guidesBySection }: GameGuidesProps) => {
   return (
     <>
       {counts.retail + counts["cfw-emu"] > 0 && (
-        <SetupControls>
-          <SetupPicker value={setup} onChange={pickSetup} />
-          {otherSetupOnlyCount > 0 && (
-            <Button
-              trackerId={`game-page-${otherSetup}-only`}
-              type="link"
-              icon={<Icon name="ArrowForward" size={18} />}
-              iconPlacement="end"
-              onClick={() => setSetup(otherSetup)}
-            >
-              {getOtherSetupOnlyLabel(otherSetupOnlyCount, otherSetup)}
-            </Button>
-          )}
-        </SetupControls>
+        <SetupPicker value={setup} guideCounts={counts} onChange={pickSetup} />
       )}
 
       {sectionDisplayOrder.map((section) => (
         <GuideSection
           key={section}
           title={getSectionLabel(section)}
-          guides={
-            isRngGuideSection(section)
-              ? guidesBySection[section][setup]
-              : guidesBySection[section]
-          }
+          {...getSectionGuides(guidesBySection, section, setup)}
           setup={setup}
           isSetupSpecific={isRngGuideSection(section)}
         />

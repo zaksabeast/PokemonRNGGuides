@@ -1,7 +1,6 @@
 use crate::gen4::LeadAbility;
-use crate::gen4::calc_level::LevelCalculator;
 use crate::gen4::game_logic::GameSpecificLogic;
-use crate::gen4::stationary::generator::encounter_strategy::EncounterStrategy;
+use crate::gen4::stationary::generator::encounter_strategy::ReversedEncounterStrategy;
 use crate::gen4::stationary::searcher::base_state::BaseStatic4State;
 use crate::rng::Rng;
 use crate::rng::lcrng::{Pokerng, PokerngR};
@@ -29,13 +28,10 @@ impl SyncGate for GateOnCheck1 {
 
 struct MethodJKSyncStateIterator<
     Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
     Gate: SyncGate,
-    Encounter: EncounterStrategy,
+    Encounter: ReversedEncounterStrategy,
 > {
     species: Species,
-    min_level: u8,
-    max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
@@ -53,28 +49,14 @@ struct MethodJKSyncStateIterator<
     returned_check2: bool,
 
     _phantom_game: std::marker::PhantomData<Game>,
-    _phantom_level: std::marker::PhantomData<LevelCalc>,
     _phantom_gate: std::marker::PhantomData<Gate>,
     _phantom_encounter: std::marker::PhantomData<Encounter>,
 }
 
-impl<
-    Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
-    Gate: SyncGate,
-    Encounter: EncounterStrategy,
-> MethodJKSyncStateIterator<Game, LevelCalc, Gate, Encounter>
+impl<Game: GameSpecificLogic, Gate: SyncGate, Encounter: ReversedEncounterStrategy>
+    MethodJKSyncStateIterator<Game, Gate, Encounter>
 {
-    #[allow(clippy::too_many_arguments)]
-    fn new(
-        species: Species,
-        min_level: u8,
-        max_level: u8,
-        tid: u16,
-        sid: u16,
-        ivs: Ivs,
-        seed: u32,
-    ) -> Self {
+    fn new(species: Species, tid: u16, sid: u16, ivs: Ivs, seed: u32) -> Self {
         let mut rng = Pokerng::new(seed).reverse();
 
         let pidh = rng.rand::<u16>() as u32;
@@ -92,8 +74,6 @@ impl<
 
         MethodJKSyncStateIterator {
             species,
-            min_level,
-            max_level,
             tid,
             sid,
             ivs,
@@ -109,27 +89,18 @@ impl<
             returned_check1: false,
             returned_check2: false,
             _phantom_game: std::marker::PhantomData,
-            _phantom_level: std::marker::PhantomData,
             _phantom_gate: std::marker::PhantomData,
             _phantom_encounter: std::marker::PhantomData,
         }
     }
 
-    fn calc_level(&self, rng: &mut PokerngR) -> u8 {
-        LevelCalc::calc_level(rng, self.min_level, self.max_level, false)
-    }
-
     fn encounter_slot(&self, rng: &mut PokerngR) -> u8 {
-        Encounter::generate_encounter_slot_reverse(rng)
+        Encounter::generate_encounter_slot_reverse(rng, false)
     }
 }
 
-impl<
-    Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
-    Gate: SyncGate,
-    Encounter: EncounterStrategy,
-> Iterator for MethodJKSyncStateIterator<Game, LevelCalc, Gate, Encounter>
+impl<Game: GameSpecificLogic, Gate: SyncGate, Encounter: ReversedEncounterStrategy> Iterator
+    for MethodJKSyncStateIterator<Game, Gate, Encounter>
 {
     type Item = BaseStatic4State;
 
@@ -147,14 +118,12 @@ impl<
             if !self.returned_check1 && check1 {
                 self.returned_check1 = true;
                 let mut seed_rng = PokerngR::new(self.full_seed);
-                let level = self.calc_level(&mut seed_rng);
                 let encounter_slot = self.encounter_slot(&mut seed_rng);
                 let origin_seed = seed_rng.rand::<u32>();
                 return Some(BaseStatic4State::new(
                     origin_seed,
                     self.species,
                     self.nature,
-                    level,
                     self.pid,
                     self.tid,
                     self.sid,
@@ -167,14 +136,12 @@ impl<
             if !self.returned_check2 && check2 {
                 self.returned_check2 = true;
                 let mut seed_rng = self.rng;
-                let level = self.calc_level(&mut seed_rng);
                 let encounter_slot = self.encounter_slot(&mut seed_rng);
                 let origin_seed = seed_rng.rand::<u32>();
                 return Some(BaseStatic4State::new(
                     origin_seed,
                     self.species,
                     self.nature,
-                    level,
                     self.pid,
                     self.tid,
                     self.sid,
@@ -202,22 +169,16 @@ impl<
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn get_methodjk_sync_state<
     Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
     Gate: SyncGate,
-    Encounter: EncounterStrategy,
+    Encounter: ReversedEncounterStrategy,
 >(
     species: Species,
-    min_level: u8,
-    max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
     seed: u32,
 ) -> impl Iterator<Item = BaseStatic4State> {
-    MethodJKSyncStateIterator::<Game, LevelCalc, Gate, Encounter>::new(
-        species, min_level, max_level, tid, sid, ivs, seed,
-    )
+    MethodJKSyncStateIterator::<Game, Gate, Encounter>::new(species, tid, sid, ivs, seed)
 }

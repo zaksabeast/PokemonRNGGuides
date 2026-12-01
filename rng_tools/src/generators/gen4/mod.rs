@@ -11,6 +11,7 @@ pub mod seed_time;
 mod stationary;
 mod step_calculator;
 mod swarm;
+mod time_of_day;
 mod voltorb_flip;
 
 pub use egg::*;
@@ -21,4 +22,5 @@ pub use lottery::*;
 pub use pokeradar::*;
 pub use stationary::*;
 pub use swarm::*;
+pub use time_of_day::*;
 pub use voltorb_flip::*;

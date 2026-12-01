@@ -1069,6 +1069,12 @@ export const getPossibleGenders = (
     .otherwise(() => ["Female", "Male"] as const);
 };
 
+export const isFixedGender = (species: Species): boolean => {
+  const possibleGenders = getPossibleGenders(genderRatioBySpecies[species]);
+
+  return possibleGenders.length === 1;
+};
+
 export const genderOptions = ([null, ...gender] as const).map((gen) => ({
   label: gen ?? ("Any" as const),
   value: gen,

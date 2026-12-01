@@ -37,6 +37,13 @@ export const getSetupLabel = (setup: GuideSetup) => {
     .exhaustive();
 };
 
+export const getMethodLabel = (setup: GuideSetup) => {
+  return match(setup)
+    .with("retail", () => "Real time")
+    .with("cfw-emu", () => "Freeze time")
+    .exhaustive();
+};
+
 const getDifficultyLabel = (difficulty: Difficulty) => {
   return match(difficulty)
     .with("easy", () => "Beginner")

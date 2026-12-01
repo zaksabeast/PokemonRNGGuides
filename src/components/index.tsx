@@ -37,7 +37,7 @@ export { Grid } from "./grid";
 export { Link } from "./link";
 export { NavBreadcrumbs } from "./navBreadcrumbs";
 export { DesktopOnly, MobileOnly, Section } from "./pageLayout";
-export { ListSurface, ListRow } from "./listSurface";
+export { ListSurface, ListRow, DisabledListRow } from "./listSurface";
 export { Stepper, Step } from "./stepper/stepper";
 export { CalibrateTimerButton } from "./calibrateTimerButton";
 export { BadgeRibbon } from "./badgeRibbon";

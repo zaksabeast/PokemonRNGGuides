@@ -1,17 +1,24 @@
 import styled from "@emotion/styled";
+import { type Theme } from "@emotion/react";
 import {
+  DisabledListRow,
   Flex,
   Icon,
   ListRow,
   ListSurface,
   Section,
+  Tag,
   Typography,
 } from "~/components";
 import { trackCardClick } from "~/analytics";
 import { styledPropGuard } from "~/utils/styled";
-import { type GameGuideRow, type GuideSetup } from "~/guides";
+import {
+  getOtherGuideSetup,
+  type GameGuideRow,
+  type GuideSetup,
+} from "~/guides";
 import { GuideChips } from "./guideChips";
-import { getGuideMetaLine, sortGuides } from "./utils";
+import { getGuideMetaLine, getMethodLabel, sortGuides } from "./utils";
 
 const GuideList = styled(ListSurface)(({ theme }) => ({
   "--list-inset": "24px",
@@ -20,6 +27,20 @@ const GuideList = styled(ListSurface)(({ theme }) => ({
     padding: "8px 0",
   },
 }));
+
+const guideRowStyles = (theme: Theme) => ({
+  flexWrap: "wrap" as const,
+  gap: "8px 16px",
+  paddingTop: 12,
+  paddingBottom: 12,
+  // On mobile, move chips under the title with the trailing icon centered on the right
+  [theme.containerQueries.mobile]: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) auto",
+    gridTemplateAreas: '"text icon" "chips icon"',
+    gap: "0 12px",
+  },
+});
 
 const GuideRowLayout = styled(
   ListRow,
@@ -38,18 +59,12 @@ const GuideRowLayout = styled(
       backgroundColor: theme.token.colorSuccess,
     },
   }),
-  flexWrap: "wrap",
-  gap: "8px 16px",
-  paddingTop: 12,
-  paddingBottom: 12,
-  // On mobile, move chips under the title with the trailing icon centered on the right
-  [theme.containerQueries.mobile]: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) auto",
-    gridTemplateAreas: '"text icon" "chips icon"',
-    gap: "0 12px",
-  },
+  ...guideRowStyles(theme),
 }));
+
+const UnavailableGuideRowLayout = styled(DisabledListRow)(({ theme }) =>
+  guideRowStyles(theme),
+);
 
 const RowText = styled(Flex)(({ theme }) => ({
   "&&": {
@@ -71,6 +86,14 @@ const RowChips = styled(GuideChips)(({ theme }) => ({
   },
 }));
 
+const RowNote = styled.div(({ theme }) => ({
+  flex: "none",
+  [theme.containerQueries.mobile]: {
+    gridArea: "chips",
+    marginTop: 8,
+  },
+}));
+
 const TrailingIcon = styled.span(({ theme }) => ({
   display: "flex",
   marginLeft: 4,
@@ -83,11 +106,10 @@ const TrailingIcon = styled.span(({ theme }) => ({
 
 type GuideRowProps = {
   guide: GameGuideRow;
-  setup: GuideSetup;
   trackerId: string;
 };
 
-const GuideRow = ({ guide, setup, trackerId }: GuideRowProps) => {
+const GuideRow = ({ guide, trackerId }: GuideRowProps) => {
   return (
     <GuideRowLayout
       $isNew={guide.isNew}
@@ -102,7 +124,7 @@ const GuideRow = ({ guide, setup, trackerId }: GuideRowProps) => {
         <Typography.ItemTitle>{guide.title}</Typography.ItemTitle>
         <Typography.Meta>{getGuideMetaLine(guide)}</Typography.Meta>
       </RowText>
-      <RowChips guide={guide} setup={setup} />
+      <RowChips guide={guide} />
       <TrailingIcon>
         {guide.link.type === "externalLink" ? (
           <Icon name="OpenInNew" size={20} />
@@ -114,9 +136,33 @@ const GuideRow = ({ guide, setup, trackerId }: GuideRowProps) => {
   );
 };
 
+type UnavailableGuideRowProps = {
+  guide: GameGuideRow;
+  setup: GuideSetup;
+};
+
+const UnavailableGuideRow = ({ guide, setup }: UnavailableGuideRowProps) => {
+  const otherMethodLabel = getMethodLabel(getOtherGuideSetup(setup));
+
+  return (
+    <UnavailableGuideRowLayout aria-disabled>
+      <RowText>
+        <Typography.ItemTitle disabled>{guide.title}</Typography.ItemTitle>
+        <Typography.Meta>{getGuideMetaLine(guide)}</Typography.Meta>
+      </RowText>
+      <RowNote>
+        <Tag icon={<Icon name="Block" size={16} color="TextTertiary" />}>
+          {otherMethodLabel} only
+        </Tag>
+      </RowNote>
+    </UnavailableGuideRowLayout>
+  );
+};
+
 type GuideSectionProps = {
   title: string;
   guides: GameGuideRow[];
+  otherSetupOnlyGuides: GameGuideRow[];
   setup: GuideSetup;
   /** Only RNG guides differ by setup */
   isSetupSpecific: boolean;
@@ -125,10 +171,11 @@ type GuideSectionProps = {
 export const GuideSection = ({
   title,
   guides,
+  otherSetupOnlyGuides,
   setup,
   isSetupSpecific,
 }: GuideSectionProps) => {
-  if (guides.length === 0) {
+  if (guides.length + otherSetupOnlyGuides.length === 0) {
     return null;
   }
 
@@ -140,13 +187,15 @@ export const GuideSection = ({
           <GuideRow
             key={guide.id}
             guide={guide}
-            setup={setup}
             trackerId={
               isSetupSpecific
                 ? `guide-${setup}-${guide.id}`
                 : `guide-${guide.id}`
             }
           />
+        ))}
+        {sortGuides(otherSetupOnlyGuides).map((guide) => (
+          <UnavailableGuideRow key={guide.id} guide={guide} setup={setup} />
         ))}
       </GuideList>
     </Section>

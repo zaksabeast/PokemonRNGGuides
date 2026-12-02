@@ -55,6 +55,8 @@ export type Props = {
   setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
   permitEnablingDebugOptions: boolean;
   showCycleTimingSelection?: boolean;
+  useMgbaCycleTiming?: boolean;
+  setUseMgbaCycleTiming?: (useMgbaCycleTiming: boolean) => void;
   setLeadCycleSpeed: (leadCycleSpeed: number) => void;
   leadCycleSpeed: number | null;
 };
@@ -132,6 +134,8 @@ export const Wild3LeadCycleSpeedSelector = ({
   setAudioInfluences,
   permitEnablingDebugOptions,
   showCycleTimingSelection = false,
+  useMgbaCycleTiming = false,
+  setUseMgbaCycleTiming,
   setLeadCycleSpeed: setLeadCycleSpeedProp,
   leadCycleSpeed: leadCycleSpeedProp,
 }: Props) => {
@@ -140,10 +144,6 @@ export const Wild3LeadCycleSpeedSelector = ({
   const [leadCycleSpeed, setLeadCycleSpeed] = React.useState<number | null>(
     leadCycleSpeedProp ?? null,
   );
-  const [cycleTiming, setCycleTiming] = React.useState<"Retail" | "mGBA">(
-    "Retail",
-  );
-  const useMgbaCycleTiming = cycleTiming === "mGBA";
   const actualLeadCycleSpeed = targetSetup.lead === "Egg" ? 0 : leadCycleSpeed;
   const selectedAudio = normalizeWild3AudioInfluences(
     targetSetup.map,
@@ -214,12 +214,14 @@ export const Wild3LeadCycleSpeedSelector = ({
           {showCycleTimingSelection && (
             <SelectField
               label="Cycle timing"
-              value={cycleTiming}
+              value={useMgbaCycleTiming ? "mGBA" : "Retail"}
               options={[
                 { label: "Retail", value: "Retail" },
                 { label: "mGBA", value: "mGBA" },
               ]}
-              onChange={setCycleTiming}
+              onChange={(cycleTiming) =>
+                setUseMgbaCycleTiming?.(cycleTiming === "mGBA")
+              }
             />
           )}
           {weathers.length > 1 && (
@@ -319,6 +321,8 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
   setAudioInfluences,
   permitEnablingDebugOptions,
   showCycleTimingSelection,
+  useMgbaCycleTiming,
+  setUseMgbaCycleTiming,
   setLeadCycleSpeed,
   leadCycleSpeed,
   initialDisplayLeadCycleSpdButton,
@@ -347,6 +351,8 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
           setAudioInfluences={setAudioInfluences}
           permitEnablingDebugOptions={permitEnablingDebugOptions}
           showCycleTimingSelection={showCycleTimingSelection}
+          useMgbaCycleTiming={useMgbaCycleTiming}
+          setUseMgbaCycleTiming={setUseMgbaCycleTiming}
           setLeadCycleSpeed={setLeadCycleSpeed}
           leadCycleSpeed={leadCycleSpeed}
         />

@@ -179,6 +179,7 @@ export const calculateTargetSetupResult = async (
               lead_cycle_spd: lead_cycle_speed,
             },
           },
+    use_cycle_timing_from_mgba: false,
     safari_pokeblock:
       targetSetup.safariPokeblock != null
         ? {

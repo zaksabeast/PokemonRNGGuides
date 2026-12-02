@@ -54,6 +54,7 @@ export type Props = {
   audioInfluences: Wild3AudioInfluences;
   setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
   permitEnablingDebugOptions: boolean;
+  showCycleTimingSelection?: boolean;
   setLeadCycleSpeed: (leadCycleSpeed: number) => void;
   leadCycleSpeed: number | null;
 };
@@ -130,6 +131,7 @@ export const Wild3LeadCycleSpeedSelector = ({
   audioInfluences,
   setAudioInfluences,
   permitEnablingDebugOptions,
+  showCycleTimingSelection = false,
   setLeadCycleSpeed: setLeadCycleSpeedProp,
   leadCycleSpeed: leadCycleSpeedProp,
 }: Props) => {
@@ -138,6 +140,10 @@ export const Wild3LeadCycleSpeedSelector = ({
   const [leadCycleSpeed, setLeadCycleSpeed] = React.useState<number | null>(
     leadCycleSpeedProp ?? null,
   );
+  const [cycleTiming, setCycleTiming] = React.useState<"Retail" | "mGBA">(
+    "Retail",
+  );
+  const useMgbaCycleTiming = cycleTiming === "mGBA";
   const actualLeadCycleSpeed = targetSetup.lead === "Egg" ? 0 : leadCycleSpeed;
   const selectedAudio = normalizeWild3AudioInfluences(
     targetSetup.map,
@@ -187,6 +193,7 @@ export const Wild3LeadCycleSpeedSelector = ({
         },
       },
       audioInfluences,
+      useMgbaCycleTiming,
     ).then((val) => {
       setDistributions(val);
     });
@@ -195,6 +202,7 @@ export const Wild3LeadCycleSpeedSelector = ({
     targetSetup,
     feebasCycles,
     audioInfluences,
+    useMgbaCycleTiming,
     initialCycleMin,
     initialCycleMax,
   ]);
@@ -203,6 +211,17 @@ export const Wild3LeadCycleSpeedSelector = ({
     <>
       <FormCard>
         <FormSection>
+          {showCycleTimingSelection && (
+            <SelectField
+              label="Cycle timing"
+              value={cycleTiming}
+              options={[
+                { label: "Retail", value: "Retail" },
+                { label: "mGBA", value: "mGBA" },
+              ]}
+              onChange={setCycleTiming}
+            />
+          )}
           {weathers.length > 1 && (
             <SelectField
               label="Weather audio"
@@ -286,6 +305,7 @@ export const Wild3LeadCycleSpeedSelector = ({
           targetSetup={targetSetup}
           feebasCycles={feebasCycles}
           audioInfluences={audioInfluences}
+          useMgbaCycleTiming={useMgbaCycleTiming}
         />
       )}
     </>
@@ -298,6 +318,7 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
   audioInfluences,
   setAudioInfluences,
   permitEnablingDebugOptions,
+  showCycleTimingSelection,
   setLeadCycleSpeed,
   leadCycleSpeed,
   initialDisplayLeadCycleSpdButton,
@@ -325,6 +346,7 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
           audioInfluences={audioInfluences}
           setAudioInfluences={setAudioInfluences}
           permitEnablingDebugOptions={permitEnablingDebugOptions}
+          showCycleTimingSelection={showCycleTimingSelection}
           setLeadCycleSpeed={setLeadCycleSpeed}
           leadCycleSpeed={leadCycleSpeed}
         />

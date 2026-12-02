@@ -22,6 +22,7 @@ type Props = {
   leadCycleSpeed: number;
   displayInstructions: boolean;
   permitEnablingDebugOptions: boolean;
+  showCycleTimingSelection?: boolean;
   initialDisplayLeadCycleSpdButton: boolean;
 };
 
@@ -34,6 +35,7 @@ export const Wild3TargetSetupAndLeadInput = ({
   leadCycleSpeed: leadCycleSpeedProp,
   displayInstructions,
   permitEnablingDebugOptions,
+  showCycleTimingSelection,
   initialDisplayLeadCycleSpdButton,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
@@ -119,6 +121,7 @@ export const Wild3TargetSetupAndLeadInput = ({
             audioInfluences={audioInfluences}
             setAudioInfluences={setAudioInfluencesBoth}
             permitEnablingDebugOptions={permitEnablingDebugOptions}
+            showCycleTimingSelection={showCycleTimingSelection}
             setLeadCycleSpeed={setLeadCycleSpeedBoth}
             leadCycleSpeed={leadCycleSpeed}
             initialDisplayLeadCycleSpdButton={initialDisplayLeadCycleSpdButton}
@@ -139,6 +142,7 @@ export const Wild3TargetSetupAndLeadInputStandalone = ({
       leadCycleSpeed={AVERAGE_LEAD_CYCLE_SPEED}
       displayInstructions={false}
       permitEnablingDebugOptions={permitEnablingDebugOptions}
+      showCycleTimingSelection
       initialDisplayLeadCycleSpdButton={false}
     />
   );

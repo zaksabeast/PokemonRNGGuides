@@ -12,6 +12,10 @@ import {
   getDefaultWild3AudioInfluences,
   type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
+import {
+  parseWild3CalibratorPrefill,
+  type Wild3CalibratorPrefill,
+} from "./wild3CalibratorLink";
 
 type Props = {
   audioInfluences?: Wild3AudioInfluences;
@@ -23,6 +27,7 @@ type Props = {
   displayInstructions: boolean;
   permitEnablingDebugOptions: boolean;
   initialDisplayLeadCycleSpdButton: boolean;
+  prefill?: Wild3CalibratorPrefill | null;
 };
 
 export const Wild3TargetSetupAndLeadInput = ({
@@ -35,6 +40,7 @@ export const Wild3TargetSetupAndLeadInput = ({
   displayInstructions,
   permitEnablingDebugOptions,
   initialDisplayLeadCycleSpdButton,
+  prefill,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     null,
@@ -42,7 +48,9 @@ export const Wild3TargetSetupAndLeadInput = ({
   const [feebasCycles, setFeebasCycles] = React.useState<number | null>(null);
 
   const [localAudioInfluences, setLocalAudioInfluences] =
-    React.useState<Wild3AudioInfluences>(defaultAudioInfluences);
+    React.useState<Wild3AudioInfluences>(
+      prefill?.audioInfluences ?? defaultAudioInfluences,
+    );
 
   const audioInfluences = audioInfluencesProp ?? localAudioInfluences;
 
@@ -65,10 +73,9 @@ export const Wild3TargetSetupAndLeadInput = ({
     setFeebasCycles(feebasCyclesToUse);
     setFeebasCyclesProp?.(feebasCyclesToUse);
     if (targetSetup != null) {
-      const audio = getDefaultWild3AudioInfluences(
-        targetSetup.map,
-        targetSetup.action,
-      );
+      const audio =
+        prefill?.audioInfluences ??
+        getDefaultWild3AudioInfluences(targetSetup.map, targetSetup.action);
       setAudioInfluencesBoth(audio);
       setTargetSetupProp?.(targetSetup);
     }
@@ -105,7 +112,10 @@ export const Wild3TargetSetupAndLeadInput = ({
   return (
     <Flex vertical gap={10}>
       {displayInstructions && <Instructions_calib_skip_setup />}
-      <Wild3TargetSetupInput setTargetSetup={setTargetSetupBoth} />
+      <Wild3TargetSetupInput
+        setTargetSetup={setTargetSetupBoth}
+        prefill={prefill}
+      />
       {targetSetupResult != null && targetSetup != null && (
         <Flex vertical gap={20} mt={20}>
           <FormCard>
@@ -134,12 +144,19 @@ export const Wild3TargetSetupAndLeadInputStandalone = ({
 }: {
   permitEnablingDebugOptions: boolean;
 }) => {
+  const [prefill] = React.useState(() =>
+    parseWild3CalibratorPrefill(
+      typeof window === "undefined" ? "" : window.location.search,
+    ),
+  );
+
   return (
     <Wild3TargetSetupAndLeadInput
       leadCycleSpeed={AVERAGE_LEAD_CYCLE_SPEED}
       displayInstructions={false}
       permitEnablingDebugOptions={permitEnablingDebugOptions}
       initialDisplayLeadCycleSpdButton={false}
+      prefill={prefill}
     />
   );
 };

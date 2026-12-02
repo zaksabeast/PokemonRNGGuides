@@ -28,17 +28,12 @@ import { Wild3SetupFilter } from "./wild3SetupFilter.component";
 import { Wild3ResultSetupInfos } from "./wild3ResultSetupInfos";
 import { TargetSetup } from "./wild3TargetSetupInput";
 import { Pokeblock, wild3SafariPokeblockSearchOpt } from "~/types/pokeblock";
-import { Wild3LeadCycleSpeedSelectorWithBtn } from "./wild3LeadCycleSpeedSelector";
-import {
-  defaultAudioInfluences,
-  type Wild3AudioInfluences,
-} from "./wild3AudioInfluences";
+import { type Wild3AudioInfluences } from "./wild3AudioInfluences";
 import {
   targetSetupSearcherSchema,
   getTargetSetupSearcherInitialValues,
   getTargetResultColumns,
 } from "../pokemonRng/targetSetupSearcher";
-import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
 import { getLevelRangeForSpecies } from "./wild3TargetMon";
 import { getWild3EmeraldGameData } from "./data/wild3GameData";
 import { likelihoodLabel } from "../pokemonRng/labels";
@@ -172,6 +167,7 @@ const getInitialValues = (): FormState => {
 
 const getPidPathColumns = (
   aceShiny: ShinyType | null,
+  showPidSpeed: boolean,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -209,7 +205,7 @@ const getPidPathColumns = (
         );
       },
     },
-    ...getTargetResultColumns("emerald", true, aceShiny),
+    ...getTargetResultColumns("emerald", true, aceShiny, showPidSpeed),
     {
       title: "Levels",
       dataIndex: "resultSetupInfos",
@@ -248,15 +244,13 @@ export const Wild3TargetSetupSearcher = ({
     null,
   );
 
-  const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
-    null,
-  );
-  const [feebasCycles, setFeebasCycles] = React.useState<number | null>(null);
+  const [showPidSpeed, setShowPidSpeed] = React.useState(false);
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const pidPathResults = await searchWild3Target(values);
 
     setRngManipulatedLeadPid(values.rngManipulatedLeadPid);
+    setShowPidSpeed(values.filter_pid_speed.active);
 
     if (values.filter_shiny !== "Any" && values.usingAceForSid) {
       setTidForAceSid({
@@ -279,34 +273,10 @@ export const Wild3TargetSetupSearcher = ({
 
   const initialValues = getInitialValues();
 
-  const pidPathColumns = getPidPathColumns(tidForAceSid?.shiny ?? null);
-
-  const [leadCycleSpeed, setLeadCycleSpeed] = React.useState<number | null>(0);
-
-  const [audioInfluences, setAudioInfluences] =
-    React.useState<Wild3AudioInfluences>(defaultAudioInfluences);
-
-  const setTargetSetupBoth = (targetSetup: TargetSetup | null) => {
-    setTargetSetup(targetSetup);
-    setTargetSetupProp?.(targetSetup);
-
-    setLeadCycleSpeed(AVERAGE_LEAD_CYCLE_SPEED);
-  };
-
-  const setFeebasCyclesBoth = (cycles: number | null) => {
-    setFeebasCycles(cycles);
-    setFeebasCyclesProp(cycles);
-  };
-
-  const setLeadCycleSpeedBoth = (spd: number) => {
-    setLeadCycleSpeed(spd);
-    setLeadCycleSpeedProp?.(spd);
-  };
-
-  const setAudioInfluencesBoth = (audioInfluences: Wild3AudioInfluences) => {
-    setAudioInfluences(audioInfluences);
-    setAudioInfluencesProp?.(audioInfluences);
-  };
+  const pidPathColumns = getPidPathColumns(
+    tidForAceSid?.shiny ?? null,
+    showPidSpeed,
+  );
 
   return (
     <>
@@ -326,25 +296,14 @@ export const Wild3TargetSetupSearcher = ({
 
       {selectedPidPathResult != null && (
         <Wild3ResultSetupInfos
+          key={selectedPidPathResult.uid}
           selectedPidPathResult={selectedPidPathResult}
           rngManipulatedLeadPid={rngManipulatedLeadPid}
           tidForAceSid={tidForAceSid}
-          setTargetSetup={setTargetSetupBoth}
-          setFeebasCycles={setFeebasCyclesBoth}
-          setAudioInfluences={setAudioInfluencesBoth}
-        />
-      )}
-
-      {targetSetup != null && (
-        <Wild3LeadCycleSpeedSelectorWithBtn
-          targetSetup={targetSetup}
-          feebasCycles={feebasCycles}
-          audioInfluences={audioInfluences}
-          setAudioInfluences={setAudioInfluencesBoth}
-          permitEnablingDebugOptions={false}
-          setLeadCycleSpeed={setLeadCycleSpeedBoth}
-          leadCycleSpeed={leadCycleSpeed}
-          initialDisplayLeadCycleSpdButton={!rngManipulatedLeadPid}
+          setTargetSetup={setTargetSetupProp}
+          setFeebasCycles={setFeebasCyclesProp}
+          setAudioInfluences={setAudioInfluencesProp}
+          setLeadCycleSpeed={setLeadCycleSpeedProp}
         />
       )}
     </>

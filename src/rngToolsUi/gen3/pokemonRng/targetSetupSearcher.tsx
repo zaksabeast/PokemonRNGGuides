@@ -70,6 +70,7 @@ export const getTargetResultColumns = (
   game: Static3Game,
   isApproxAdv: boolean,
   aceShiny: ShinyType | null,
+  showPidSpeed = true,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -147,6 +148,7 @@ export const getTargetResultColumns = (
     },
     {
       title: "PID speed",
+      show: showPidSpeed,
       tooltip: (
         <>
           For advanced users. Number of cycles for the processor to perform the

@@ -42,6 +42,8 @@ import { lcrng_distance } from "~/utils/lcrng";
 import { FeebasTilesField } from "./feebasMap";
 import { FeebasVblankCountField } from "./wild3FeebasVblankCountSelector";
 import { getDefaultWild3AudioInfluences } from "./wild3AudioInfluences";
+import type { Wild3CalibratorPrefill } from "./wild3CalibratorLink";
+import { isEqual } from "lodash-es";
 
 const emeraldWildGameData = getWild3EmeraldGameData();
 
@@ -85,6 +87,7 @@ type Props = {
     targetSetup: TargetSetup | null,
     feebasCycles?: number | null,
   ) => void;
+  prefill?: Wild3CalibratorPrefill | null;
 };
 
 export type TargetSetup = {
@@ -338,7 +341,7 @@ export const Wild3TargetSetupInputFields = ({
   );
 };
 
-export const Wild3TargetSetupInput = ({ setTargetSetup }: Props) => {
+export const Wild3TargetSetupInput = ({ setTargetSetup, prefill }: Props) => {
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const targetSetup = convertFormStateValuesToTargetSetup(values);
     const feebasCycles =
@@ -348,13 +351,35 @@ export const Wild3TargetSetupInput = ({ setTargetSetup }: Props) => {
     const { content } = await calculateTargetSetupResult(
       targetSetup,
       null,
-      getDefaultWild3AudioInfluences(targetSetup.map, targetSetup.action),
+      prefill?.audioInfluences ??
+        getDefaultWild3AudioInfluences(targetSetup.map, targetSetup.action),
       feebasCycles,
     );
     setTargetSetup(content == null ? null : targetSetup, feebasCycles);
   };
 
   const initialValues = getInitialValues();
+  if (prefill != null) {
+    initialValues.map = prefill.map;
+    initialValues.action = prefill.action;
+    initialValues.feebasState = prefill.feebasState;
+    initialValues.feebasVblankCount = prefill.feebasVblankCount;
+    initialValues.roamerState = prefill.roamerState;
+    initialValues.massOutbreakState = prefill.massOutbreakState;
+    initialValues.leadIdx = gen3Leads.findIndex((lead) =>
+      isEqual(lead, prefill.lead),
+    );
+    initialValues.usingPaintingReseeding =
+      prefill.targetPaintingAdvs.before !== 0;
+    initialValues.targetFrameBeforePainting =
+      prefill.targetPaintingAdvs.before || 1;
+    initialValues.targetAdvance = prefill.targetPaintingAdvs.after;
+    initialValues.targetMethod = prefill.targetMethod;
+    initialValues.requiresWhiteFlute = prefill.requiresWhiteFlute;
+    initialValues.safariPokeblock = prefill.safariPokeblock;
+    initialValues.feebasCycles =
+      prefill.feebasCycles == null ? [] : [prefill.feebasCycles];
+  }
 
   return (
     <ToolForm<FormState, never>

@@ -229,6 +229,7 @@ fn test_search_perf_find_pid_paths_shiny_feebas() {
             consider_bike: false,
             consider_rng_manipulated_lead_pid: false,
             generate_even_if_impossible: false,
+            use_cycle_timing_from_mgba: true,
         },
         using_white_flute: true,
         considered_safari_pokeblocks: Wild3SafariPokeblockSearchOpt::SoloOnly,

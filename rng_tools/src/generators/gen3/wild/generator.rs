@@ -442,7 +442,10 @@ fn CreateWildMon(
             Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => {
                 cycle_counter.add(if opts.use_cycle_timing_from_mgba { 13974 } else { 14918 }, 16);
             }
-            Gen3Lead::CuteCharm(_) => cycle_counter.add(if opts.use_cycle_timing_from_mgba { 14062 + 5763 + 66 } else { 14062 + 5763 + 1239 }, 16),
+            Gen3Lead::CuteCharm(_) => cycle_counter.add(
+                14062 + 5763 + if opts.use_cycle_timing_from_mgba { 66 } else { 1239 },
+                16,
+            ),
         }
     }
 
@@ -543,7 +546,7 @@ fn CreateMonWithNature(
     map_data: &Wild3MapGameData,
 ) -> Wild3GeneratorResults {
     cycle_counter.on_moment_reached(Moment::CreateMonWithNature);
-    cycle_counter.add_cycle(if gen_data.opts.use_cycle_timing_from_mgba { 42 } else { 42 });
+    cycle_counter.add_cycle(42);
     generate_personality(rng, gen_data, cycle_counter, map_data)
 }
 
@@ -554,7 +557,7 @@ fn CreateMonWithGenderNatureLetter(
     map_data: &Wild3MapGameData,
 ) -> Wild3GeneratorResults {
     cycle_counter.on_moment_reached(Moment::CreateMonWithGenderNatureLetter);
-    cycle_counter.add_cycle(if gen_data.opts.use_cycle_timing_from_mgba { 64 } else { 64 });
+    cycle_counter.add_cycle(64);
     generate_personality(rng, gen_data, cycle_counter, map_data)
 }
 
@@ -679,7 +682,7 @@ fn generate_personality(
             if gen_data.opts.use_cycle_timing_from_mgba { 140 } else { 163 }
         };
         let gender_check_cycles = if required_gender.is_some() && good_nature {
-            if gen_data.opts.use_cycle_timing_from_mgba { 92 } else { 92 }
+            92
         } else {
             0
         };

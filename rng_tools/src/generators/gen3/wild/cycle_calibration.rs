@@ -213,54 +213,14 @@ fn generate_then_calculate_cycle_score(
     total_error as f64 / total_increments as f64
 }
 
-pub(super) fn map_pokeblock_cycle_calibration(
+pub(super) fn map_cycle_calibration(
     lead: Gen3Lead,
     action: Wild3Action,
     data_file: &str,
     map_data: &Wild3MapGameData,
     safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
-    baseline_cycle_error: f64,
-) {
-    map_pokeblock_cycle_calibration_with_timing(
-        lead,
-        action,
-        data_file,
-        map_data,
-        safari_pokeblock,
-        true,
-        baseline_cycle_error,
-    );
-}
-
-pub(super) fn map_pokeblock_cycle_calibration_with_timing(
-    lead: Gen3Lead,
-    action: Wild3Action,
-    data_file: &str,
-    map_data: &Wild3MapGameData,
-    safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
-    use_cycle_timing_from_mgba: bool,
-    baseline_cycle_error: f64,
-) {
-    map_pokeblock_cycle_calibration_with_timing_and_flute(
-        lead,
-        action,
-        data_file,
-        map_data,
-        safari_pokeblock,
-        use_cycle_timing_from_mgba,
-        false,
-        baseline_cycle_error,
-    );
-}
-
-pub(super) fn map_pokeblock_cycle_calibration_with_timing_and_flute(
-    lead: Gen3Lead,
-    action: Wild3Action,
-    data_file: &str,
-    map_data: &Wild3MapGameData,
-    safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
-    use_cycle_timing_from_mgba: bool,
     using_white_flute: bool,
+    use_cycle_timing_from_mgba: bool,
     baseline_cycle_error: f64,
 ) {
     let data_dir = match action {

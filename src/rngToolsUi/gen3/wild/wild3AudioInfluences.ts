@@ -72,6 +72,7 @@ export const createWild3TargetCycleOptions = (
       consider_bike: audioInfluences.hasUnlockedBike,
       consider_rng_manipulated_lead_pid: values.rngManipulatedLeadPid,
       generate_even_if_impossible: values.generate_even_if_impossible,
+      use_cycle_timing_from_mgba: true,
     },
   };
 };

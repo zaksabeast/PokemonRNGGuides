@@ -685,6 +685,7 @@ fn test_search_reverse_wild3_safari_egg_gligar_has_result() {
             consider_bike: false,
             consider_rng_manipulated_lead_pid: true,
             generate_even_if_impossible: true,
+            use_cycle_timing_from_mgba: true,
         },
         using_white_flute: true,
         considered_safari_pokeblocks: Wild3SafariPokeblockSearchOpt::None,

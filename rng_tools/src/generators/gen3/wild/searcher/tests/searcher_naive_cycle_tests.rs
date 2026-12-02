@@ -24,6 +24,7 @@ fn test_search_wild3_cycle_methods_1_2_4() {
             weather: Wild3Weather::Sunny,
             playing_song: Wild3PlayingSong::MapSong,
             lead_cycle_speed: 500,
+            use_cycle_timing_from_mgba: true,
         },
         leads: vec![Gen3Lead::Vanilla],
         filter: PkmFilter {

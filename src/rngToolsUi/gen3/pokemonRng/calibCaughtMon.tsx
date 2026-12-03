@@ -26,7 +26,7 @@ import { targetAdvanceAfterPaintingTitle } from "./labels";
 export const validator = z
   .object({
     nature: z.enum(nature),
-    gender: z.enum(gender),
+    gender: z.enum(gender).nullable(),
     ability: z.enum(ability12).nullable(),
     generate_even_if_impossible: z.boolean(),
     rareCandy: z.number().min(0).max(99),

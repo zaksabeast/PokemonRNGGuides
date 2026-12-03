@@ -1,10 +1,29 @@
 import { Wild3Weather } from "~/rngTools";
-import { FieldFrame, useFieldIds } from "~/components/form";
+import { FieldFrame, FormSwitchField, useFieldIds } from "~/components/form";
 import { useField } from "~/hooks/form";
 import React from "react";
 import styled from "@emotion/styled";
 import { getAllFeebasCycleDistributions } from "./data/initial_cycle/feebas_cycle_info";
 import { formatProbability } from "~/utils/formatProbability";
+import { useWatch_UNSAFE } from "~/hooks/form";
+import type { FormState } from "./wild3TargetSetupInput";
+
+export const getMostProbableFeebasVblankCount = (
+  feebasCycle: number,
+  weather: Wild3Weather,
+): number => {
+  const distributions = getAllFeebasCycleDistributions(feebasCycle).filter(
+    (distribution) =>
+      distribution.action === "OldRod" && distribution.weather === weather,
+  );
+  const mostProbable = distributions.toSorted(
+    (left, right) =>
+      right.feebas_vblank_count_probability -
+      left.feebas_vblank_count_probability,
+  )[0];
+
+  return mostProbable?.feebas_vblank_count ?? 0;
+};
 
 const feebasWeathers = [
   "Sunny",
@@ -86,6 +105,10 @@ export const FeebasVblankCountField = ({
   feebasCycle: number | null;
 }) => {
   const ids = useFieldIds();
+  const useAutomaticCount = useWatch_UNSAFE<
+    FormState,
+    "useAutomaticFeebasVblankCount"
+  >({ name: "useAutomaticFeebasVblankCount" });
   const [{ value, onBlur }, { error }, { setValue }] = useField<number | null>(
     "feebasVblankCount",
   );
@@ -126,48 +149,56 @@ export const FeebasVblankCountField = ({
       label="VBlank count during Feebas tile check"
       errorMessage={error}
     >
-      {feebasCycle == null ? (
-        <span>Select a Feebas fishing spot to see the likelihoods.</span>
-      ) : (
-        <VblankCountRows
-          role="radiogroup"
-          aria-labelledby={ids.labelId}
-          aria-describedby={ids.helperId}
-          aria-invalid={error != null}
-          onBlur={onBlur}
-        >
-          <VblankCountHeader>
-            <span>VBlanks</span>
-            {feebasWeathers.map((weather) => (
-              <span key={weather}>{weather}</span>
-            ))}
-          </VblankCountHeader>
-          {rows.map(({ count, probabilities }) => (
-            <VblankCountRow key={count ?? NONE} $selected={value === count}>
-              <VblankCountChoice>
-                <input
-                  type="radio"
-                  name={ids.inputId}
-                  value={count ?? NONE}
-                  checked={value === count}
-                  aria-label={
-                    count == null
-                      ? "None"
-                      : `${count} VBlanks. ${feebasWeathers.map((weather, index) => `${weather} ${probabilities[index]}`).join(", ")}`
-                  }
-                  onChange={() => setValue(count)}
-                />
-                {count ?? "None"}
-              </VblankCountChoice>
-              {feebasWeathers.map((weather, index) => (
-                <VblankProbability key={weather}>
-                  <VblankWeatherLabel>{weather}</VblankWeatherLabel>
-                  {probabilities[index]}
-                </VblankProbability>
+      <FormSwitchField<FormState>
+        name="useAutomaticFeebasVblankCount"
+        label="Use the most probable outcome"
+      />
+      {!useAutomaticCount && (
+        <>
+          {feebasCycle == null ? (
+            <span>Select a Feebas fishing spot to see the likelihoods.</span>
+          ) : (
+            <VblankCountRows
+              role="radiogroup"
+              aria-labelledby={ids.labelId}
+              aria-describedby={ids.helperId}
+              aria-invalid={error != null}
+              onBlur={onBlur}
+            >
+              <VblankCountHeader>
+                <span>VBlanks</span>
+                {feebasWeathers.map((weather) => (
+                  <span key={weather}>{weather}</span>
+                ))}
+              </VblankCountHeader>
+              {rows.map(({ count, probabilities }) => (
+                <VblankCountRow key={count ?? NONE} $selected={value === count}>
+                  <VblankCountChoice>
+                    <input
+                      type="radio"
+                      name={ids.inputId}
+                      value={count ?? NONE}
+                      checked={value === count}
+                      aria-label={
+                        count == null
+                          ? "None"
+                          : `${count} VBlanks. ${feebasWeathers.map((weather, index) => `${weather} ${probabilities[index]}`).join(", ")}`
+                      }
+                      onChange={() => setValue(count)}
+                    />
+                    {count ?? "None"}
+                  </VblankCountChoice>
+                  {feebasWeathers.map((weather, index) => (
+                    <VblankProbability key={weather}>
+                      <VblankWeatherLabel>{weather}</VblankWeatherLabel>
+                      {probabilities[index]}
+                    </VblankProbability>
+                  ))}
+                </VblankCountRow>
               ))}
-            </VblankCountRow>
-          ))}
-        </VblankCountRows>
+            </VblankCountRows>
+          )}
+        </>
       )}
     </FieldFrame>
   );

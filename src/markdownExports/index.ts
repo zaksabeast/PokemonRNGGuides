@@ -246,6 +246,14 @@ const tools = {
     () => import("~/rngToolsUi/gen3/wild/wild3"),
     (mod) => mod.Wild3TargetSetupSearcher_WithSetTargetSetup,
   ),
+  Wild3ShowInstructionsControl: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3ShowInstructionsControl,
+  ),
+  Wild3Instructions: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3Instructions,
+  ),
   Gen3TidSidGenerator: lazyLoad(
     () => import("~/rngToolsUi/gen3/tidsid"),
     (mod) => mod.Gen3TidSidGenerator,

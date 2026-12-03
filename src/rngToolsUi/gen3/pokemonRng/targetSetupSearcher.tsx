@@ -70,6 +70,8 @@ export const getTargetResultColumns = (
   game: Static3Game,
   isApproxAdv: boolean,
   aceShiny: ShinyType | null,
+  showPidSpeed = true,
+  includeMethod = true,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -147,6 +149,7 @@ export const getTargetResultColumns = (
     },
     {
       title: "PID speed",
+      show: showPidSpeed,
       tooltip: (
         <>
           For advanced users. Number of cycles for the processor to perform the
@@ -160,9 +163,10 @@ export const getTargetResultColumns = (
       dataIndex: "pidCycleCount",
       render: (pidCycleCount) => `${pidCycleCount} cycles`,
     },
-    {
-      title: "Method",
-      dataIndex: "method",
-    },
+    ...(includeMethod
+      ? ([
+          { title: "Method", dataIndex: "method" },
+        ] satisfies ResultColumn<PidPathResult>[])
+      : []),
   ];
 };

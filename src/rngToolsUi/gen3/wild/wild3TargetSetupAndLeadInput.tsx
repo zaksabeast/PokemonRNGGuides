@@ -4,12 +4,10 @@ import { FormCard, FormSummary } from "~/components/form";
 import Instructions_calib_skip_setup from "./instructions_calib_skip_setup.mdx";
 import { TargetSetup, Wild3TargetSetupInput } from "./wild3TargetSetupInput";
 import React from "react";
-import { Wild3LeadCycleSpeedSelectorWithBtn } from "./wild3LeadCycleSpeedSelector";
 import { calculateTargetSetupResult } from "./calculateTargetSetupResult";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
 import {
   defaultAudioInfluences,
-  getDefaultWild3AudioInfluences,
   type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
 import {
@@ -26,7 +24,6 @@ type Props = {
   leadCycleSpeed: number;
   displayInstructions: boolean;
   permitEnablingDebugOptions: boolean;
-  initialDisplayLeadCycleSpdButton: boolean;
   prefill?: Wild3CalibratorPrefill | null;
 };
 
@@ -39,13 +36,13 @@ export const Wild3TargetSetupAndLeadInput = ({
   leadCycleSpeed: leadCycleSpeedProp,
   displayInstructions,
   permitEnablingDebugOptions,
-  initialDisplayLeadCycleSpdButton,
   prefill,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     null,
   );
   const [feebasCycles, setFeebasCycles] = React.useState<number | null>(null);
+  const [useMgbaCycleTiming, setUseMgbaCycleTiming] = React.useState(false);
 
   const [localAudioInfluences, setLocalAudioInfluences] =
     React.useState<Wild3AudioInfluences>(
@@ -73,10 +70,10 @@ export const Wild3TargetSetupAndLeadInput = ({
     setFeebasCycles(feebasCyclesToUse);
     setFeebasCyclesProp?.(feebasCyclesToUse);
     if (targetSetup != null) {
-      const audio =
-        prefill?.audioInfluences ??
-        getDefaultWild3AudioInfluences(targetSetup.map, targetSetup.action);
-      setAudioInfluencesBoth(audio);
+      setAudioInfluencesBoth(targetSetup.cycleOptions.audioInfluences);
+      setLeadCycleSpeed(targetSetup.cycleOptions.leadCycleSpeed);
+      setLeadCycleSpeedProp?.(targetSetup.cycleOptions.leadCycleSpeed);
+      setUseMgbaCycleTiming(targetSetup.cycleOptions.useMgbaCycleTiming);
       setTargetSetupProp?.(targetSetup);
     }
   };
@@ -99,15 +96,19 @@ export const Wild3TargetSetupAndLeadInput = ({
       leadCycleSpeed,
       audioInfluences,
       feebasCycles,
+      true,
+      false,
+      useMgbaCycleTiming,
     ).then(({ content }) => {
       setTargetSetupResult(content);
     });
-  }, [leadCycleSpeed, targetSetup, audioInfluences, feebasCycles]);
-
-  const setLeadCycleSpeedBoth = (spd: number) => {
-    setLeadCycleSpeed(spd);
-    setLeadCycleSpeedProp?.(spd);
-  };
+  }, [
+    leadCycleSpeed,
+    targetSetup,
+    audioInfluences,
+    feebasCycles,
+    useMgbaCycleTiming,
+  ]);
 
   return (
     <Flex vertical gap={10}>
@@ -115,6 +116,8 @@ export const Wild3TargetSetupAndLeadInput = ({
       <Wild3TargetSetupInput
         setTargetSetup={setTargetSetupBoth}
         prefill={prefill}
+        showAdvancedByDefault
+        permitEnablingDebugOptions={permitEnablingDebugOptions}
       />
       {targetSetupResult != null && targetSetup != null && (
         <Flex vertical gap={20} mt={20}>
@@ -123,16 +126,6 @@ export const Wild3TargetSetupAndLeadInput = ({
               rows={[{ label: "Target Pokémon", value: targetSetupResult }]}
             />
           </FormCard>
-          <Wild3LeadCycleSpeedSelectorWithBtn
-            targetSetup={targetSetup}
-            feebasCycles={feebasCycles}
-            audioInfluences={audioInfluences}
-            setAudioInfluences={setAudioInfluencesBoth}
-            permitEnablingDebugOptions={permitEnablingDebugOptions}
-            setLeadCycleSpeed={setLeadCycleSpeedBoth}
-            leadCycleSpeed={leadCycleSpeed}
-            initialDisplayLeadCycleSpdButton={initialDisplayLeadCycleSpdButton}
-          />
         </Flex>
       )}
     </Flex>
@@ -155,7 +148,6 @@ export const Wild3TargetSetupAndLeadInputStandalone = ({
       leadCycleSpeed={AVERAGE_LEAD_CYCLE_SPEED}
       displayInstructions={false}
       permitEnablingDebugOptions={permitEnablingDebugOptions}
-      initialDisplayLeadCycleSpdButton={false}
       prefill={prefill}
     />
   );

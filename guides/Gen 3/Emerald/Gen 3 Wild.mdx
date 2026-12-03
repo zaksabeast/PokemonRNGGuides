@@ -83,11 +83,15 @@ If you only want a shiny Pokémon without specific IVs or a particular nature, u
 
 If you already know your target advance and setup, you can skip to Step 2 directly. If you have already created a Battle Video, skip to Step 3.
 
+<Wild3ShowInstructionsControl />
+
 <Stepper titles={["Find Best Setup", "Create Battle Video & More", "Catch and Calibrate"]}>
 
 <Step step={0}>
 
 ### Find Best Setup
+
+<Wild3Instructions>
 
 Determine the best setup (map, advance, lead) to obtain the target Pokémon.
 
@@ -99,6 +103,10 @@ Determine the best setup (map, advance, lead) to obtain the target Pokémon.
 1. Select one of the setups for the selected Target Pokémon, ideally one with high Likelihood.
    - The same Target Pokémon often has multiple ways to be obtained, some easier and more reliable than others.
 
+Open the **Wild Method Likelihood Calibrator** link beside a selected setup to inspect audio, lead speed, and method likelihood in detail.
+
+</Wild3Instructions>
+
 <Wild3TargetSetupSearcher_WithSetTargetSetup />
 
 </Step>
@@ -109,11 +117,17 @@ Determine the best setup (map, advance, lead) to obtain the target Pokémon.
 
 ### Create Battle Video
 
+<Wild3Instructions>
+
 Battle Video is a RNG technique to save and restore the RNG state. Using that technique, players only need to wait the full delay of their RNG manipulation once. Afterwards, each retry is very quick.
 
 After winning or losing a battle at the Battle Frontier, players can record their battle. The RNG state at the start of the battle is saved into the battle record. Players can watch their battle anywhere by opening their trainer card and selecting "Battle Record". By doing so, the current RNG state is reseeded with the RNG state at the start of the recorded battle.
 
 Creating a Battle Video is optional if Painting Reseeding is not used.
+
+Use **Skip Battle Video** at the start of this step when the selected setup does not require Painting Reseeding.
+
+</Wild3Instructions>
 
 <EmeraldWildPaintingReseeding_WithTargetSetup />
 

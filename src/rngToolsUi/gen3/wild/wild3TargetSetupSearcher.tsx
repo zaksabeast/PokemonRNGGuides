@@ -168,6 +168,7 @@ const getInitialValues = (): FormState => {
 const getPidPathColumns = (
   aceShiny: ShinyType | null,
   showPidSpeed: boolean,
+  showLevels: boolean,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -205,9 +206,10 @@ const getPidPathColumns = (
         );
       },
     },
-    ...getTargetResultColumns("emerald", true, aceShiny, showPidSpeed),
+    ...getTargetResultColumns("emerald", true, aceShiny, showPidSpeed, false),
     {
       title: "Levels",
+      show: showLevels,
       dataIndex: "resultSetupInfos",
       key: "levels",
       render: (resultSetupInfos) =>
@@ -215,6 +217,7 @@ const getPidPathColumns = (
           .sort((lhs, rhs) => lhs - rhs)
           .join(", "),
     },
+    { title: "Method", dataIndex: "method" },
   ];
 };
 
@@ -245,12 +248,16 @@ export const Wild3TargetSetupSearcher = ({
   );
 
   const [showPidSpeed, setShowPidSpeed] = React.useState(false);
+  const [showLevels, setShowLevels] = React.useState(false);
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const pidPathResults = await searchWild3Target(values);
 
     setRngManipulatedLeadPid(values.rngManipulatedLeadPid);
     setShowPidSpeed(values.filter_pid_speed.active);
+    setShowLevels(
+      values.filter_min_lvl != null || values.filter_max_lvl != null,
+    );
 
     if (values.filter_shiny !== "Any" && values.usingAceForSid) {
       setTidForAceSid({
@@ -276,6 +283,7 @@ export const Wild3TargetSetupSearcher = ({
   const pidPathColumns = getPidPathColumns(
     tidForAceSid?.shiny ?? null,
     showPidSpeed,
+    showLevels,
   );
 
   return (
@@ -299,6 +307,7 @@ export const Wild3TargetSetupSearcher = ({
           key={selectedPidPathResult.uid}
           selectedPidPathResult={selectedPidPathResult}
           rngManipulatedLeadPid={rngManipulatedLeadPid}
+          showLevels={showLevels}
           tidForAceSid={tidForAceSid}
           setTargetSetup={setTargetSetupProp}
           setFeebasCycles={setFeebasCyclesProp}

@@ -2,7 +2,6 @@ import {
   type AceSidConfig,
   getSidResultingInShiny,
 } from "../pokemonRng/shared";
-import { Wild3SearcherCycleData, Gen3Method } from "~/rngTools";
 import { ResultColumn, ResultTable, Icon, Flex } from "~/components";
 import { formatLargeInteger } from "~/utils/formatLargeInteger";
 import { formatProbability } from "~/utils/formatProbability";
@@ -37,28 +36,11 @@ import {
 } from "./wild3AudioInfluences";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
 import { createWild3CalibratorHref } from "./wild3CalibratorLink";
-
-const getMethodLikelihoodColumValue = (
-  cycleData: Wild3SearcherCycleData,
-  method: Gen3Method,
-) => {
-  const content = formatProbability(cycleData.method_probability);
-  const end =
-    cycleData.initial_cycle_range.start + cycleData.initial_cycle_range.len;
-  const startTxt = formatLargeInteger(cycleData.initial_cycle_range.start);
-  const endTxt = formatLargeInteger(end);
-  const tooltip =
-    end === 0
-      ? `Method ${method} can't be triggered.`
-      : `Method ${method} is triggered if the cycle counter is between ${startTxt} and ${endTxt}.`;
-  return {
-    tooltip: tooltip,
-    content,
-  };
-};
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 
 const getResultSetupInfoColumns = ({
   rngManipulatedLeadPid,
+  showLevels,
   showMassOutbreak,
   showRequiredPokeblock,
   showRequiresWhiteFlute,
@@ -66,6 +48,7 @@ const getResultSetupInfoColumns = ({
   isFishingInFeebasMap,
 }: {
   rngManipulatedLeadPid: boolean;
+  showLevels: boolean;
   showMassOutbreak: boolean;
   showRequiredPokeblock: boolean;
   showRequiresWhiteFlute: boolean;
@@ -142,7 +125,7 @@ const getResultSetupInfoColumns = ({
         </Wild3UiMapNameWithAudioTooltip>
       ),
     },
-    { title: "Level", dataIndex: "lvl" },
+    { title: "Level", dataIndex: "lvl", show: showLevels },
     { title: "Player action", dataIndex: "actionName" },
     {
       title: "Fishing spot",
@@ -305,16 +288,13 @@ const getResultSetupInfoColumns = ({
       {
         title: "Ideal Likelihood",
         dataIndex: "cycle_data_by_lead",
-        render: (cycle_data_by_lead, values) => {
+        render: (cycle_data_by_lead) => {
           if (cycle_data_by_lead == null) {
             return "";
           }
 
-          return tooltipHelper(
-            getMethodLikelihoodColumValue(
-              cycle_data_by_lead.ideal_lead,
-              values.method,
-            ),
+          return formatProbability(
+            cycle_data_by_lead.ideal_lead.method_probability,
           );
         },
       },
@@ -326,6 +306,7 @@ const getResultSetupInfoColumns = ({
 type Props = {
   selectedPidPathResult: PidPathResult;
   rngManipulatedLeadPid: boolean;
+  showLevels: boolean;
   tidForAceSid: AceSidConfig | null;
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
   setFeebasCycles: (feebasCycles: number | null) => void;
@@ -336,6 +317,7 @@ type Props = {
 const setupInfoToTargetSetup = (
   setupInfo: ResultSetupInfo,
   tidForAceSid: AceSidConfig | null,
+  rngManipulatedLeadPid: boolean,
 ): TargetSetup => {
   const aceSid =
     tidForAceSid == null
@@ -358,6 +340,18 @@ const setupInfoToTargetSetup = (
     requiresWhiteFlute: setupInfo.requiresWhiteFlute,
     safariPokeblock: setupInfo.used_safari_pokeblock ?? null,
     aceSid,
+    cycleOptions: {
+      ...defaultWild3CycleOptions,
+      useAdvancedCycleOptions: rngManipulatedLeadPid,
+      audioInfluences: setupInfo.targetAudioInfluences,
+      leadCycleSpeed:
+        setupInfo.lead === "Egg"
+          ? 0
+          : rngManipulatedLeadPid
+            ? (setupInfo.cycle_data_by_lead?.ideal_lead.lead_pid_cycle_count ??
+              AVERAGE_LEAD_CYCLE_SPEED)
+            : AVERAGE_LEAD_CYCLE_SPEED,
+    },
   };
 };
 
@@ -368,6 +362,7 @@ export const Wild3ResultSetupInfos = ({
   setLeadCycleSpeed,
   selectedPidPathResult,
   rngManipulatedLeadPid,
+  showLevels,
   tidForAceSid,
 }: Props) => {
   const [selectedSetupInfo, setSelectedSetupInfo] =
@@ -395,6 +390,7 @@ export const Wild3ResultSetupInfos = ({
     ) ?? false;
   const resultSetupInfoColumns = getResultSetupInfoColumns({
     rngManipulatedLeadPid,
+    showLevels,
     showMassOutbreak,
     showRequiredPokeblock,
     showRequiresWhiteFlute,
@@ -407,16 +403,15 @@ export const Wild3ResultSetupInfos = ({
     const newTargetSetup =
       setupInfo == null
         ? null
-        : setupInfoToTargetSetup(setupInfo, tidForAceSid);
+        : setupInfoToTargetSetup(
+            setupInfo,
+            tidForAceSid,
+            rngManipulatedLeadPid,
+          );
     setTargetSetup(newTargetSetup);
     setFeebasCycles(setupInfo?.primaryCycleData?.feebas_cycle ?? null);
     setLeadCycleSpeed(
-      setupInfo?.lead === "Egg"
-        ? 0
-        : setupInfo != null && rngManipulatedLeadPid
-          ? (setupInfo.cycle_data_by_lead?.ideal_lead.lead_pid_cycle_count ??
-            AVERAGE_LEAD_CYCLE_SPEED)
-          : AVERAGE_LEAD_CYCLE_SPEED,
+      newTargetSetup?.cycleOptions.leadCycleSpeed ?? AVERAGE_LEAD_CYCLE_SPEED,
     );
 
     if (setupInfo != null) {
@@ -432,17 +427,25 @@ export const Wild3ResultSetupInfos = ({
         dataSource={selectedPidPathResult.resultSetupInfos}
         onClickResultRow={onClickResultRow}
       />
-      {selectedSetupInfo != null && (
-        <a
-          href={createWild3CalibratorHref(
-            setupInfoToTargetSetup(selectedSetupInfo, tidForAceSid),
-            selectedSetupInfo.primaryCycleData?.feebas_cycle ?? null,
-            selectedSetupInfo.targetAudioInfluences,
-          )}
-        >
-          Wild Method Likelihood Calibrator
-        </a>
-      )}
+      {selectedSetupInfo != null &&
+        selectedSetupInfo.lead !== "Egg" &&
+        formatProbability(selectedSetupInfo.primaryLikelihood) !== "100%" && (
+          <a
+            href={createWild3CalibratorHref(
+              setupInfoToTargetSetup(
+                selectedSetupInfo,
+                tidForAceSid,
+                rngManipulatedLeadPid,
+              ),
+              selectedSetupInfo.primaryCycleData?.feebas_cycle ?? null,
+              selectedSetupInfo.targetAudioInfluences,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Wild Method Likelihood Calibrator
+          </a>
+        )}
     </>
   );
 };

@@ -24,7 +24,7 @@ import {
   Wild3LeadCycleSpeedInput,
 } from "./wild3LeadCycleSpeedInput";
 import { leadCycleSpeedTooltip } from "./wild3Labels";
-import { TargetSetup } from "./wild3TargetSetupInput";
+import type { TargetSetup } from "./wild3TargetSetupInput";
 import {
   setupToDistributions,
   UiResult,
@@ -56,6 +56,8 @@ export type Props = {
   permitEnablingDebugOptions: boolean;
   setLeadCycleSpeed: (leadCycleSpeed: number) => void;
   leadCycleSpeed: number | null;
+  useMgbaCycleTiming?: boolean;
+  setUseMgbaCycleTiming?: (useMgbaCycleTiming: boolean) => void;
 };
 
 const getColumns = (targetSetup: TargetSetup): ResultColumn<UiResult>[] => {
@@ -132,7 +134,16 @@ export const Wild3LeadCycleSpeedSelector = ({
   permitEnablingDebugOptions,
   setLeadCycleSpeed: setLeadCycleSpeedProp,
   leadCycleSpeed: leadCycleSpeedProp,
+  useMgbaCycleTiming: useMgbaCycleTimingProp,
+  setUseMgbaCycleTiming: setUseMgbaCycleTimingProp,
 }: Props) => {
+  const [localUseMgbaCycleTiming, setLocalUseMgbaCycleTiming] =
+    React.useState(false);
+  const useMgbaCycleTiming = useMgbaCycleTimingProp ?? localUseMgbaCycleTiming;
+  const setUseMgbaCycleTiming = (value: boolean) => {
+    setLocalUseMgbaCycleTiming(value);
+    setUseMgbaCycleTimingProp?.(value);
+  };
   const [distributions, setDistributions] =
     React.useState<Wild3Distributions | null>(null);
   const [leadCycleSpeed, setLeadCycleSpeed] = React.useState<number | null>(
@@ -187,6 +198,7 @@ export const Wild3LeadCycleSpeedSelector = ({
         },
       },
       audioInfluences,
+      useMgbaCycleTiming,
     ).then((val) => {
       setDistributions(val);
     });
@@ -195,6 +207,7 @@ export const Wild3LeadCycleSpeedSelector = ({
     targetSetup,
     feebasCycles,
     audioInfluences,
+    useMgbaCycleTiming,
     initialCycleMin,
     initialCycleMax,
   ]);
@@ -223,6 +236,15 @@ export const Wild3LeadCycleSpeedSelector = ({
               }
             />
           )}
+          <SelectField<"Retail" | "mGBA">
+            label="Cycle timing"
+            value={useMgbaCycleTiming ? "mGBA" : "Retail"}
+            options={[
+              { label: "Retail", value: "Retail" },
+              { label: "mGBA", value: "mGBA" },
+            ]}
+            onChange={(timing) => setUseMgbaCycleTiming(timing === "mGBA")}
+          />
           {isFeebas ? (
             <>
               {targetSetup.feebasVblankCount != null && feebasTile != null && (
@@ -286,6 +308,7 @@ export const Wild3LeadCycleSpeedSelector = ({
           targetSetup={targetSetup}
           feebasCycles={feebasCycles}
           audioInfluences={audioInfluences}
+          useMgbaCycleTiming={useMgbaCycleTiming}
         />
       )}
     </>
@@ -301,6 +324,8 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
   setLeadCycleSpeed,
   leadCycleSpeed,
   initialDisplayLeadCycleSpdButton,
+  useMgbaCycleTiming,
+  setUseMgbaCycleTiming,
 }: Props & {
   initialDisplayLeadCycleSpdButton: boolean;
 }) => {
@@ -327,6 +352,8 @@ export const Wild3LeadCycleSpeedSelectorWithBtn = ({
           permitEnablingDebugOptions={permitEnablingDebugOptions}
           setLeadCycleSpeed={setLeadCycleSpeed}
           leadCycleSpeed={leadCycleSpeed}
+          useMgbaCycleTiming={useMgbaCycleTiming}
+          setUseMgbaCycleTiming={setUseMgbaCycleTiming}
         />
       )}
     </Flex>

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { TargetSetup } from "./wild3TargetSetupInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import {
   createWild3CalibratorHref,
   parseWild3CalibratorPrefill,
@@ -18,6 +19,7 @@ const targetSetup: TargetSetup = {
   requiresWhiteFlute: false,
   safariPokeblock: null,
   aceSid: 5678,
+  cycleOptions: defaultWild3CycleOptions,
 };
 
 test("calibrator link preserves selected setup without ACE SID", () => {

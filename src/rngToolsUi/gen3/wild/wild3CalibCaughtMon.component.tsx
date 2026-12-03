@@ -118,6 +118,7 @@ export const Fields = ({
   return (
     <>
       <CaughtMonFields
+        collapseAdvancedFields
         species={selectedSpecies}
         minMaxStats={minMaxStats}
         rareCandy={rareCandy}
@@ -222,6 +223,11 @@ export const Wild3CalibCaughtMon = ({
   leadCycleSpeed,
   setLatestHitAdv,
 }: Props) => {
+  const wildInitialValues: FormState = {
+    ...initialValues,
+    gender: null,
+    ability: null,
+  };
   const [lastRareCandyValue, setLastRareCandyValue] = React.useState(1);
   const [results, setResults] = React.useState<CaughtMonResult[]>([]);
   const { targetMethod, targetPaintingAdvs } = targetSetup;
@@ -284,7 +290,7 @@ export const Wild3CalibCaughtMon = ({
       formContainerId="generate-wild3-caught"
       columns={columns}
       results={results}
-      initialValues={initialValues}
+      initialValues={wildInitialValues}
       validationSchema={validator}
       onSubmit={onSubmit}
       submitTrackerId="generate_wild3_caught"

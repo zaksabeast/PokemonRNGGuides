@@ -71,6 +71,7 @@ export const getTargetResultColumns = (
   isApproxAdv: boolean,
   aceShiny: ShinyType | null,
   showPidSpeed = true,
+  includeMethod = true,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -162,9 +163,10 @@ export const getTargetResultColumns = (
       dataIndex: "pidCycleCount",
       render: (pidCycleCount) => `${pidCycleCount} cycles`,
     },
-    {
-      title: "Method",
-      dataIndex: "method",
-    },
+    ...(includeMethod
+      ? ([
+          { title: "Method", dataIndex: "method" },
+        ] satisfies ResultColumn<PidPathResult>[])
+      : []),
   ];
 };

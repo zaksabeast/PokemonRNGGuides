@@ -27,16 +27,11 @@ import { FeebasTileVisualizer } from "./feebasMap";
 import Instructions_calib_with_battle_video from "./instructions_calib_with_battle_video.mdx";
 import Instructions_calib_without_battle_video from "./instructions_calib_without_battle_video.mdx";
 import Instructions_calib_wrong_method from "./instructions_calib_wrong_method.mdx";
-import { Wild3LeadCycleSpeedSelector } from "./wild3LeadCycleSpeedSelector";
+import Instructions_calib_skip_setup from "./instructions_calib_skip_setup.mdx";
 import { Wild3Action } from "../../../../rng_tools/pkg/rng_tools";
 import { Wild3PokeblockDescription } from "~/components/form/pokemon/pokeblockField";
-import {
-  AVERAGE_LEAD_CYCLE_SPEED,
-  FASTEST_LEAD_CYCLE_SPEED,
-  SLOWEST_LEAD_CYCLE_SPEED,
-} from "./wild3LeadCycleSpeedInput";
-import { match } from "ts-pattern";
-import { Wild3TargetSetupAndLeadInput } from "./wild3TargetSetupAndLeadInput";
+import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
+import { Wild3TargetSetupInput } from "./wild3TargetSetupInput";
 import { Gen3CalibFields, CalibOffset } from "../pokemonRng/calib";
 import { getGen3CalibPreviousStepRows } from "../pokemonRng/labels";
 import {
@@ -44,7 +39,9 @@ import {
   type Wild3AudioInfluences,
   formatWild3Weather,
   formatPlayingSong,
+  getWild3AudioInfluenceOptions,
 } from "./wild3AudioInfluences";
+import { createWild3CalibratorHref } from "./wild3CalibratorLink";
 
 const FISHING_CALIB_OFFSET: CalibOffset = {
   offset: 4,
@@ -92,10 +89,11 @@ type Props = AllOrNone<{
   leadCycleSpeed: number;
   feebasCycles?: number | null;
   clearAll?: () => void;
-  displayInstructions?: boolean;
 }> & {
+  displayInstructions?: boolean;
   simplified?: boolean;
   summaryTitle?: string;
+  onEdit?: () => void;
 };
 
 export const Wild3Calib = ({
@@ -108,6 +106,7 @@ export const Wild3Calib = ({
   displayInstructions = true,
   simplified = false,
   summaryTitle = "Setup info from previous steps",
+  onEdit,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     targetSetupProp ?? null,
@@ -125,16 +124,14 @@ export const Wild3Calib = ({
   const [targetSetupResult, setTargetSetupResult] =
     React.useState<React.ReactNode>(null);
 
-  const [overwriteAudioInfluences, setOverwriteAudioInfluences] =
-    React.useState<Wild3AudioInfluences | null>(null);
-  const [overwriteLeadCycleSpeed, setOverwriteLeadCycleSpeed] = React.useState<
-    number | null
-  >(null);
-
   const finalLeadCycleSpeed =
-    overwriteLeadCycleSpeed ?? leadCycleSpeedProp ?? AVERAGE_LEAD_CYCLE_SPEED;
+    targetSetup?.cycleOptions.leadCycleSpeed ??
+    leadCycleSpeedProp ??
+    AVERAGE_LEAD_CYCLE_SPEED;
   const finalAudioInfluences =
-    overwriteAudioInfluences ?? audioInfluencesProp ?? defaultAudioInfluences;
+    targetSetup?.cycleOptions.audioInfluences ??
+    audioInfluencesProp ??
+    defaultAudioInfluences;
   const finalFeebasCycles =
     feebasCyclesProp === undefined ? localFeebasCycles : feebasCyclesProp;
 
@@ -146,10 +143,15 @@ export const Wild3Calib = ({
 
     calculateTargetSetupResult(
       targetSetup,
-      finalLeadCycleSpeed,
+      targetSetup.cycleOptions.useAdvancedCycleOptions
+        ? finalLeadCycleSpeed
+        : null,
       finalAudioInfluences,
       finalFeebasCycles,
       !simplified,
+      !targetSetup.cycleOptions.useAdvancedCycleOptions,
+      targetSetup.cycleOptions.useMgbaCycleTiming,
+      true,
     ).then(({ content, hasEncounter }) => {
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
@@ -178,39 +180,25 @@ export const Wild3Calib = ({
   const [hasHitTargetAdv, setHasHitTargetAdv] = React.useState(false);
 
   React.useEffect(() => {
-    setOverwriteLeadCycleSpeed(null);
-    setOverwriteAudioInfluences(null);
     setHasHitTargetAdv(false);
   }, [targetSetupProp]);
 
-  const handleTargetSetupChange = (setup: TargetSetup) => {
+  const handleTargetSetupChange = (setup: TargetSetup | null) => {
     setTargetSetup(setup);
-    setOverwriteLeadCycleSpeed(null);
-    setOverwriteAudioInfluences(null);
     setHasHitTargetAdv(false);
   };
 
   const targetSetupInputForm = () => (
-    <Wild3TargetSetupAndLeadInput
-      setTargetSetup={handleTargetSetupChange}
-      setFeebasCycles={setLocalFeebasCycles}
-      audioInfluences={finalAudioInfluences}
-      setAudioInfluences={setOverwriteAudioInfluences}
-      setLeadCycleSpeed={setOverwriteLeadCycleSpeed}
-      leadCycleSpeed={finalLeadCycleSpeed}
-      displayInstructions={displayInstructions}
-      permitEnablingDebugOptions={false}
-      initialDisplayLeadCycleSpdButton
-    />
+    <>
+      {displayInstructions && <Instructions_calib_skip_setup />}
+      <Wild3TargetSetupInput
+        setTargetSetup={(setup, feebasCycles) => {
+          handleTargetSetupChange(setup);
+          setLocalFeebasCycles(feebasCycles ?? null);
+        }}
+      />
+    </>
   );
-
-  const leadCycleSpeedToText = (spd: number) => {
-    return match(spd)
-      .with(AVERAGE_LEAD_CYCLE_SPEED, () => `Average`)
-      .with(FASTEST_LEAD_CYCLE_SPEED, () => `Fastest (${spd})`)
-      .with(SLOWEST_LEAD_CYCLE_SPEED, () => `Slowest (${spd})`)
-      .otherwise(() => `${spd}`);
-  };
 
   const setLatestHitAdv = (
     hitAdv: {
@@ -275,6 +263,10 @@ export const Wild3Calib = ({
       return null;
     }
 
+    const { weathers } = getWild3AudioInfluenceOptions(
+      targetSetupProp.map,
+      targetSetupProp.action,
+    );
     const rows: SummaryRow[] = [
       {
         label: "Map",
@@ -287,11 +279,28 @@ export const Wild3Calib = ({
       {
         label: "Weather audio",
         value: formatWild3Weather(finalAudioInfluences.weather),
-        show: !simplified,
+        show: !simplified && weathers.length > 1,
       },
       {
         label: "Playing song",
         value: formatPlayingSong(finalAudioInfluences.playing_song),
+        tooltip:
+          finalAudioInfluences.playing_song === "MapSong"
+            ? {
+                title: "Map song",
+                description: (
+                  <>
+                    <p>
+                      If fishing: Fish while standing near water, not on a bike.
+                    </p>
+                    <p>
+                      If Sweet Scent (Land): Trigger Sweet Scent while not on a
+                      bike.
+                    </p>
+                  </>
+                ),
+              }
+            : undefined,
         show: !simplified,
       },
       {
@@ -321,11 +330,11 @@ export const Wild3Calib = ({
       }),
       {
         label: "Lead Cycle Speed",
-        value: leadCycleSpeedToText(leadCycleSpeedProp),
+        value: finalLeadCycleSpeed,
         show:
           !simplified &&
           targetSetupProp.lead !== "Egg" &&
-          overwriteLeadCycleSpeed === null,
+          targetSetupProp.cycleOptions.useAdvancedCycleOptions,
       },
       {
         label: "Target Pokémon",
@@ -348,15 +357,27 @@ export const Wild3Calib = ({
         <FormSection title={summaryTitle}>
           <FormSummary rows={rows} />
           {clearAll != null && (
-            <Button
-              trackerId="wild3Calib_clearAll"
-              danger
-              maxWidth={150}
-              size="small"
-              onClick={clearAll}
-            >
-              Clear All
-            </Button>
+            <Flex gap={8}>
+              {onEdit != null && (
+                <Button
+                  trackerId="wild3Calib_edit"
+                  maxWidth={150}
+                  size="small"
+                  onClick={onEdit}
+                >
+                  Edit
+                </Button>
+              )}
+              <Button
+                trackerId="wild3Calib_clearAll"
+                danger
+                maxWidth={150}
+                size="small"
+                onClick={clearAll}
+              >
+                Clear All
+              </Button>
+            </Flex>
           )}
         </FormSection>
       </FormCard>
@@ -379,6 +400,14 @@ export const Wild3Calib = ({
     <Flex gap={32} vertical>
       {targetSetupProp == null ? inputForms() : infoFromPrevSteps()}
 
+      {targetSetupProp == null && targetSetupResult != null && (
+        <FormCard>
+          <FormSummary
+            rows={[{ label: "Target Pokémon", value: targetSetupResult }]}
+          />
+        </FormCard>
+      )}
+
       {canDoCalib && targetSetup != null && targetSetupHasEncounter && (
         <>
           {displayInstructions &&
@@ -395,13 +424,6 @@ export const Wild3Calib = ({
             offset={offset}
             humanInputDelay={humanInputDelay}
             setHumanInputDelay={setHumanInputDelay}
-            extraRows={[
-              {
-                label: "Lead cycle speed (from calibration)",
-                value: leadCycleSpeedToText(overwriteLeadCycleSpeed ?? 0),
-                show: !simplified && overwriteLeadCycleSpeed !== null,
-              },
-            ]}
           />
           <EmbeddedRunTimer
             milliseconds={milliseconds}
@@ -427,15 +449,19 @@ export const Wild3Calib = ({
               ) : (
                 <>
                   <Instructions_calib_wrong_method />
-                  <Wild3LeadCycleSpeedSelector
-                    targetSetup={targetSetup}
-                    feebasCycles={finalFeebasCycles}
-                    audioInfluences={finalAudioInfluences}
-                    setAudioInfluences={setOverwriteAudioInfluences}
-                    permitEnablingDebugOptions
-                    setLeadCycleSpeed={setOverwriteLeadCycleSpeed}
-                    leadCycleSpeed={finalLeadCycleSpeed}
-                  />
+                  {targetSetup.lead !== "Egg" && (
+                    <a
+                      href={createWild3CalibratorHref(
+                        targetSetup,
+                        finalFeebasCycles,
+                        finalAudioInfluences,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Wild Method Likelihood Calibrator
+                    </a>
+                  )}
                 </>
               )}
             </>

@@ -28,6 +28,13 @@ import {
 } from "./wild3AudioInfluences";
 import { EmeraldAceChangeSid } from "../ace/emeraldAceChangeSid";
 import { createBattleVideoInfoAtom } from "../pokemonRng/shared";
+import { atom } from "jotai";
+import { SwitchField } from "~/components/form";
+import React from "react";
+import {
+  defaultWild3CycleOptions,
+  wild3CycleOptionsSchema,
+} from "./wild3CycleOptions";
 
 /*
 Possible user flows (documentation for testing):
@@ -145,6 +152,9 @@ const targetSetupAtomSchema = z.object({
         .optional()
         .nullable()
         .default(null),
+      cycleOptions: wild3CycleOptionsSchema
+        .optional()
+        .default(defaultWild3CycleOptions),
     })
     .nullable(),
 });
@@ -186,6 +196,29 @@ const feebasCyclesAtom = atomWithPersistence(
 const battleVideoInfoAtom = createBattleVideoInfoAtom(
   "emerald_wild_battleVideoInfo",
 );
+const showInstructionsAtom = atom(true);
+
+export const Wild3ShowInstructionsControl = () => {
+  const [showInstructions, setShowInstructions] = useAtom(showInstructionsAtom);
+
+  return (
+    <SwitchField
+      label="Show instructions"
+      value={showInstructions}
+      onChange={setShowInstructions}
+    />
+  );
+};
+
+export const Wild3Instructions = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [showInstructions] = useAtom(showInstructionsAtom);
+
+  return showInstructions ? children : null;
+};
 
 export const useTargetSetup = () => useAtom(targetSetupAtom);
 export const useWild3AudioInfluences = () => useAtom(wild3AudioInfluencesAtom);
@@ -281,6 +314,7 @@ export const EmeraldWildAceChangeSid_WithTargetSetup = () => {
  **/
 export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
   const [step, setStep] = useCurrentStep();
+  const [showInstructions] = useAtom(showInstructionsAtom);
 
   const [targetSetupLock, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetupLock);
@@ -299,7 +333,7 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
 
   if (targetSetup == null) {
     // If step 1 isn't completed, step 2 info isn't forwarded to step 3, to simplify the code.
-    return <EmeraldPaintingReseeding />;
+    return <EmeraldPaintingReseeding displayInstructions={showInstructions} />;
   }
 
   const onBattleVideoCreatedOrSkipped = (battleVideoInfo: BattleVideoInfo) => {
@@ -340,12 +374,15 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
         onBattleVideoCreatedOrSkipped={onBattleVideoCreatedOrSkipped}
         targetAction={targetSetup.action}
         clearAll={clearAll}
+        displayInstructions={showInstructions}
       />
     </Flex>
   );
 };
 
 export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
+  const [, setStep] = useCurrentStep();
+  const [showInstructions] = useAtom(showInstructionsAtom);
   const [targetSetupLock, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetupLock);
   const [audioInfluencesLock, setAudioInfluencesAtom] =
@@ -379,7 +416,7 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
   // To simplify the code, Wild3Calib is not adapted to support battle video info without target setup.
   // The downside is that it forces the user to input twice their battle video advances.
   if (targetSetup == null) {
-    return <Wild3Calib />;
+    return <Wild3Calib displayInstructions={showInstructions} />;
   }
 
   // If painting is required, step 2 (creating battle video) can't be skipped.
@@ -433,7 +470,8 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
       feebasCycles={feebasCycles}
       battleVideoInfo={battleVideoInfoWithFallback}
       clearAll={clearAll}
-      displayInstructions
+      onEdit={() => setStep(0)}
+      displayInstructions={showInstructions}
     />
   );
 };

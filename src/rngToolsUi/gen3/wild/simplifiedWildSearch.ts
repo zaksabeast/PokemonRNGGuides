@@ -19,6 +19,7 @@ import {
 import { getWild3EmeraldGameData } from "./data/wild3GameData";
 import { gen3Leads, wild3Actions, isFishingAction } from "./utils";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import type { TargetSetup } from "./wild3TargetSetupInput";
 import { doesRockSmashSetupRequireWhiteFlute } from "./searchWild3Target";
 import {
@@ -161,6 +162,7 @@ export const buildSimplifiedSearchOptions = (
       consider_bike: false,
       consider_rng_manipulated_lead_pid: false,
       generate_even_if_impossible: false,
+      use_cycle_timing_from_mgba: false,
     },
   },
   painting_opts: null,
@@ -247,6 +249,12 @@ export const searchSimplifiedWild = async (
           doesRockSmashSetupRequireWhiteFlute(res.seed, map.rock_smash_rate),
         safariPokeblock: null,
         aceSid: null,
+        cycleOptions: {
+          ...defaultWild3CycleOptions,
+          useAdvancedCycleOptions: true,
+          audioInfluences,
+          leadCycleSpeed,
+        },
       },
     });
   }

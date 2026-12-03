@@ -112,6 +112,7 @@ fn search_wild3_naive_at_given_advance(
                         .cycle_opts
                         .generator_cycle_opts(&matching_initial_cycle_distrs, *feebas_vblank_count),
                     using_white_flute: opts.using_white_flute,
+                    use_cycle_timing_from_mgba: opts.cycle_opts.use_cycle_timing_from_mgba(),
                 };
 
                 let generated = generate_wild3(rng, &gen_opts, &map_setups.map_data);

@@ -201,6 +201,7 @@ type Props = {
   targetSetup: TargetSetup;
   feebasCycles: number | null;
   audioInfluences: Wild3AudioInfluences;
+  useMgbaCycleTiming: boolean;
   /** leadCycleSpeedFromTool is null if egg lead */
   leadCycleSpeed: number | null;
 };
@@ -306,6 +307,7 @@ export const Wild3CycleAtMoments = ({
   targetSetup,
   feebasCycles,
   audioInfluences: preferredAudioInfluences,
+  useMgbaCycleTiming,
   leadCycleSpeed,
 }: Props) => {
   const [compareCycleAtMomentsStr, setCompareCycleAtMomentsStr] =
@@ -357,6 +359,7 @@ export const Wild3CycleAtMoments = ({
         feebasCycles,
         cycle_opts,
         audioInfluences,
+        useMgbaCycleTiming,
       );
 
       const result = await createUiResult(
@@ -376,6 +379,7 @@ export const Wild3CycleAtMoments = ({
     targetSetup,
     feebasCycles,
     preferredAudioInfluences,
+    useMgbaCycleTiming,
     leadCycleSpeed,
   ]);
 

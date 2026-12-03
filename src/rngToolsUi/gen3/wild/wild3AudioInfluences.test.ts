@@ -101,6 +101,7 @@ test("recommended setups enable both options despite custom settings", () => {
       consider_bike: true,
       consider_rng_manipulated_lead_pid: true,
       generate_even_if_impossible: false,
+      use_cycle_timing_from_mgba: true,
     },
   });
   expect(
@@ -111,6 +112,7 @@ test("recommended setups enable both options despite custom settings", () => {
       consider_bike: false,
       consider_rng_manipulated_lead_pid: true,
       generate_even_if_impossible: false,
+      use_cycle_timing_from_mgba: true,
     },
   });
 });

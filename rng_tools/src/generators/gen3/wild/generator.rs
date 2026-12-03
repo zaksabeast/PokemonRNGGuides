@@ -59,7 +59,11 @@ fn FishingWildEncounter(
     map_data: &Wild3MapGameData,
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<Wild3GeneratorResults> {
-    cycle_counter.add_cycle(1186);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        1186
+    } else {
+        1260
+    });
     cycle_counter.on_moment_reached(Moment::FishingWildEncounter);
 
     let is_feebas = CheckFeebas(rng, opts, cycle_counter);
@@ -75,7 +79,7 @@ fn FishingWildEncounter(
 
     if is_feebas {
         let encounter = map_data.feebas.as_ref()?;
-        let level = ChooseWildMonLevel(rng, encounter, opts.lead, cycle_counter);
+        let level = ChooseWildMonLevel(rng, encounter, opts, cycle_counter);
         let encounter_idx = Wild3EncounterIndex::Feebas;
         // We don't want to validate the lvl because it could change if a vblank occurs before ChooseWildMonLevel.
         let encounter = map_data.get_encounter(opts.action, encounter_idx)?;
@@ -119,7 +123,11 @@ fn CheckFeebas(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::CheckFeebas);
     if opts.feebas_state == Wild3FeebasState::NotInMap {
-        cycle_counter.add_cycle(47);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            47
+        } else {
+            73
+        });
         return false;
     }
     if rng.rand::<u16>() % 100 > 49 {
@@ -142,22 +150,22 @@ fn GenerateFishingWildMon(
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<(Wild3EncounterIndex, u8)> {
     cycle_counter.on_moment_reached(Moment::GenerateFishingWildMon);
-    let index = ChooseWildMonIndex_Fishing(rng, opts.action, cycle_counter);
+    let index = ChooseWildMonIndex_Fishing(rng, opts, cycle_counter);
     let encounter = map_data
         .slots_by_action
         .get(opts.action as usize)?
         .get(index)?;
-    let level = ChooseWildMonLevel(rng, encounter, opts.lead, cycle_counter);
+    let level = ChooseWildMonLevel(rng, encounter, opts, cycle_counter);
     Some((Wild3EncounterIndex::Slot((index as u8).into()), level))
 }
 
 fn ChooseWildMonIndex_Fishing(
     rng: &mut Pokerng,
-    rod: Wild3Action,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> usize {
     cycle_counter.on_moment_reached(Moment::ChooseWildMonIndex_Fishing);
-    choose_index(rng, rod, cycle_counter)
+    choose_index(rng, opts.action, opts, cycle_counter)
 }
 
 fn RockSmashWildEncounter(
@@ -168,10 +176,19 @@ fn RockSmashWildEncounter(
 ) -> Option<Wild3GeneratorResults> {
     cycle_counter.on_moment_reached(Moment::RockSmashWildEncounter);
     GetCurrentMapWildMonHeaderId(map_data, cycle_counter);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        0
+    } else {
+        226
+    });
     if !WildEncounterCheck(rng, map_data.rock_smash_rate, opts, cycle_counter) {
         return None;
     }
-    cycle_counter.add_cycle(131);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        131
+    } else {
+        151
+    });
     let (encounter_idx, level) = TryGenerateWildMon(rng, opts, map_data, 0, cycle_counter)?;
     let encounter = get_encounter_if_respects_filter(opts, map_data, encounter_idx, level)?;
     CreateWildMon(
@@ -194,22 +211,37 @@ fn WildEncounterCheck(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::WildEncounterCheck);
     // Rock Smash ignores encounter-rate abilities, but still checks the held item.
-    cycle_counter.add(3298, 8);
+    cycle_counter.add(
+        if opts.use_cycle_timing_from_mgba {
+            3298
+        } else {
+            3585
+        },
+        8,
+    );
     let mut rate = encounter_rate * 16;
     if opts.using_white_flute {
         rate += rate / 2;
     }
-    EncounterOddsCheck(rng, rate as u16, cycle_counter)
+    EncounterOddsCheck(rng, rate as u16, opts, cycle_counter)
 }
 
 fn EncounterOddsCheck(
     rng: &mut Pokerng,
     encounter_rate: u16,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::EncounterOddsCheck);
     let value = rng.rand::<u16>();
-    cycle_counter.add_cycle(calc_modulo_cycle_unsigned(value as u32, 2880) + 43);
+    cycle_counter.add_cycle(
+        calc_modulo_cycle_unsigned(value as u32, 2880)
+            + if opts.use_cycle_timing_from_mgba {
+                43
+            } else {
+                43
+            },
+    );
     value % 2880 < encounter_rate
 }
 
@@ -220,7 +252,11 @@ fn TrySweetScentEncounter(
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<Wild3GeneratorResults> {
     cycle_counter.on_moment_reached(Moment::TrySweetScentEncounter);
-    cycle_counter.add_cycle(2001);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        2001
+    } else {
+        2019
+    });
     SweetScentWildEncounter(rng, opts, map_data, cycle_counter)
 }
 
@@ -232,10 +268,18 @@ fn SweetScentWildEncounter(
 ) -> Option<Wild3GeneratorResults> {
     cycle_counter.on_moment_reached(Moment::SweetScentWildEncounter);
 
-    cycle_counter.add_cycle(526);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        526
+    } else {
+        572
+    });
     GetCurrentMapWildMonHeaderId(map_data, cycle_counter);
     if opts.action == Wild3Action::SweetScentWater {
-        cycle_counter.add_cycle(443);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            443
+        } else {
+            466
+        });
     }
 
     if let Some(roamer) = TryStartRoamerEncounter(rng, opts, cycle_counter) {
@@ -243,7 +287,11 @@ fn SweetScentWildEncounter(
     }
 
     if opts.action == Wild3Action::SweetScentWater {
-        cycle_counter.add_cycle(12);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            12
+        } else {
+            12
+        });
     }
 
     if opts.action == Wild3Action::SweetScentLand
@@ -389,18 +437,46 @@ fn PickWildMonNature(
     cycle_counter.on_moment_reached(Moment::PickWildMonNature);
     if map_data.is_safari
         && let Some((nature, used_safari_pokeblock)) =
-            pick_wild_mon_nature_safari(rng, &opts.safari_pokeblock, cycle_counter)
+            pick_wild_mon_nature_safari(rng, opts, cycle_counter)
     {
         return (nature, used_safari_pokeblock);
     }
     if opts.lead == Gen3Lead::Egg {
-        cycle_counter.add_cycle(438);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            438
+        } else {
+            455
+        });
     } else {
         let ability_cycles = match opts.lead {
-            Gen3Lead::Synchronize(_) => 6177,
-            Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => 6095,
-            Gen3Lead::MagnetPull => 6151,
-            _ => 6183,
+            Gen3Lead::Synchronize(_) => {
+                if opts.use_cycle_timing_from_mgba {
+                    6177
+                } else {
+                    7019
+                }
+            }
+            Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => {
+                if opts.use_cycle_timing_from_mgba {
+                    6095
+                } else {
+                    6736
+                }
+            }
+            Gen3Lead::MagnetPull => {
+                if opts.use_cycle_timing_from_mgba {
+                    6151
+                } else {
+                    6986
+                }
+            }
+            _ => {
+                if opts.use_cycle_timing_from_mgba {
+                    6183
+                } else {
+                    7108
+                }
+            }
         };
         cycle_counter.add(ability_cycles, 16);
     }
@@ -408,10 +484,21 @@ fn PickWildMonNature(
         cycle_counter.on_moment_reached(Moment::PickWildMonNature_RandomTestSynchro);
         if (rand_next_u16(rng, "PickWildMonNature", 2) & 1) == 0 {
             // The nature lookup performs another modulo operation on the lead PID.
-            cycle_counter.add(351, 1);
+            cycle_counter.add(
+                if opts.use_cycle_timing_from_mgba {
+                    351
+                } else {
+                    442
+                },
+                1,
+            );
             return (lead_nature, None);
         }
-        cycle_counter.add_cycle(96);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            96
+        } else {
+            112
+        });
     }
     (pick_random(cycle_counter, rng), None)
 }
@@ -431,16 +518,54 @@ fn CreateWildMon(
 
     let check_cute_charm = encounter_gender_ratio.has_multiple_genders();
     if !check_cute_charm {
-        cycle_counter.add_cycle(8092);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            8092
+        } else {
+            8386
+        });
     } else {
         match opts.lead {
-            Gen3Lead::Egg => cycle_counter.add_cycle(8335),
-            Gen3Lead::Vanilla | Gen3Lead::Synchronize(_) => cycle_counter.add(14062, 16),
-            Gen3Lead::MagnetPull => cycle_counter.add(14030, 16),
+            Gen3Lead::Egg => cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                8335
+            } else {
+                8623
+            }),
+            Gen3Lead::Vanilla | Gen3Lead::Synchronize(_) => cycle_counter.add(
+                if opts.use_cycle_timing_from_mgba {
+                    14062
+                } else {
+                    15086
+                },
+                16,
+            ),
+            Gen3Lead::MagnetPull => cycle_counter.add(
+                if opts.use_cycle_timing_from_mgba {
+                    14030
+                } else {
+                    15167
+                },
+                16,
+            ),
             Gen3Lead::HustleVitalSpiritPressure | Gen3Lead::Static => {
-                cycle_counter.add(13974, 16);
+                cycle_counter.add(
+                    if opts.use_cycle_timing_from_mgba {
+                        13974
+                    } else {
+                        14918
+                    },
+                    16,
+                );
             }
-            Gen3Lead::CuteCharm(_) => cycle_counter.add(14062 + 5763 + 66, 16),
+            Gen3Lead::CuteCharm(_) => cycle_counter.add(
+                14062
+                    + 5763
+                    + if opts.use_cycle_timing_from_mgba {
+                        66
+                    } else {
+                        1239
+                    },
+                16,
+            ),
         }
     }
 
@@ -450,7 +575,11 @@ fn CreateWildMon(
 
             let nature_rand_val = rand_next_u16(rng, "pick_random_wild_mon_nature", 25); // PickWildMonNature at return Random() % NUM_NATURES;
             cycle.add_cycle(calc_modulo_cycle_unsigned(nature_rand_val as u32, 25));
-            cycle.add_cycle(137);
+            cycle.add_cycle(if opts.use_cycle_timing_from_mgba {
+                137
+            } else {
+                148
+            });
 
             ((nature_rand_val % 25) as u8).into()
         };
@@ -466,19 +595,34 @@ fn CreateWildMon(
                 cycle_counter.add_cycle(calc_modulo_cycle_unsigned(cute_charm_rand_val as u32, 3));
 
                 if !cute_charm_rand_val.is_multiple_of(3) {
-                    cycle_counter.add(3296, 8);
+                    cycle_counter.add(
+                        if opts.use_cycle_timing_from_mgba {
+                            3296
+                        } else {
+                            3724
+                        },
+                        8,
+                    );
                     Some(if lead_gender == Gender::Female {
                         Gender::Male
                     } else {
                         Gender::Female
                     })
                 } else {
-                    cycle_counter.add_cycle(106);
+                    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                        106
+                    } else {
+                        118
+                    });
                     None
                 }
             }
             _ => {
-                cycle_counter.add_cycle(5763);
+                cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                    5763
+                } else {
+                    5763
+                });
                 None
             }
         }
@@ -671,7 +815,19 @@ fn generate_personality(
         }
 
         // between CreateMonWithNature_pidhigh and CreateMonWithNature_pidlow (retry)
-        let retry_pid_cycle = if required_gender.is_some() { 144 } else { 140 };
+        let retry_pid_cycle = if required_gender.is_some() {
+            if gen_data.opts.use_cycle_timing_from_mgba {
+                144
+            } else {
+                164
+            }
+        } else {
+            if gen_data.opts.use_cycle_timing_from_mgba {
+                140
+            } else {
+                163
+            }
+        };
         let gender_check_cycles = if required_gender.is_some() && good_nature {
             92
         } else {
@@ -731,9 +887,20 @@ fn generate_personality(
         };
     }
 
-    cycle_counter.add_cycle(
-        calc_modulo_cycle_unsigned(pid, 25) + if required_gender.is_some() { 246 } else { 154 },
-    );
+    let gender_check_cycles = if required_gender.is_some() {
+        if gen_data.opts.use_cycle_timing_from_mgba {
+            246
+        } else {
+            311
+        }
+    } else {
+        if gen_data.opts.use_cycle_timing_from_mgba {
+            154
+        } else {
+            161
+        }
+    };
+    cycle_counter.add_cycle(calc_modulo_cycle_unsigned(pid, 25) + gender_check_cycles);
     CreateMon(rng, gen_data, cycle_counter, pid, results)
 }
 
@@ -747,7 +914,7 @@ fn CreateMon(
     cycle_counter.on_moment_reached(Moment::CreateMon);
     let opts = gen_data.opts;
 
-    let method2_range = get_method2_range(pid);
+    let method2_range = get_method2_range(pid, opts);
 
     if opts.methods.contains(&Gen3Method::Wild2)
         && cycle_counter.can_generate_method(method2_range)
@@ -765,7 +932,7 @@ fn CreateMon(
     cycle_counter.on_moment_reached(Moment::CreateBoxMon_RandomIvs1);
     let iv1 = rand_next_u16(&mut rng, "iv1_wild1or4", 1);
 
-    let method4_range = get_method4_range(pid);
+    let method4_range = get_method4_range(pid, opts);
 
     if opts.methods.contains(&Gen3Method::Wild4)
         && cycle_counter.can_generate_method(method4_range)
@@ -811,7 +978,11 @@ fn TryStartRoamerEncounter(
 ) -> Option<Wild3EncounterIndex> {
     cycle_counter.on_moment_reached(Moment::TryStartRoamerEncounter);
     if opts.roamer_state == Wild3RoamerState::Inactive {
-        cycle_counter.add_cycle(133);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            133
+        } else {
+            147
+        });
     }
     match opts.roamer_state {
         Wild3RoamerState::ActiveInMapLatias | Wild3RoamerState::ActiveInMapLatios
@@ -830,7 +1001,11 @@ fn DoMassOutbreakEncounterTest(
 ) -> bool {
     cycle_counter.on_moment_reached(Moment::DoMassOutbreakEncounterTest);
     if opts.mass_outbreak_state == Wild3MassOutbreakState::Inactive {
-        cycle_counter.add_cycle(84);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            84
+        } else {
+            92
+        });
     }
     !matches!(
         opts.mass_outbreak_state,
@@ -848,7 +1023,7 @@ fn SetUpMassOutbreakEncounter(
     cycle_counter.on_moment_reached(Moment::SetUpMassOutbreakEncounter);
     let index = Wild3EncounterIndex::MassOutbreak(opts.mass_outbreak_state);
     let encounter = map_data.get_encounter(opts.action, index)?;
-    let level = ChooseWildMonLevel(rng, encounter, opts.lead, cycle_counter);
+    let level = ChooseWildMonLevel(rng, encounter, opts, cycle_counter);
     Some((index, level))
 }
 
@@ -861,11 +1036,23 @@ fn TryGenerateWildMon(
 ) -> Option<(Wild3EncounterIndex, u8)> {
     cycle_counter.on_moment_reached(Moment::TryGenerateWildMon);
     if opts.action == Wild3Action::SweetScentLand {
-        cycle_counter.add_cycle(67);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            67
+        } else {
+            67
+        });
     } else if opts.action == Wild3Action::SweetScentWater {
-        cycle_counter.add_cycle(59);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            59
+        } else {
+            59
+        });
     } else if opts.action == Wild3Action::RockSmash {
-        cycle_counter.add_cycle(56);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            56
+        } else {
+            56
+        });
     }
     let slots = map_data.slots_by_action.get(opts.action as usize)?;
     let index = if opts.action == Wild3Action::SweetScentLand {
@@ -874,7 +1061,7 @@ fn TryGenerateWildMon(
             slots,
             true,
             Gen3Lead::MagnetPull,
-            opts.lead,
+            opts,
             cycle_counter,
         )
         .or_else(|| {
@@ -883,35 +1070,47 @@ fn TryGenerateWildMon(
                 slots,
                 false,
                 Gen3Lead::Static,
-                opts.lead,
+                opts,
                 cycle_counter,
             )
         })
-        .unwrap_or_else(|| ChooseWildMonIndex_Land(rng, cycle_counter))
+        .unwrap_or_else(|| ChooseWildMonIndex_Land(rng, opts, cycle_counter))
     } else if opts.action == Wild3Action::SweetScentWater {
         TryGetAbilityInfluencedWildMonIndex(
             rng,
             slots,
             false,
             Gen3Lead::Static,
-            opts.lead,
+            opts,
             cycle_counter,
         )
-        .unwrap_or_else(|| ChooseWildMonIndex_WaterRock(rng, cycle_counter))
+        .unwrap_or_else(|| ChooseWildMonIndex_WaterRock(rng, opts, cycle_counter))
     } else {
-        ChooseWildMonIndex_WaterRock(rng, cycle_counter)
+        ChooseWildMonIndex_WaterRock(rng, opts, cycle_counter)
     };
     let encounter = slots.get(index)?;
-    let level = ChooseWildMonLevel(rng, encounter, opts.lead, cycle_counter);
+    let level = ChooseWildMonLevel(rng, encounter, opts, cycle_counter);
     if opts.action == Wild3Action::RockSmash {
         // Repel and Keen Eye/Intimidate checks run after level selection.
         if opts.lead == Gen3Lead::Egg {
-            cycle_counter.add_cycle(435);
+            cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                435
+            } else {
+                435
+            });
         } else {
             let cycles = if matches!(opts.lead, Gen3Lead::CuteCharm(_)) {
-                6482
+                if opts.use_cycle_timing_from_mgba {
+                    6482
+                } else {
+                    7265
+                }
             } else {
-                6180
+                if opts.use_cycle_timing_from_mgba {
+                    6180
+                } else {
+                    6870
+                }
             };
             cycle_counter.add(cycles, 16);
         }
@@ -924,21 +1123,66 @@ fn TryGetAbilityInfluencedWildMonIndex(
     slots: &[Wild3EncounterGameData],
     steel: bool,
     ability: Gen3Lead,
-    lead: Gen3Lead,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<usize> {
+    let lead = opts.lead;
     cycle_counter.on_moment_reached(Moment::TryGetAbilityInfluencedWildMonIndex);
     if lead == Gen3Lead::Egg {
-        cycle_counter.add_cycle(if steel { 296 } else { 279 });
+        cycle_counter.add_cycle(if steel {
+            if opts.use_cycle_timing_from_mgba {
+                296
+            } else {
+                314
+            }
+        } else {
+            if opts.use_cycle_timing_from_mgba {
+                279
+            } else {
+                297
+            }
+        });
     } else {
         let ability_cycles = if lead == Gen3Lead::Static {
-            if steel { 5953 } else { 5936 }
+            if steel {
+                if opts.use_cycle_timing_from_mgba {
+                    5953
+                } else {
+                    6597
+                }
+            } else {
+                if opts.use_cycle_timing_from_mgba {
+                    5936
+                } else {
+                    6596
+                }
+            }
         } else if lead == Gen3Lead::MagnetPull {
-            if steel { 6009 } else { 5992 }
+            if steel {
+                if opts.use_cycle_timing_from_mgba {
+                    6009
+                } else {
+                    6839
+                }
+            } else {
+                if opts.use_cycle_timing_from_mgba {
+                    5992
+                } else {
+                    6827
+                }
+            }
         } else if steel {
-            6041
+            if opts.use_cycle_timing_from_mgba {
+                6041
+            } else {
+                6831
+            }
         } else {
-            6024
+            if opts.use_cycle_timing_from_mgba {
+                6024
+            } else {
+                6829
+            }
         };
         cycle_counter.add_cycle(ability_cycles);
         cycle_counter.add_mod(16);
@@ -947,17 +1191,26 @@ fn TryGetAbilityInfluencedWildMonIndex(
         return None;
     }
     if rng.rand::<u16>() % 2 != 0 {
-        cycle_counter.add_cycle(72);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            72
+        } else {
+            72
+        });
         return None;
     }
-    cycle_counter.add_cycle(68);
-    TryGetRandomWildMonIndexByType(rng, slots, steel, cycle_counter)
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        68
+    } else {
+        68
+    });
+    TryGetRandomWildMonIndexByType(rng, slots, steel, opts, cycle_counter)
 }
 
 fn TryGetRandomWildMonIndexByType(
     rng: &mut Pokerng,
     slots: &[Wild3EncounterGameData],
     steel: bool,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<usize> {
     cycle_counter.on_moment_reached(Moment::TryGetRandomWildMonIndexByType);
@@ -987,7 +1240,17 @@ fn TryGetRandomWildMonIndexByType(
         .iter()
         .filter(|slot| slot.species_data.species.personal().types[0] == wanted_type)
         .count();
-    cycle_counter.add_cycle(1444 - 7 * primary_matches);
+    cycle_counter.add_cycle(
+        (if opts.use_cycle_timing_from_mgba {
+            1444
+        } else {
+            1444
+        }) - (if opts.use_cycle_timing_from_mgba {
+            7
+        } else {
+            7
+        }) * primary_matches,
+    );
     cycle_counter.add_cycle(calc_modulo_cycle_unsigned(
         value as u32,
         matching.len() as u32,
@@ -998,9 +1261,14 @@ fn TryGetRandomWildMonIndexByType(
 fn choose_index(
     rng: &mut Pokerng,
     action: Wild3Action,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> usize {
-    cycle_counter.add_cycle(12);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        12
+    } else {
+        12
+    });
     let moment = match action {
         Wild3Action::SweetScentLand => Moment::ChooseWildMonIndex_Land_Random,
         Wild3Action::SweetScentWater | Wild3Action::RockSmash => {
@@ -1018,58 +1286,135 @@ fn choose_index(
     let selection_cycles = if action == Wild3Action::SweetScentLand {
         // Each unsuccessful land-slot threshold check adds 18 cycles; the last slot is a fallback.
         if slot == EncounterSlot::Slot11 {
-            325
+            if opts.use_cycle_timing_from_mgba {
+                325
+            } else {
+                325
+            }
         } else {
-            153 + 18 * slot as usize
+            (if opts.use_cycle_timing_from_mgba {
+                153
+            } else {
+                161
+            }) + (if opts.use_cycle_timing_from_mgba {
+                18
+            } else {
+                18
+            }) * slot as usize
         }
     } else {
         if slot == EncounterSlot::Slot4 {
-            211
+            if opts.use_cycle_timing_from_mgba {
+                211
+            } else {
+                211
+            }
         } else {
-            147 + 18 * slot as usize
+            (if opts.use_cycle_timing_from_mgba {
+                147
+            } else {
+                155
+            }) + (if opts.use_cycle_timing_from_mgba {
+                18
+            } else {
+                18
+            }) * slot as usize
         }
     };
     cycle_counter.add_cycle(selection_cycles);
     slot as usize
 }
 
-fn ChooseWildMonIndex_Land(rng: &mut Pokerng, cycle_counter: &mut CycleFrameCounter) -> usize {
+fn ChooseWildMonIndex_Land(
+    rng: &mut Pokerng,
+    opts: &Wild3GeneratorOptions,
+    cycle_counter: &mut CycleFrameCounter,
+) -> usize {
     cycle_counter.on_moment_reached(Moment::ChooseWildMonIndex_Land);
-    choose_index(rng, Wild3Action::SweetScentLand, cycle_counter)
+    choose_index(rng, Wild3Action::SweetScentLand, opts, cycle_counter)
 }
 
-fn ChooseWildMonIndex_WaterRock(rng: &mut Pokerng, cycle_counter: &mut CycleFrameCounter) -> usize {
+fn ChooseWildMonIndex_WaterRock(
+    rng: &mut Pokerng,
+    opts: &Wild3GeneratorOptions,
+    cycle_counter: &mut CycleFrameCounter,
+) -> usize {
     cycle_counter.on_moment_reached(Moment::ChooseWildMonIndex_WaterRock);
-    choose_index(rng, Wild3Action::SweetScentWater, cycle_counter)
+    choose_index(rng, Wild3Action::SweetScentWater, opts, cycle_counter)
 }
 
 fn ChooseWildMonLevel(
     rng: &mut Pokerng,
     encounter: &Wild3EncounterGameData,
-    lead: Gen3Lead,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> u8 {
+    let lead = opts.lead;
     cycle_counter.on_moment_reached(Moment::ChooseWildMonLevel);
-    cycle_counter.add_cycle(63);
+    cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+        63
+    } else {
+        67
+    });
     cycle_counter.on_moment_reached(Moment::ChooseWildMonLevel_RandomLvl);
     let range = encounter.max_level - encounter.min_level + 1;
     let value = rng.rand::<u16>();
     cycle_counter.add_cycle(calc_modulo_cycle_signed(value as i32, range as i32));
     match lead {
-        Gen3Lead::Egg => cycle_counter.add_cycle(426),
-        Gen3Lead::HustleVitalSpiritPressure => cycle_counter.add(6118, 16),
-        Gen3Lead::Static => cycle_counter.add(6091, 16),
-        Gen3Lead::MagnetPull => cycle_counter.add(6147, 16),
-        _ => cycle_counter.add(6179, 16),
+        Gen3Lead::Egg => cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            426
+        } else {
+            453
+        }),
+        Gen3Lead::HustleVitalSpiritPressure => cycle_counter.add(
+            if opts.use_cycle_timing_from_mgba {
+                6118
+            } else {
+                6784
+            },
+            16,
+        ),
+        Gen3Lead::Static => cycle_counter.add(
+            if opts.use_cycle_timing_from_mgba {
+                6091
+            } else {
+                6745
+            },
+            16,
+        ),
+        Gen3Lead::MagnetPull => cycle_counter.add(
+            if opts.use_cycle_timing_from_mgba {
+                6147
+            } else {
+                6993
+            },
+            16,
+        ),
+        _ => cycle_counter.add(
+            if opts.use_cycle_timing_from_mgba {
+                6179
+            } else {
+                6981
+            },
+            16,
+        ),
     }
     let mut increment = (value % range as u16) as u8;
     if lead == Gen3Lead::HustleVitalSpiritPressure {
         if rng.rand::<u16>() % 2 == 0 {
-            cycle_counter.add_cycle(6);
+            cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                6
+            } else {
+                6
+            });
             return encounter.max_level;
         }
         if increment != 0 {
-            cycle_counter.add_cycle(18);
+            cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+                18
+            } else {
+                18
+            });
             increment -= 1;
         }
     }
@@ -1102,24 +1447,42 @@ fn rand_next_u16(rng: &mut Pokerng, _reason: &str, _modulo: u16) -> u16 {
 
 fn pick_wild_mon_nature_safari(
     rng: &mut Pokerng,
-    pokeblock_gen_opt: &Option<Wild3SafariPokeblockGenOpt>,
+    opts: &Wild3GeneratorOptions,
     cycle_counter: &mut CycleFrameCounter,
 ) -> Option<(Nature, Option<[u8; 5]>)> {
+    let pokeblock_gen_opt = &opts.safari_pokeblock;
     let roll = rand_next_u16(rng, "test_safari_zone_pokeblock", 100);
-    cycle_counter.add_cycle(64 + calc_modulo_cycle_unsigned(roll as u32, 100));
+    cycle_counter.add_cycle(
+        (if opts.use_cycle_timing_from_mgba {
+            64
+        } else {
+            64
+        }) + calc_modulo_cycle_unsigned(roll as u32, 100),
+    );
     if roll % 100 >= 80 {
         return None;
     }
 
     if pokeblock_gen_opt.is_none() {
         // Checking for an active feeder still costs cycles when no Pokeblock is present.
-        cycle_counter.add_cycle(626);
+        cycle_counter.add_cycle(if opts.use_cycle_timing_from_mgba {
+            626
+        } else {
+            520
+        });
     }
 
     pokeblock_gen_opt.as_ref().map(|pokeblock_gen_opt| {
         let (nature, pokeblock, cycles) =
             calculate_safari_pokeblock_nature_and_cycles(rng, pokeblock_gen_opt);
-        cycle_counter.add_cycle(cycles);
+        cycle_counter.add_cycle(
+            cycles
+                + if opts.use_cycle_timing_from_mgba {
+                    0
+                } else {
+                    4862
+                },
+        );
         (nature, pokeblock)
     })
 }
@@ -1397,29 +1760,49 @@ fn get_wild_method5_retry_count(
 // calls and the initial checksum contributes four. The successful nature check
 // is already counted before CreateMon. Permutation costs use median residuals
 // from unique PID/species samples with (pid / 24) % 5 != 0; the rest were held out.
-fn get_method2_range(pid: u32) -> usize {
+fn get_method2_range(pid: u32, opts: &Wild3GeneratorOptions) -> usize {
     const FIXED_CYCLES: usize = 37807;
-    const PERMUTATION_CYCLES: [usize; 24] = [
+    const MGBA_PERMUTATION_CYCLES: [usize; 24] = [
         1245, 965, 1257, 1296, 960, 1187, 1092, 1482, 1449, 1505, 1483, 1047, 487, 532, 350, 549,
         350, 577, 0, 768, 611, 350, 798, 50,
     ];
-    100 * calc_modulo_cycle_unsigned(pid, 24)
-        + FIXED_CYCLES
-        + PERMUTATION_CYCLES[(pid % 24) as usize]
+    const RETAIL_PERMUTATION_CYCLES: [usize; 24] = [
+        4351, 4340, 4418, 4354, 4040, 4117, 4218, 4146, 4464, 4586, 4408, 4069, 3151, 3697, 3049,
+        2911, 3199, 2570, 2755, 3617, 3407, 3159, 3549, 2794,
+    ];
+
+    let permutation_index = (pid % 24) as usize;
+    let permutation_cycles = if opts.use_cycle_timing_from_mgba {
+        MGBA_PERMUTATION_CYCLES[permutation_index]
+    } else {
+        RETAIL_PERMUTATION_CYCLES[permutation_index]
+    };
+
+    100 * calc_modulo_cycle_unsigned(pid, 24) + FIXED_CYCLES + permutation_cycles
 }
 
 // Three IV setters each perform twelve GetSubstruct calls. The table models
 // the remaining permutation-dependent work, calibrated from median residuals
 // on unique PID samples where (pid / 24) % 5 != 0; the rest were held out.
-fn get_method4_range(pid: u32) -> usize {
+fn get_method4_range(pid: u32, opts: &Wild3GeneratorOptions) -> usize {
     const FIXED_CYCLES: usize = 11602;
-    const PERMUTATION_CYCLES: [usize; 24] = [
+    const MGBA_PERMUTATION_CYCLES: [usize; 24] = [
         293, 239, 311, 311, 355, 451, 431, 383, 488, 561, 383, 342, 68, 59, 59, 203, 200, 59, 0,
         131, 224, 124, 131, 92,
     ];
-    36 * calc_modulo_cycle_unsigned(pid, 24)
-        + FIXED_CYCLES
-        + PERMUTATION_CYCLES[(pid % 24) as usize]
+    const RETAIL_PERMUTATION_CYCLES: [usize; 24] = [
+        1642, 1402, 1503, 1613, 1466, 1438, 1415, 1438, 1598, 1543, 1538, 1380, 1072, 1152, 930,
+        1164, 1107, 841, 984, 1191, 1178, 1124, 1176, 928,
+    ];
+
+    let permutation_index = (pid % 24) as usize;
+    let permutation_cycles = if opts.use_cycle_timing_from_mgba {
+        MGBA_PERMUTATION_CYCLES[permutation_index]
+    } else {
+        RETAIL_PERMUTATION_CYCLES[permutation_index]
+    };
+
+    36 * calc_modulo_cycle_unsigned(pid, 24) + FIXED_CYCLES + permutation_cycles
 }
 
 fn passes_pid_filter_internal(gen_data: &GenTmpData, pid: u32) -> bool {

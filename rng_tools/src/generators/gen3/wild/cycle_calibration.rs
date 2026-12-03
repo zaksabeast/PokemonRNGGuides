@@ -213,12 +213,14 @@ fn generate_then_calculate_cycle_score(
     total_error as f64 / total_increments as f64
 }
 
-pub(super) fn map_pokeblock_cycle_calibration(
+pub(super) fn map_cycle_calibration(
     lead: Gen3Lead,
     action: Wild3Action,
     data_file: &str,
     map_data: &Wild3MapGameData,
     safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
+    using_white_flute: bool,
+    use_cycle_timing_from_mgba: bool,
     baseline_cycle_error: f64,
 ) {
     let data_dir = match action {
@@ -240,7 +242,8 @@ pub(super) fn map_pokeblock_cycle_calibration(
             Gen3Method::Wild4,
             Gen3Method::Wild5,
         ],
-        using_white_flute: false,
+        using_white_flute,
+        use_cycle_timing_from_mgba,
         cycle_opts: Wild3GeneratorCycleOpts::CycleAtMomentWithEmuLog {
             lead_cycle_spd: 0,
             initial_cycle: 0,

@@ -275,8 +275,8 @@ export const CalibrateStarter4 = () => {
     });
 
     const sortedResults = sortBy(results.flat(), [
-      (res) => Math.abs(res.advanceOffset),
       (res) => Math.abs(res.delayOffset),
+      (res) => Math.abs(res.advanceOffset),
     ]);
     setResults(sortedResults);
   };

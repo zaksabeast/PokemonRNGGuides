@@ -154,13 +154,25 @@ Shiny starters with high IV are unlikely to get in a reasonable amount of time. 
 1. Check your Pokemon stats.
 2. If it matches your target, congratulations! You RNG'd your starter!
 3. If not, type your Pokemon info into the form below and click "Generate".
-4. Click "Calibrate" on the starter with the smallest delay offset (should be the first result).
-5. Try to hit your target again.
-6. If the "Flip Delay" column is checked for the Pokemon you hit, take one of these actions:
+4. Click "Calibrate" on the starter with the smallest delay offset.
+5. If the delay offset is 0 but the advance offset isn't, load your save, stand still for a minute, then save again.
+   <Gen4ShowIf game="Platinum">
+     <Gen4ShowIf isNdsDsi>
+       - Set your console date to **12/31/2099** before saving.
+     </Gen4ShowIf>
+     <Gen4ShowIf is3dsNormalSettings is3dsAltSettings>
+       - Set your console date to **12/31/2050** before saving.
+     </Gen4ShowIf>
+   </Gen4ShowIf>
+6. Try to hit your target again.
+7. If the "Flip Delay" column is checked for the Pokemon you hit, take one of these actions:
    - For **Any game**, insert a GBA cart
    - For **HeartGold and SoulSilver**, use the touch screen to press the down and up arrows on the continue screen.
    - For **Diamond, Pearl, and Platinum**, click "New Game", then press `B` to return to the continue screen.
    - If you've flipped the delay, you need to keep flipping it every time.
+
+> [!TIP]
+> If you hit a delay offset of +1 or -1, you're on the wrong delay parity. Flip the delay using one of the methods above.
 
 In Diamond, Pearl, and Platinum it is possible for the delay to randomly switch from even to odd, or vice versa. When this happens, keep trying until you get the target.
 

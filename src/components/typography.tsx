@@ -44,8 +44,13 @@ const StyledH3 = styled(Title)(({ theme }) => ({
   },
 }));
 
-const H3 = (props: Omit<React.ComponentProps<typeof StyledH3>, "level">) => (
-  <StyledH3 {...props} level={3} />
+type H3Props = Omit<React.ComponentProps<typeof StyledH3>, "level"> & {
+  level?: 2 | 3;
+};
+
+/** Renders at heading level 3 unless `level` keeps the page outline from skipping a level. */
+const H3 = ({ level = 3, ...props }: H3Props) => (
+  <StyledH3 {...props} level={level} />
 );
 
 const Body = styled(Text)(({ theme }) => ({

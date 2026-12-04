@@ -20,7 +20,6 @@ import {
 import {
   Flex,
   Gist,
-  YouTubeVideo,
   PixelImage,
   Countdown,
   ShowIf,
@@ -78,7 +77,6 @@ const nonTools = {
   a: MarkdownA,
   Summary: MarkdownSummary,
   Text: MarkdownParagraph,
-  YouTubeVideo,
   PixelImage,
   Image: MarkdownImage,
   Alert,

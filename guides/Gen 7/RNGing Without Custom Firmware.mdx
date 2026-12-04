@@ -25,7 +25,7 @@
 - You may need a video camera to record the clock hands position at the beginning.
 - 1% luck + 99% patience!
 
-## Understanding mechanics
+## Understanding Mechanics
 
 ### "Frame" and "F"
 
@@ -33,7 +33,7 @@ In this guide, a row of 3DSRNGTool results is called a "Frame". If you trigger t
 
 "F" refers to real time: 1F = 1/60 second, which is the notation in Gen 3 and in Mystic Timer.
 
-### Timer setting
+### Timer Settings
 
 You can use any timer that can set two stages independently. The total time span = Pre-Timer Countdown (Part A) + Standby Time (Part B).
 
@@ -61,7 +61,7 @@ In summary, the total time span in seconds = (Pre-Timer + Lag) / 1000 + (Target 
    - For Mystery Gifts, stand behind the delivery man in the first PC (Route 1) to minimize NPC numbers.
    - For wilds and roaming UBs, stand at specific spots with the least NPCs.
 
-## Step 3: Set up 3DSRNGTool
+## Step 3: Set Up 3DSRNGTool
 
 1. In the upper right, input your game version and TSV. If you have the Shiny Charm, check the Shiny Charm box.
 2. Set the Pokémon you are RNGing for.
@@ -71,19 +71,19 @@ In summary, the total time span in seconds = (Pre-Timer + Lag) / 1000 + (Target 
    - For Mystery Gifts, change the "Event Setting" area according to the event you are RNGing.
      - You can find the WonderCard files (a .wc7) [here](https://github.com/projectpokemon/EventsGallery) for the event you are RNGing. Drag-and-drop that into 3DSRNGTool to automatically populate the settings.
 
-## Step 4: Load your game or soft-reset
+## Step 4: Load Your Game or Soft Reset
 
 1. Press `L` + `R` + `Select`/`Start` to soft reset the game.
 2. If you fail, start over from step 0. The initial seed changes when you restart the game.
 
-## Step 5: Find initial seed via continue screen clock needles
+## Step 5: Find Initial Seed via Continue Screen Clock Needles
 
 1. Check [here](/retail-usum-initial-seed-clocks).
 2. When you get one seed result, the tool will update it in the main window. The starting frame in the Time Calculator will also update (417/477 + number of frames you saw for clocks).
 3. Double check your seed; most failures are from wrong seeds.
 4. Do not enter your save yet.
 
-## Step 6: Find the target frame to hit
+## Step 6: Find the Target Frame to Hit
 
 1. Set up your filter preferences.
    - "Safe Frame Only": This box appears for non-zero NPC cases. Recommended for initial pre-timer calibration.
@@ -91,12 +91,12 @@ In summary, the total time span in seconds = (Pre-Timer + Lag) / 1000 + (Target 
 2. Set a reasonable Frame Range, right-click on the frame you want to hit, and click Set as Target Frame.
    - The Gen 7 Main RNG Tool will update this simultaneously.
 
-## Step 7: Calculate waiting time and set up timer
+## Step 7: Calculate Waiting Time and Set Up Timer
 
 1. Go back to the Gen Main RNG Tool. In the bottom right, everything should be updated. Click Calculate.
 2. A message box will pop up with "Set EonTimer for XXXXF. (YY.YYs) Z". Set XXXX as the Target Frame of Mystic Timer. `Z` is how long this target frame will exist. For Blink Frame, it should be above 30.
 
-## Step 8: Press A at the continue screen, start the timer at the same time
+## Step 8: Press A at the Continue Screen and Start the Timer at the Same Time
 
 Wait at the final screen until the timer ends. **Stay focused!**
 
@@ -104,14 +104,14 @@ Wait at the final screen until the timer ends. **Stay focused!**
 - For battles based on one step, open the `X` menu to freeze character movement.
 - For wild encounters triggered by Honey, open the `X` menu and hover over the Bag.
 
-## Step 9: Trigger the battle or receive the Pokémon once the timer ends
+## Step 9: Trigger the Battle or Receive the Pokémon Once the Timer Ends
 
 Press `A` to trigger the Pokémon Generation.
 
 - If the final input is a step, quit the `X` menu ~2-3 seconds before the timer ends and push the circle pad hard when the timer ends.
 - If you are doing wild encounters, use the Honey item. Don’t rush, since the RNG will stop in the Bag.
 
-## Step 10: If you didn't get the Pokémon
+## Step 10: If You Didn't Get the Pokémon
 
 1. Adjust the Pre-Timer and restart from step 3.
 2. Check `Using Stats`, input the stats of the Pokémon you got. Check `+-100 frames` in `RNG Info`, click Calculate again to see the frames that have the spread you hit. If you can't find the Pokémon, ensure you got the initial seed right.
@@ -126,9 +126,9 @@ Note: The Pre-Timer calibration is key for Gen 7 main RNG.
 You may need to recalibrate the Pre-Timer when changing the RNG target.
 ```
 
-## Additional notes
+## Additional Notes
 
-### QR method
+### QR Method
 
 This is a variation of the basic steps. Sometimes, we want to hit a high frame number for perfect IVs and shininess. We can consume many frames in Festival Plaza or Hau'Oli Shopping Mall first.
 
@@ -146,7 +146,7 @@ So for Step 4, press `B` to quit QR Scanner and start the timer at the same time
 Note: This method reduces system error of the timer with long time periods.
 ```
 
-### Measuring NPC count
+### Measuring NPC Count
 
 If results are far from your target, NPC count may need adjustments, especially for Xurkitree, Magearna, and wild standing spots.
 

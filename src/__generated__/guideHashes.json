@@ -16,8 +16,8 @@
     "lastUpdated": null
   },
   "/azahar-setup/": {
-    "hash": "62ea372442876f05db1dc317990935d9ce27b402881f3c04500352af3ee68fe2",
-    "lastUpdated": null
+    "hash": "9569cd457ffe75ca9e8d637a0f955724a058b660b47ff09ae7834619ab212b6a",
+    "lastUpdated": "2026-12-04"
   },
   "/bank-transporter/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
@@ -80,8 +80,8 @@
     "lastUpdated": null
   },
   "/cfw-bdsp-stationary/": {
-    "hash": "e6a29cea863b37e66a79a20197239c39a933d03120f70fc0750a509241c85bb7",
-    "lastUpdated": null
+    "hash": "5351cf56e31b96033f5dac151eaadccd2e1465237aaee85bb697426f58ab0e14",
+    "lastUpdated": "2026-12-04"
   },
   "/cfw-bdsp-tidandsid/": {
     "hash": "e9ce38e5892027827740ad7d67693ac589a5cf811be5fb9bf3e33e1d639d15fd",
@@ -108,16 +108,16 @@
     "lastUpdated": "2026-07-19"
   },
   "/citrarng-setup/": {
-    "hash": "5eb36e84519149333c6b7fd5f53bb71da9a3eb8a2eb8575ddb257de32921fa60",
-    "lastUpdated": null
+    "hash": "b48714c0d669c69ef5db106542d91ca52f481268c7197d5bf946ec283f2e7dc7",
+    "lastUpdated": "2026-12-04"
   },
   "/connect-dolphin-to-gba/": {
-    "hash": "d7ca3b7baca1528026476d13eb57f234ae2691f494156fb3e26dea99ec8372af",
-    "lastUpdated": "2026-03-22"
+    "hash": "d7737ba6cf9cd37322f39073b96bf47a89a1584304d3c04cfd8f2bf63d6e6438",
+    "lastUpdated": "2026-12-04"
   },
   "/consistent-platinum-rng/": {
-    "hash": "879eff822821c7337933fa231d0ad807beb2736b1f7747cb11437473605fb37b",
-    "lastUpdated": "2026-08-09"
+    "hash": "eeb3bddff9a18f021ab2dcf141e2b89d55571abf3fc2c8dbbcb0b8f2da86d14d",
+    "lastUpdated": "2026-12-04"
   },
   "/contributing/": {
     "hash": "ef8b44d4e29ba9f4162ff3a87a06c28c692e5f6e14798e9a198ee62d082f6c29",
@@ -184,8 +184,8 @@
     "lastUpdated": "2026-04-11"
   },
   "/de-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "c1fa6639454ca6d4bf104b2dbc6171321f0e04b95723d213d57085c76a85f3f2",
+    "lastUpdated": "2026-12-04"
   },
   "/de-rs-gen3-sid/": {
     "hash": "35471371d80a156d0a37f527967d6a318c35347fab1df9095e0012f081b9ac21",
@@ -216,8 +216,8 @@
     "lastUpdated": "2026-10-03"
   },
   "/dppt-3ds-rng/": {
-    "hash": "b43ee2fa6a8e3f9a4162fc228f0a3036ddcdb18c38bfa1c953a00fd2cda41ead",
-    "lastUpdated": null
+    "hash": "6a3f4e828f1cc9827cb534b800dd77cac75458a5c104547cc93b380c29f47e5d",
+    "lastUpdated": "2026-12-04"
   },
   "/dppt-advance-rng/": {
     "hash": "d6feaf0f35c39ac0216abedb5168c30781518d59e5cca37a20616902f460c6c4",
@@ -236,16 +236,16 @@
     "lastUpdated": null
   },
   "/dppt-initial-seed/": {
-    "hash": "7f40dfde8c16a276838c162a7ac1e677f19916c3478f50423194486e42d7005a",
-    "lastUpdated": null
+    "hash": "80f77cc2aa9040abdd3bc2df5954085b33303e14fe5d91f42122f19af2fd1d4f",
+    "lastUpdated": "2026-12-04"
   },
   "/dppt-pokeradar-rng/": {
     "hash": "a7ec5ee5fe2921c555b7c08cd08479a5f0f6a3de2c02080b0535a6ea923a7987",
     "lastUpdated": "2026-10-25"
   },
   "/dppt-setup-rng/": {
-    "hash": "26ca973fdb98fbe7a156e4677fe52f16454ffa460e69420d3e8d5662840d256e",
-    "lastUpdated": "2026-05-05"
+    "hash": "75c2186b44e76262c9f8114968f4b972b801be67387409858cd880d8b499ea1d",
+    "lastUpdated": "2026-12-04"
   },
   "/dppt-tid-sid/": {
     "hash": "a0210b69ac73a1cc5ea9fa18224b0bbe8f596821cecbca2f63f2d0aa4d2fd937",
@@ -260,8 +260,8 @@
     "lastUpdated": "2026-03-18"
   },
   "/dream-radar-patches/": {
-    "hash": "1c6b9779ce606a977458e0f723db34cfb0d2bd377e897f73cc0d93685ae0c594",
-    "lastUpdated": null
+    "hash": "186534d3cf56ad3c13dc0fb10136f9e62d09e2c9a27bc31491baeea61c569e30",
+    "lastUpdated": "2026-12-04"
   },
   "/dream-radar/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
@@ -284,8 +284,8 @@
     "lastUpdated": "2026-09-01"
   },
   "/emerald-mirage-island/": {
-    "hash": "d3bac07e5f39288cde04da0494eed559a5474e6e17177bb84d5d0deb61b3d004",
-    "lastUpdated": "2026-03-19"
+    "hash": "6adcd5ed0b61174eda49c4b3c5dc315a82c516ef4b25a4061b855327b645b4f7",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald-overview/": {
     "hash": "249486ade743129d49d3767700960150c18154d732e99dae3435b94d971d30ba",
@@ -296,16 +296,16 @@
     "lastUpdated": "2026-04-08"
   },
   "/emerald-painting-rng/": {
-    "hash": "70c734bec1196b5d1c2d0634aa73dc1dc443b82697e6379bd821980a1c047173",
-    "lastUpdated": "2026-04-07"
+    "hash": "a0718ea884cc7b789ec37c709efe7735f54e850e6c807636f969634410969938",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald-painting-seed-searcher/": {
     "hash": "ff30267f4943841894bcda9e53ca1911995dd3a5140bca60002df12aa0411e80",
     "lastUpdated": "2026-04-06"
   },
   "/emerald-pokerus-emu/": {
-    "hash": "d42d82f526a1e16bbd082a779317f3f6e7ebaaadb76c4c3e6b3ef5d4977f543a",
-    "lastUpdated": null
+    "hash": "a210187662dbe22a9a5aefcecfbec7abc889e7281ad24d2e01ae4a53d6788fac",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald-pokerus-retail/": {
     "hash": "cbf91291a97b87c129d2f20080dd149aabd08918f371f690342e76a147e3b717",
@@ -320,12 +320,12 @@
     "lastUpdated": "2026-09-03"
   },
   "/emerald-sid-feebas/": {
-    "hash": "f9297dc219fb5fcddea4519a866b355058095adfcae4829ac6d246555315600b",
-    "lastUpdated": "2026-03-18"
+    "hash": "3ab9dc9b6ba9773055b0dd919073bec64040ca3182d3533aae6066331b19a744",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald-static/": {
-    "hash": "f1c1817ca0eccbcedfcb601ad07b27a7dcb22d1fa08b883ad335d284338d9a53",
-    "lastUpdated": "2026-06-12"
+    "hash": "3b63fb632b0d5426dfbefdfb1233960e7175c6714bdbd100c1ea802a36258b5e",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald-tidsid-generator/": {
     "hash": "903bdd7bb706fce54c4e7ebbce482a04ac531f0172839b363df2b28da3a7cb11",
@@ -340,32 +340,32 @@
     "lastUpdated": null
   },
   "/emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "c1fa6639454ca6d4bf104b2dbc6171321f0e04b95723d213d57085c76a85f3f2",
+    "lastUpdated": "2026-12-04"
   },
   "/emerald/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
     "lastUpdated": "2026-10-03"
   },
   "/emu-bw-egg/": {
-    "hash": "54eb71f388cc58204cb935ae47dbe6a072f953615ad12bad4e13b711dd769e11",
-    "lastUpdated": "2026-03-24"
+    "hash": "aa21f8306ed2511dfedeecb9a556fe9edc4816844b05a9811209146a8e4b3f91",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-b2w2-dream-radar/": {
     "hash": "f9a1bba1368f30b06dff3d11be81a8aef6edca2aa8cf902a6ebf4cbb743924b8",
     "lastUpdated": null
   },
   "/emulator-b2w2-runasdate-inital-seed/": {
-    "hash": "035a2384ca2ec6cf224f03c45d81233d0eec194c542b00f2801fbcd6686f97ab",
-    "lastUpdated": "2026-03-24"
+    "hash": "bb02b20b4adce3b4395fdda6c210531ade4ca548ed94ca2c6599516bad8787da",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-b2w2-wild/": {
     "hash": "cbc5233e854453f972c0a67540480282e691e6472c6751cd21a8bf0ac146eb93",
     "lastUpdated": "2026-04-21"
   },
   "/emulator-bw-entralink/": {
-    "hash": "475f012c1c65747311ac62c4c8946c3d3d3f52782540b293fc0b94360028e24e",
-    "lastUpdated": null
+    "hash": "587c9f900ff4e9d071dd441f15134f9d6222d545c808b97ebae91f6cb5268c2a",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-bw-find-ds-parameters/": {
     "hash": "9c4b393049e8de0e9a077ec61254dec4673d47b994afd90c078901fd71140e5b",
@@ -376,8 +376,8 @@
     "lastUpdated": null
   },
   "/emulator-bw-runasdate-initial-seed/": {
-    "hash": "035a2384ca2ec6cf224f03c45d81233d0eec194c542b00f2801fbcd6686f97ab",
-    "lastUpdated": "2026-03-24"
+    "hash": "bb02b20b4adce3b4395fdda6c210531ade4ca548ed94ca2c6599516bad8787da",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-bw-white-forest/": {
     "hash": "fc6dc0a62821a392eb2214ebedf424d031f554497d3b49e8170c87f738f2070d",
@@ -388,8 +388,8 @@
     "lastUpdated": "2026-04-21"
   },
   "/emulator-colosseum-general/": {
-    "hash": "b27697b8bff4eb1aa69989e2c6d009def3e0bcb7b472ee5b66bfa210cbaf56cd",
-    "lastUpdated": null
+    "hash": "7bdb16a80953359dc2b1ad626dc3a7b83dcf10bbe6998ab2421fd86fdc732658",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-dppt-cute-charm/": {
     "hash": "19ff75a33101c8889949e2e612bc7aac8300d98044695ee9b625a130891c2b3c",
@@ -404,16 +404,16 @@
     "lastUpdated": null
   },
   "/emulator-dppt-stationary/": {
-    "hash": "408d63df0d1660a7140f5b2f7a309059a8ebb35606d7163a8f9ab78ab79809a8",
-    "lastUpdated": "2026-04-04"
+    "hash": "d4f78fb5d747e49b3acd4b5577a22e83f2c5a8f7508492d410a0a38e17327d33",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-dppt-tid-sid/": {
-    "hash": "c12066b261aa4cdfb256a0acc1dc73b84b52ca846e00684bf54fb22e71830c85",
-    "lastUpdated": "2026-04-10"
+    "hash": "516670d9a162028a1c383d089aa687e3831e041cf179ffcd526d3d879f37c5c8",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-emerald-egg/": {
-    "hash": "8e8a220d1efbffedbb30436737f4d47803936ffb0fd5e6439b3b370290146403",
-    "lastUpdated": "2026-03-18"
+    "hash": "eee0f36cf9a1b84a4d627daaa7f9e6b94ab098678e9fe7bf0b369ab470f478e2",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-flrg-stationary-and-gift/": {
     "hash": "3c2ced3cfc300dfa80f7361e5448d978ea4ea0e1590bed91c3d6a2ee7a7c8dfe",
@@ -460,8 +460,8 @@
     "lastUpdated": null
   },
   "/emulator-hgss-wild/": {
-    "hash": "d8e9942fde2295bdec551604dc54e806810b5a09c31bd1d618fe823e85b52dea",
-    "lastUpdated": null
+    "hash": "e676e02b8c3cf35ff76dae28645f40b6338766725105efcd05b6db50bdee7250",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-hgss-wondercard/": {
     "hash": "fbe441f971d52293d531a4ae02ec6aec1fb2261f9fc073076c3aabc28a72cf66",
@@ -492,8 +492,8 @@
     "lastUpdated": null
   },
   "/emulator-rs-wishmaker/": {
-    "hash": "43cfc4463627934ad63be2b561da929771f04307a226624df66f1ee5bb60642b",
-    "lastUpdated": null
+    "hash": "e3689ca0ac9aad1c75bd703fa62fbe0e5b741976de047f42d621297d20ddc99f",
+    "lastUpdated": "2026-12-04"
   },
   "/emulator-sm-time-finder/": {
     "hash": "40e423e3c12c66be5441497256358da4b6ed6a3b07fc5ba22ac293e458ef642d",
@@ -564,12 +564,12 @@
     "lastUpdated": "2026-03-27"
   },
   "/frlg-seeding-bot/": {
-    "hash": "4fef074ad666552053c821d6df89317a531fd7c2cd482b30fdfff7240c6f1ee3",
-    "lastUpdated": null
+    "hash": "5ae5aa5b436336ef55f98694ab796cb7bfa8f4298f94b155c865e5ad3f89a557",
+    "lastUpdated": "2026-12-04"
   },
   "/frlg-static/": {
-    "hash": "f1c1817ca0eccbcedfcb601ad07b27a7dcb22d1fa08b883ad335d284338d9a53",
-    "lastUpdated": "2026-06-12"
+    "hash": "3b63fb632b0d5426dfbefdfb1233960e7175c6714bdbd100c1ea802a36258b5e",
+    "lastUpdated": "2026-12-04"
   },
   "/frlg-tidsid-generator/": {
     "hash": "903bdd7bb706fce54c4e7ebbce482a04ac531f0172839b363df2b28da3a7cb11",
@@ -592,8 +592,8 @@
     "lastUpdated": "2026-03-18"
   },
   "/gba-methods/": {
-    "hash": "9649ed69fb91a0e2a2fa8af34d9b3a97e6574b6512ba9ea1c4ddac08b15f1f58",
-    "lastUpdated": null
+    "hash": "1aa9ada20dae082e178677907b0db0f51a2e30ee1d708c112d01d36da0772217",
+    "lastUpdated": "2026-12-04"
   },
   "/gba-overview/": {
     "hash": "2b71942a4a8339fb79664e685921b229f993973e304ff4568f007931682e0243",
@@ -604,24 +604,24 @@
     "lastUpdated": null
   },
   "/gba-vblank/": {
-    "hash": "78a2b1c90f30439a01d5f9516632a885248d7e1b6f8f318e59a4c2b8608d18f6",
-    "lastUpdated": null
+    "hash": "3928d54c1ee0ca9182ccbbb9652e86c8195493d1262eecbbf6441f106c4a3e88",
+    "lastUpdated": "2026-12-04"
   },
   "/gc-initial/": {
     "hash": "5e0d4f5e39655cec17c322213e751474d6b420fcaf02cdf5c69f575f83238246",
     "lastUpdated": null
   },
   "/gen2-celebi/": {
-    "hash": "7f626e0ec35087fb5540aa392b4e93492957f4980fe155733beca95ddeed7259",
-    "lastUpdated": null
+    "hash": "564544869c7754d9341b05e5bd24aeb60b79d29fa412d540028a90046287e5a8",
+    "lastUpdated": "2026-12-04"
   },
   "/gen2-research/": {
     "hash": "00c697d4f4e0b36a3f3c975e1f1f10e81dfeb6e37e2b268b9776371b776292a4",
     "lastUpdated": null
   },
   "/gen2-starters/": {
-    "hash": "2720055d255a834761a511bbce5083fa243bf7daec3871b4cd7484557dcc2b4f",
-    "lastUpdated": null
+    "hash": "d236f3cdd6da6a0d59fdba29dee2b9b331a6dc3db91d3437d2203c25f17755b7",
+    "lastUpdated": "2026-12-04"
   },
   "/gen3-glossary/": {
     "hash": "612b4201e6a666f203cdbfd43307ad5aa8cf9c898250f1786e2e9dfd1aaf7bb0",
@@ -640,16 +640,16 @@
     "lastUpdated": null
   },
   "/hgss-3ds-rng/": {
-    "hash": "b43ee2fa6a8e3f9a4162fc228f0a3036ddcdb18c38bfa1c953a00fd2cda41ead",
-    "lastUpdated": null
+    "hash": "6a3f4e828f1cc9827cb534b800dd77cac75458a5c104547cc93b380c29f47e5d",
+    "lastUpdated": "2026-12-04"
   },
   "/hgss-cute-charm/": {
     "hash": "19ff75a33101c8889949e2e612bc7aac8300d98044695ee9b625a130891c2b3c",
     "lastUpdated": "2026-04-04"
   },
   "/hgss-initial-seed/": {
-    "hash": "419632401374bff4db13862addedee74b8d054c453b5e77aa7e646f83d7d7956",
-    "lastUpdated": "2026-03-25"
+    "hash": "fd8487f920a7f5ac6847160867365d992655bfcb27e33df5603f734b4228af11",
+    "lastUpdated": "2026-12-04"
   },
   "/hgss-rng-advance/": {
     "hash": "092ef2e88a1aa0d1d32221ab0df6dd255524a2e9c31df421acefe8de1377ea16",
@@ -736,8 +736,8 @@
     "lastUpdated": "2026-04-10"
   },
   "/it-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "c1fa6639454ca6d4bf104b2dbc6171321f0e04b95723d213d57085c76a85f3f2",
+    "lastUpdated": "2026-12-04"
   },
   "/it-retail-hgss-starter/": {
     "hash": "401c26a10beb8fbbe89109de1ad42fd4cc3ca77e018af8f3614648f4c5659643",
@@ -756,20 +756,20 @@
     "lastUpdated": "2026-10-03"
   },
   "/meteor-jirachi/": {
-    "hash": "43cfc4463627934ad63be2b561da929771f04307a226624df66f1ee5bb60642b",
-    "lastUpdated": null
+    "hash": "e3689ca0ac9aad1c75bd703fa62fbe0e5b741976de047f42d621297d20ddc99f",
+    "lastUpdated": "2026-12-04"
   },
   "/mgba-setup/": {
-    "hash": "eb5f244aaf1e9c4f7144ebaa1c3242ff08ca4bdda3ad99a8d9fa0ea87f72c199",
-    "lastUpdated": null
+    "hash": "596bb49d9c8d91502cfe182e8913472ffabb9f88c0e1ff854e58818a0cf34118",
+    "lastUpdated": "2026-12-04"
   },
   "/misc-3ds-installing-pcalc/": {
     "hash": "abf26453f2419363d4270a9077dd286a21716def07a193d74c8fe83e1c80601f",
     "lastUpdated": null
   },
   "/misc-3ds-ips-luma-citra/": {
-    "hash": "b93d7edb44ef09efbac20eb037aa12ac58a3f3d672263c21bfce0ccfab335bee",
-    "lastUpdated": null
+    "hash": "e62735a4b9f3d5fcbc7d8e875d6dcf1f83dca7b1092a4cb5b8addf8bf90d51f2",
+    "lastUpdated": "2026-12-04"
   },
   "/misc-3ds-island-scan-sm/": {
     "hash": "c3c52dab92487a831756429fa83960ae484e9f20b9c20843c9be3e6b31314e77",
@@ -784,8 +784,8 @@
     "lastUpdated": null
   },
   "/misc-dolphin-connect-vba/": {
-    "hash": "0ab561a4dfd6a408130691eb9045c189d5c06ff7c6e846ef63f05521eb2953ca",
-    "lastUpdated": null
+    "hash": "1f12d6346d32afffbd3a2676042639dc6e05da7dd6484fcce1ecc217365d01c5",
+    "lastUpdated": "2026-12-04"
   },
   "/misc-dolphin-gba-bios/": {
     "hash": "7a627657812ed4ce89becec63de39618c40d3ba76c839a352b7af50f90dce008",
@@ -796,20 +796,20 @@
     "lastUpdated": "2026-03-25"
   },
   "/mystic-timer/": {
-    "hash": "6da5c06dc9cc299869636d109a1026f550a8ae3bac3736e86e67552f61f74eba",
-    "lastUpdated": "2026-09-24"
+    "hash": "394e779d70355f73687ad8694d06e98b31cc206a916fb8e55189f5690b5b90bc",
+    "lastUpdated": "2026-12-04"
   },
   "/no-dolphin-patch/": {
     "hash": "060a653168e504994b063208e1b9bdcd0bf28910d6f45b9da69fb1a2720738ed",
     "lastUpdated": "2026-04-28"
   },
   "/ntr-helper-usage/": {
-    "hash": "4735c7bd654fa4969f7d90ca1d349688c0dcb799314da395f4930a6eb8916746",
-    "lastUpdated": null
+    "hash": "8e1658c21983886795ae712d4899b87decf4265a32e102397aa5a6b4115bbbf4",
+    "lastUpdated": "2026-12-04"
   },
   "/offline-bank-transporter-mod/": {
-    "hash": "c70c0c0387c968e6f660b4075cc7d0d93b49b5a660a074cfc11f581c727ecf41",
-    "lastUpdated": "2026-10-11"
+    "hash": "e01917a06f3d1accfc9ee64802874f84b8d457f2c6ca87adf40115117eaa404e",
+    "lastUpdated": "2026-12-04"
   },
   "/omega-ruby-and-alpha-sapphire/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
@@ -828,28 +828,28 @@
     "lastUpdated": null
   },
   "/pcalc-xy-friend-safari/": {
-    "hash": "993d6079fb8b2ae012f333342f314bebbc826943aa3c128f57787ded83371490",
-    "lastUpdated": "2026-03-25"
+    "hash": "7e3978e234d24c4db9e8ba00c254d14f66450dc23b8f389b25660f815c0e4097",
+    "lastUpdated": "2026-12-04"
   },
   "/pcalc-xy-tid/": {
     "hash": "6668aaf5e3329c800923c3b7e64f6c9f82672f9c98a58afc49324f8b036c9928",
     "lastUpdated": "2026-03-25"
   },
   "/pokefinder/": {
-    "hash": "9bfe43c61cb8d3f68e8bc9e291808550ad1e57acb39c0a9b56a0fd472a387d0e",
-    "lastUpdated": null
+    "hash": "0aac6423f360313e526a5927405c01c13eb5e02d9ce59ad6b3c5babbda5fb933",
+    "lastUpdated": "2026-12-04"
   },
   "/pokereader/": {
     "hash": "57a01c10769e5f6fb06106113e670702489637a639b7ddb6c1070f01245734d0",
     "lastUpdated": null
   },
   "/retail-bw-entralink/": {
-    "hash": "7483d991ced374e6a0e552245b8959240676d797f739ab898eaa3702d8a89d93",
-    "lastUpdated": null
+    "hash": "7a304249489d89402b237c51062d018c8d6028e3228b0722db610fa19fcca479",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-bw-starter/": {
-    "hash": "a1e496f5ff9a195c18513e487be18fa15a77aa7cb75dbb18c13656979dac52a2",
-    "lastUpdated": "2026-03-29"
+    "hash": "59bc226916e496f70e63699611943cbef4249d405892dd4873cfbf701545f1b5",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-dppt-egg/": {
     "hash": "d70bfe43b6e47c0e7af50a5d2bb07ccbab0a54cf1ad8f703b43dad3eb5e6bfcd",
@@ -868,8 +868,8 @@
     "lastUpdated": "2026-07-19"
   },
   "/retail-dppt-starter/": {
-    "hash": "ae6bafacc9569c5d4ef11bf6b567cbb951d7520fb77cd8e1d1986ab8a6fbb873",
-    "lastUpdated": "2026-09-28"
+    "hash": "6cd51827583d45be3456f8c7a886b374c40e36c404ab7b3dd81d5910575623af",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-dppt-static/": {
     "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
@@ -888,12 +888,12 @@
     "lastUpdated": "2026-11-13"
   },
   "/retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "c1fa6639454ca6d4bf104b2dbc6171321f0e04b95723d213d57085c76a85f3f2",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-hgss-starter/": {
-    "hash": "ae6bafacc9569c5d4ef11bf6b567cbb951d7520fb77cd8e1d1986ab8a6fbb873",
-    "lastUpdated": "2026-09-28"
+    "hash": "6cd51827583d45be3456f8c7a886b374c40e36c404ab7b3dd81d5910575623af",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-hgss-static/": {
     "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
@@ -912,72 +912,72 @@
     "lastUpdated": "2026-10-03"
   },
   "/retail-oras-egg-mmsc/": {
-    "hash": "2953a28e87eb994db9e5675025e2f057b64aa59515d97894baf7a1a88408945a",
-    "lastUpdated": "2026-03-25"
+    "hash": "b382339f6645b5b47a183c8510991b44851b2edf7957537de5f9fbbaf3f0d29c",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-oras-egg-no-mmsc/": {
-    "hash": "d5660da017f052068018ef88a0c66aa57884d9423af5ddca865ad8fc9be463d8",
-    "lastUpdated": "2026-03-25"
+    "hash": "cc87aea91fd12b9bfccab78e06d73ef505e238c0d0abee93ccd30da838c18027",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-oras-tid/": {
-    "hash": "5a06ac19c090769168b30dd39b64fdb882b21d1d86ae82eba52b84328cc28bd4",
-    "lastUpdated": "2026-03-25"
+    "hash": "869642d24b94032eb45a9d45c165bf660a34e285c917b146e41c6bda5d434c22",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-rubysapphire-tid/": {
-    "hash": "5362c09d227195b05a620ff56b79d2320844b7e3dbb6f1c15d6ba10cc60e9b11",
-    "lastUpdated": null
+    "hash": "266eb5320ce8d295f94ebabf22cb93430607a044903d29cac80ea654f11541d5",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-egg-mmsc/": {
-    "hash": "614fae0b823fa771e35f3d991c24f724a8f61af576e251aced84bd6ba7604c05",
-    "lastUpdated": "2026-03-08"
+    "hash": "f380f03b86ed64243870877e405c58973f314cba3804e51aad874717770f00e6",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-egg-no-mmsc/": {
-    "hash": "2bf0ebca5c3e47cd4ecc3a4df902785663c102933eaa38c16d8393625397afe7",
-    "lastUpdated": "2026-03-25"
+    "hash": "c21c8ca4b872fa787e48dd2f927b861db949f54f327976ae5cbab7a990dd55a8",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-egg-seed-no-cfw/": {
     "hash": "1465636023be855d50a0f9fca9c19d7fcb8369bf67f9539c232f700b9d9c61ff",
     "lastUpdated": "2026-03-25"
   },
   "/retail-sm-fidget/": {
-    "hash": "74b16fabb0082a12100d2c4efef2dc8ac40b446a6e262d7ff4886b7550c6c5e6",
-    "lastUpdated": "2026-03-25"
+    "hash": "6d6589b7af04bfd4331d48143921a7fd157863af90a90c1e2054d02c337c2e56",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-initial-seed-clocks/": {
-    "hash": "5014e351a747ed52459efdc81e9661a5ee162aa03cb0262ca53933f726a54f3e",
-    "lastUpdated": "2026-03-25"
+    "hash": "2b63c333a67200fff4c7afe7dfd3544a708dc379ba69f08286746faf4c4b493e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-island-scan/": {
-    "hash": "ad3a6e3e9e0821c4468b487e8516f7908173f5e97bbb13c0fdc2a022e8e06782",
-    "lastUpdated": "2026-03-25"
+    "hash": "4c6d182476c21a0928a606a0a6540388e3525261013826a778615615efe3c95e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-myster-gift/": {
-    "hash": "c000a25bca74e8ba1cd941905e603e57cd0d97b0420c9c7cf38a51537a7a77bb",
-    "lastUpdated": "2026-03-25"
+    "hash": "41bc21c04f80640d4b2b269ee8c8ff087c435fac6f6d0ce706da83a7571fbb3e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-no-cfw/": {
-    "hash": "c856953c0601cd168376cdf54babc7de4bb4638c8c0d8631ab88e10ec407545d",
-    "lastUpdated": "2026-03-25"
+    "hash": "ebddcde496d8b78a3beea7b0a761e6e5434704f9792da330051f32e1507c9b88",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-sos/": {
-    "hash": "c6a5910058329a77d8b26084830bdb8f2efe2b3940fd3cc43f801743063061ef",
-    "lastUpdated": "2026-03-25"
+    "hash": "09337db8d05162cf394b96dbc48915f3b2b460ee910d40b8853a8454e64853c0",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-stationary/": {
-    "hash": "2dfadf84e77da6ebe3e000772a329dbc1b1a521bc3135f2ef6d92d6f696d405d",
-    "lastUpdated": "2026-03-25"
+    "hash": "ab437326ac07f150721bdcf4061d6a82a69f7bc551400f5488243c95d1963d78",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-timeleap/": {
-    "hash": "067cc53446594fc798a5070d3571b47605b55d8f78663b786e62570f840febae",
-    "lastUpdated": "2026-03-25"
+    "hash": "2e00e7a78ae3b1dfd0b4815632719f531f6da0f1567d3527fbec1a4b317437e8",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-sm-timeline/": {
     "hash": "1c89d56e429d7d70f7a2b63f0701b49355d289b9caf01d298f1cf0406a1f93e1",
     "lastUpdated": "2026-10-13"
   },
   "/retail-sm-wild/": {
-    "hash": "7900e23fefac3d767323a068a69eb084a3c035ef6984220b324d111c8b281fe4",
-    "lastUpdated": "2026-03-25"
+    "hash": "c666a67347825b1e4df585e8f869546bcc4dca4859db87b1a555e3db1d507064",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-swsh-get-seed-with-cfw/": {
     "hash": "1324a3f0918a66e35db1c2c4cf9f894bda602336cbb02bc3563772ac1b6f834a",
@@ -988,112 +988,112 @@
     "lastUpdated": null
   },
   "/retail-swsh-raid/": {
-    "hash": "948aa95304d0cbfe772c2a9865140ec556794f97611a665a23d3c4cc1a5f48f5",
-    "lastUpdated": null
+    "hash": "bbb76081a6f59f70b05b9b353b46859aba522ad5322403ecfa344d50b6ec9c0e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-egg-mmsc/": {
-    "hash": "614fae0b823fa771e35f3d991c24f724a8f61af576e251aced84bd6ba7604c05",
-    "lastUpdated": "2026-03-25"
+    "hash": "f380f03b86ed64243870877e405c58973f314cba3804e51aad874717770f00e6",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-egg-no-mmsc/": {
-    "hash": "2bf0ebca5c3e47cd4ecc3a4df902785663c102933eaa38c16d8393625397afe7",
-    "lastUpdated": "2026-03-25"
+    "hash": "c21c8ca4b872fa787e48dd2f927b861db949f54f327976ae5cbab7a990dd55a8",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-egg-seed-no-cfw/": {
     "hash": "1465636023be855d50a0f9fca9c19d7fcb8369bf67f9539c232f700b9d9c61ff",
     "lastUpdated": "2026-03-25"
   },
   "/retail-usum-fidget/": {
-    "hash": "74b16fabb0082a12100d2c4efef2dc8ac40b446a6e262d7ff4886b7550c6c5e6",
-    "lastUpdated": "2026-03-25"
+    "hash": "6d6589b7af04bfd4331d48143921a7fd157863af90a90c1e2054d02c337c2e56",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-initial-seed-clocks/": {
-    "hash": "5014e351a747ed52459efdc81e9661a5ee162aa03cb0262ca53933f726a54f3e",
-    "lastUpdated": "2026-03-25"
+    "hash": "2b63c333a67200fff4c7afe7dfd3544a708dc379ba69f08286746faf4c4b493e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-island-scan/": {
-    "hash": "ad3a6e3e9e0821c4468b487e8516f7908173f5e97bbb13c0fdc2a022e8e06782",
-    "lastUpdated": "2026-03-25"
+    "hash": "4c6d182476c21a0928a606a0a6540388e3525261013826a778615615efe3c95e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-mystery-gift/": {
-    "hash": "c000a25bca74e8ba1cd941905e603e57cd0d97b0420c9c7cf38a51537a7a77bb",
-    "lastUpdated": "2026-03-25"
+    "hash": "41bc21c04f80640d4b2b269ee8c8ff087c435fac6f6d0ce706da83a7571fbb3e",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-no-cfw/": {
-    "hash": "c856953c0601cd168376cdf54babc7de4bb4638c8c0d8631ab88e10ec407545d",
-    "lastUpdated": "2026-03-25"
+    "hash": "ebddcde496d8b78a3beea7b0a761e6e5434704f9792da330051f32e1507c9b88",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-sos/": {
-    "hash": "c6a5910058329a77d8b26084830bdb8f2efe2b3940fd3cc43f801743063061ef",
-    "lastUpdated": "2026-03-25"
+    "hash": "09337db8d05162cf394b96dbc48915f3b2b460ee910d40b8853a8454e64853c0",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-starter/": {
     "hash": "c1ab743b33256f8f5d8716e3189ad3c123958f5df2a3e54e899703a3f682d6d3",
     "lastUpdated": "2026-11-29"
   },
   "/retail-usum-stationary/": {
-    "hash": "2dfadf84e77da6ebe3e000772a329dbc1b1a521bc3135f2ef6d92d6f696d405d",
-    "lastUpdated": "2026-03-25"
+    "hash": "ab437326ac07f150721bdcf4061d6a82a69f7bc551400f5488243c95d1963d78",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-timeleap/": {
-    "hash": "067cc53446594fc798a5070d3571b47605b55d8f78663b786e62570f840febae",
-    "lastUpdated": "2026-03-25"
+    "hash": "2e00e7a78ae3b1dfd0b4815632719f531f6da0f1567d3527fbec1a4b317437e8",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-timeline/": {
     "hash": "1c89d56e429d7d70f7a2b63f0701b49355d289b9caf01d298f1cf0406a1f93e1",
     "lastUpdated": "2026-10-13"
   },
   "/retail-usum-wild/": {
-    "hash": "7900e23fefac3d767323a068a69eb084a3c035ef6984220b324d111c8b281fe4",
-    "lastUpdated": "2026-03-25"
+    "hash": "c666a67347825b1e4df585e8f869546bcc4dca4859db87b1a555e3db1d507064",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-usum-wormhole/": {
-    "hash": "4245a68ffd410e58408e2dd53d4b75ce79b43d587ca69fa8a1933a0d559f5c03",
-    "lastUpdated": "2026-03-25"
+    "hash": "84412942ad0051c0a262d0b4f9364ca44b19c51379565894c0f36ba6e0545efa",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-xy-egg-mmsc/": {
-    "hash": "2953a28e87eb994db9e5675025e2f057b64aa59515d97894baf7a1a88408945a",
-    "lastUpdated": "2026-03-25"
+    "hash": "b382339f6645b5b47a183c8510991b44851b2edf7957537de5f9fbbaf3f0d29c",
+    "lastUpdated": "2026-12-04"
   },
   "/retail-xy-egg-no-mmsc/": {
-    "hash": "d5660da017f052068018ef88a0c66aa57884d9423af5ddca865ad8fc9be463d8",
-    "lastUpdated": "2026-03-25"
+    "hash": "cc87aea91fd12b9bfccab78e06d73ef505e238c0d0abee93ccd30da838c18027",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-battery/": {
-    "hash": "8a7ea58f6babe259f1b3cdbb1635d2a2abb994175c3f9396a3c7963d22d52355",
-    "lastUpdated": "2026-05-27"
+    "hash": "1b7e5bfad8ff3833d12497d8b9ac7b17670ee62a086ea2f34f1678ea2b806252",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-gen3-sid/": {
     "hash": "cff87e2c4d5afaa4f7dbaa66e6faf80f1224b99bd095c7b7d5f3a8ad8f0fa084",
     "lastUpdated": "2026-03-27"
   },
   "/rs-initial-seed/": {
-    "hash": "74c8f194f3b9c520683a65a52ce937e1888f3e809ec9dea4f843b30ee1673762",
-    "lastUpdated": null
+    "hash": "e3c5542294e458ad3a5ae0a8570c691a4db22cae2711ea0656959cc28f83aa8b",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-mirage-island/": {
-    "hash": "d3bac07e5f39288cde04da0494eed559a5474e6e17177bb84d5d0deb61b3d004",
-    "lastUpdated": "2026-03-19"
+    "hash": "6adcd5ed0b61174eda49c4b3c5dc315a82c516ef4b25a4061b855327b645b4f7",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-pokefinder-setup/": {
     "hash": "feb8788fb67783acd55ade34740c81778e795d01e10bcde457eec9b8f177faa0",
     "lastUpdated": null
   },
   "/rs-pokerus-emu/": {
-    "hash": "d42d82f526a1e16bbd082a779317f3f6e7ebaaadb76c4c3e6b3ef5d4977f543a",
-    "lastUpdated": null
+    "hash": "a210187662dbe22a9a5aefcecfbec7abc889e7281ad24d2e01ae4a53d6788fac",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-pokerus-retail/": {
-    "hash": "edf011c0a19f1dde7e700d20581e357c1da633714968d628cab0994bbf0c1af5",
-    "lastUpdated": "2026-08-22"
+    "hash": "180d4b5bd309c0b0377e754eb9ac2f24f5bc779da95ef11258e2e76bfe7481a7",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-sid-feebas/": {
-    "hash": "f9297dc219fb5fcddea4519a866b355058095adfcae4829ac6d246555315600b",
-    "lastUpdated": "2026-03-18"
+    "hash": "3ab9dc9b6ba9773055b0dd919073bec64040ca3182d3533aae6066331b19a744",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-static/": {
-    "hash": "f1c1817ca0eccbcedfcb601ad07b27a7dcb22d1fa08b883ad335d284338d9a53",
-    "lastUpdated": "2026-06-12"
+    "hash": "3b63fb632b0d5426dfbefdfb1233960e7175c6714bdbd100c1ea802a36258b5e",
+    "lastUpdated": "2026-12-04"
   },
   "/rs-tidsid-generator/": {
     "hash": "903bdd7bb706fce54c4e7ebbce482a04ac531f0172839b363df2b28da3a7cb11",
@@ -1132,16 +1132,16 @@
     "lastUpdated": "2026-10-03"
   },
   "/transporter-patches/": {
-    "hash": "c70c0c0387c968e6f660b4075cc7d0d93b49b5a660a074cfc11f581c727ecf41",
-    "lastUpdated": "2026-10-11"
+    "hash": "e01917a06f3d1accfc9ee64802874f84b8d457f2c6ca87adf40115117eaa404e",
+    "lastUpdated": "2026-12-04"
   },
   "/transporter-rng-offline/": {
-    "hash": "53ed55cf57b01e2d4de8c20ea7e3d176e0ee11edcc673faea31d1d6b577d4f54",
-    "lastUpdated": null
+    "hash": "cc1cd234d4033890391e05a3d12ded6b092f73b0a476be4195dad33ab87b236e",
+    "lastUpdated": "2026-12-04"
   },
   "/transporter-rng/": {
-    "hash": "4aa74d072ca8ab9e016df8437529a771c69e293e17e9115a17d10144f3ea17df",
-    "lastUpdated": null
+    "hash": "492a3eea2a32e285472bb3d8123cff3d2a833b1bec9dc3b4a83b295d1bf1d466",
+    "lastUpdated": "2026-12-04"
   },
   "/ultra-sun-and-ultra-moon/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
@@ -1672,8 +1672,8 @@
     "lastUpdated": "2026-05-02"
   },
   "/zh-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "c1fa6639454ca6d4bf104b2dbc6171321f0e04b95723d213d57085c76a85f3f2",
+    "lastUpdated": "2026-12-04"
   },
   "/zh-retail-hgss-starter/": {
     "hash": "fa2b026de5a88537cc1be445b806e1577286fcca99b7f71c833bcffb5563906e",

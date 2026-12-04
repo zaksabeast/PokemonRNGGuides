@@ -248,7 +248,7 @@
     "lastUpdated": "2026-05-05"
   },
   "/dppt-tid-sid/": {
-    "hash": "a0210b69ac73a1cc5ea9fa18224b0bbe8f596821cecbca2f63f2d0aa4d2fd937",
+    "hash": "34924e6f482384c3ae6cdba0e74411bdd56151b0dfea505572124dd79f7edf06",
     "lastUpdated": "2026-09-19"
   },
   "/dppt-wild/": {
@@ -656,7 +656,7 @@
     "lastUpdated": "2026-05-14"
   },
   "/hgss-tid-sid/": {
-    "hash": "a0210b69ac73a1cc5ea9fa18224b0bbe8f596821cecbca2f63f2d0aa4d2fd937",
+    "hash": "34924e6f482384c3ae6cdba0e74411bdd56151b0dfea505572124dd79f7edf06",
     "lastUpdated": "2026-09-19"
   },
   "/install-capturesight/": {
@@ -856,11 +856,11 @@
     "lastUpdated": "2026-07-04"
   },
   "/retail-dppt-honey-pokemon/": {
-    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
+    "hash": "05a0e65f7f2b8901c7410cc4f9f1e30a8e0f5ccb5b25e46c9dc9099c8fb057ef",
     "lastUpdated": "2026-10-17"
   },
   "/retail-dppt-honey-tree/": {
-    "hash": "bd30a6e97c252c6a949bfe59fa7d2132e91300789f2eaa4b416ac19720cc0042",
+    "hash": "0905580335fcd675107feaa7da77b7da1158d69c1094d9b13abfeb094a8b2c84",
     "lastUpdated": "2026-05-31"
   },
   "/retail-dppt-lottery/": {
@@ -868,19 +868,19 @@
     "lastUpdated": "2026-07-19"
   },
   "/retail-dppt-starter/": {
-    "hash": "ae6bafacc9569c5d4ef11bf6b567cbb951d7520fb77cd8e1d1986ab8a6fbb873",
+    "hash": "4a104951e98c863ae12239eb780fb90c7bf833dd7d7ad9a7caaecc44ac04dfd1",
     "lastUpdated": "2026-09-28"
   },
   "/retail-dppt-static/": {
-    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
+    "hash": "05a0e65f7f2b8901c7410cc4f9f1e30a8e0f5ccb5b25e46c9dc9099c8fb057ef",
     "lastUpdated": "2026-10-17"
   },
   "/retail-dppt-swarm/": {
-    "hash": "ae62711d4c490ba447d3ca61b32cf901b71d5257129bc49e9a2c81d3ee38af9b",
+    "hash": "3e0a0cd027e096240baa6f79dfac2ba3d27ce0cb6602b7d2209a26dbab298781",
     "lastUpdated": "2026-11-26"
   },
   "/retail-dppt-wild/": {
-    "hash": "66276e433afe59eaeb30662a03d9ef338e7ca56b0b8d1810a80eab441691db82",
+    "hash": "8c17db499391f8dd455818dc53f1329feed1beaa6aad18172fc7ed405614ac6c",
     "lastUpdated": "2026-11-29"
   },
   "/retail-emerald-egg/": {
@@ -892,15 +892,15 @@
     "lastUpdated": "2026-12-05"
   },
   "/retail-hgss-starter/": {
-    "hash": "ae6bafacc9569c5d4ef11bf6b567cbb951d7520fb77cd8e1d1986ab8a6fbb873",
+    "hash": "4a104951e98c863ae12239eb780fb90c7bf833dd7d7ad9a7caaecc44ac04dfd1",
     "lastUpdated": "2026-09-28"
   },
   "/retail-hgss-static/": {
-    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
+    "hash": "05a0e65f7f2b8901c7410cc4f9f1e30a8e0f5ccb5b25e46c9dc9099c8fb057ef",
     "lastUpdated": "2026-12-03"
   },
   "/retail-hgss-swarm/": {
-    "hash": "ae62711d4c490ba447d3ca61b32cf901b71d5257129bc49e9a2c81d3ee38af9b",
+    "hash": "3e0a0cd027e096240baa6f79dfac2ba3d27ce0cb6602b7d2209a26dbab298781",
     "lastUpdated": "2026-11-26"
   },
   "/retail-hgss-voltorb-flip/": {

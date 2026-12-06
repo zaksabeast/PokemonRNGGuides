@@ -117,6 +117,16 @@ impl Default for Wild3GeneratorOptions {
     }
 }
 
+impl Wild3GeneratorOptions {
+    pub fn pick_cycle(&self, cycle_mgba: usize, cycle_retail: usize) -> usize {
+        if self.consider_mgba_cycle_timing {
+            cycle_mgba
+        } else {
+            cycle_retail
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Tsify, Serialize, Deserialize)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub struct Wild3GeneratorMonResult {

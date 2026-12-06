@@ -64,6 +64,9 @@ addedOn: "2025-05-18"
 3. Exit the Daycare.
 4. Talk to the Daycare Man to get the egg compatibility and write it down for later.
 
+> [!NOTE]
+> Lower compatibility means fewer attempts end with an egg. With "The two don't seem to like each other", expect to reset more often than with "The two seem to get along very well".
+
 ### Step 3: Get into position
 
 1. Walk to Verdanturf and run around.
@@ -84,6 +87,9 @@ addedOn: "2025-05-18"
 1. Enter your egg details in the tool below and press "Generate".
 2. If you don't know the parent IVs, leave them blank.
 3. Press "Select" on the target Pokemon you want to hatch.
+
+> [!TIP]
+> Pick a target with a match call, not "None". The call tells you which advance you hit, which makes calibrating much easier.
 
   <RetailEmeraldHeldEgg />
 </Step>
@@ -110,7 +116,10 @@ addedOn: "2025-05-18"
      </Flex>
 5. Open and close the Pokedex this many times: **<RetailEmeraldEggStateText item="pokedex" />**
 6. Take 1 step on the **same two tiles** when the timer goes off.
-7. If you received a PokeNav call that matches your expected call and the Daycare man has an egg, save the game. If not, scroll down to the "Calibrate" section.
+7. Check your PokeNav call and talk to the Daycare Man:
+   - If the call matches your expected call and the Daycare Man has an egg, save the game.
+   - If the Daycare Man has an egg but the call or egg is wrong, scroll down to the "Calibrate" section.
+   - If the Daycare Man has no egg, don't calibrate. Soft reset and try again.
 
 <CalibrateHeldEggTimer />
 
@@ -122,11 +131,15 @@ addedOn: "2025-05-18"
 4. Press "Calibrate" on the egg with the offset closest to 0 to adjust the timer.
 5. Restart the PID RNG process.
 
+> [!IMPORTANT]
+> Calibrating without an egg doesn't work. Almost every advance matches "no egg", so the tool returns hundreds of results and the offset you pick is random. This sends your timer in the wrong direction.
+
 > [!TIP]
 > No results? You may be outside the search window or miscounted Pokedex opens.
 >
 > - **Advance range:** expands how far from your target the tool searches.
 > - **Pokedex range:** checks nearby counts if you miscounted openings.
+> - **Wrong call?** Check that the trainers you selected in the PokeNav step match your PokeNav list exactly, and that "Roamer is active" is set correctly.
 > - **Still failing?** Every 128 steps, the game checks your party's friendship, which can throw off the RNG. To offset it, pick up or reject your current egg, save, and restart the RNG from the beginning.
 
 <CalibrateHeldEgg />

@@ -90,7 +90,7 @@ export const setupToDistributions = async (
   feebasCycles: number | null,
   cycle_opts: Wild3GeneratorCycleOpts,
   preferredAudioInfluences: Wild3AudioInfluences,
-  useMgbaCycleTiming: boolean,
+  considerMgbaCycleTiming: boolean,
 ): Promise<Wild3Distributions> => {
   const { canUsePokeblock } = getPossibleValuesForMap(
     targetSetup.map,
@@ -115,7 +115,7 @@ export const setupToDistributions = async (
     feebas_state: targetSetup.feebasState,
     feebas_vblank_count: targetSetup.feebasVblankCount,
     cycle_opts,
-    use_cycle_timing_from_mgba: useMgbaCycleTiming,
+    consider_mgba_cycle_timing: considerMgbaCycleTiming,
     safari_pokeblock:
       canUsePokeblock && targetSetup.safariPokeblock !== null
         ? {

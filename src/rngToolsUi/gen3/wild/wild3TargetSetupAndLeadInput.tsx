@@ -42,7 +42,8 @@ export const Wild3TargetSetupAndLeadInput = ({
     null,
   );
   const [feebasCycles, setFeebasCycles] = React.useState<number | null>(null);
-  const [useMgbaCycleTiming, setUseMgbaCycleTiming] = React.useState(false);
+  const [considerMgbaCycleTiming, setUseMgbaCycleTiming] =
+    React.useState(false);
 
   const [localAudioInfluences, setLocalAudioInfluences] =
     React.useState<Wild3AudioInfluences>(defaultAudioInfluences);
@@ -98,7 +99,7 @@ export const Wild3TargetSetupAndLeadInput = ({
       audioInfluences,
       feebasCycles,
       true,
-      useMgbaCycleTiming,
+      considerMgbaCycleTiming,
     ).then(({ content }) => {
       setTargetSetupResult(content);
     });
@@ -107,7 +108,7 @@ export const Wild3TargetSetupAndLeadInput = ({
     targetSetup,
     audioInfluences,
     feebasCycles,
-    useMgbaCycleTiming,
+    considerMgbaCycleTiming,
   ]);
 
   const setLeadCycleSpeedBoth = (spd: number) => {
@@ -133,7 +134,7 @@ export const Wild3TargetSetupAndLeadInput = ({
             setAudioInfluences={setAudioInfluencesBoth}
             permitEnablingDebugOptions={permitEnablingDebugOptions}
             showCycleTimingSelection={showCycleTimingSelection}
-            useMgbaCycleTiming={useMgbaCycleTiming}
+            considerMgbaCycleTiming={considerMgbaCycleTiming}
             setUseMgbaCycleTiming={setUseMgbaCycleTiming}
             setLeadCycleSpeed={setLeadCycleSpeedBoth}
             leadCycleSpeed={leadCycleSpeed}

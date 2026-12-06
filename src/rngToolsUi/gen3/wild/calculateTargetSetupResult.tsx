@@ -120,7 +120,7 @@ export const calculateTargetSetupResult = async (
   audioInfluences: Wild3AudioInfluences,
   feebasCycles: number | null,
   showProbabilityInfo = true,
-  useMgbaCycleTiming = false,
+  considerMgbaCycleTiming = false,
 ) => {
   const map_data = emeraldWildGameData.maps_data.find(
     (map) => map.map_id === targetSetup.map,
@@ -180,7 +180,7 @@ export const calculateTargetSetupResult = async (
               lead_cycle_spd: lead_cycle_speed,
             },
           },
-    use_cycle_timing_from_mgba: useMgbaCycleTiming,
+    consider_mgba_cycle_timing: considerMgbaCycleTiming,
     safari_pokeblock:
       targetSetup.safariPokeblock != null
         ? {

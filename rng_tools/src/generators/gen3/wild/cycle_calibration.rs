@@ -220,7 +220,7 @@ pub(super) fn map_cycle_calibration(
     map_data: &Wild3MapGameData,
     safari_pokeblock: Option<Wild3SafariPokeblockGenOpt>,
     using_white_flute: bool,
-    use_cycle_timing_from_mgba: bool,
+    consider_mgba_cycle_timing: bool,
     baseline_cycle_error: f64,
 ) {
     let data_dir = match action {
@@ -243,7 +243,7 @@ pub(super) fn map_cycle_calibration(
             Gen3Method::Wild5,
         ],
         using_white_flute,
-        use_cycle_timing_from_mgba,
+        consider_mgba_cycle_timing,
         cycle_opts: Wild3GeneratorCycleOpts::CycleAtMomentWithEmuLog {
             lead_cycle_spd: 0,
             initial_cycle: 0,

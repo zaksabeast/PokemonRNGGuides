@@ -685,7 +685,7 @@ fn test_search_reverse_wild3_safari_egg_gligar_has_result() {
             consider_bike: false,
             consider_rng_manipulated_lead_pid: true,
             generate_even_if_impossible: true,
-            use_cycle_timing_from_mgba: true,
+            consider_mgba_cycle_timing: true,
         },
         using_white_flute: true,
         considered_safari_pokeblocks: Wild3SafariPokeblockSearchOpt::None,
@@ -728,7 +728,7 @@ fn test_search_reverse_wild3_safari_cute_charm_pokeblock_hoothoot_has_result() {
             weather: Wild3Weather::Sunny,
             playing_song: Wild3PlayingSong::MapSong,
             lead_cycle_speed: 18,
-            use_cycle_timing_from_mgba: true,
+            consider_mgba_cycle_timing: true,
         },
         considered_safari_pokeblocks: Wild3SafariPokeblockSearchOpt::Specific([0, 0, 1, 0, 0]),
         ..Default::default()
@@ -850,7 +850,7 @@ fn test_search_reverse_wild3_feebas_on_feebas_tile() {
             weather: Wild3Weather::Sunny,
             playing_song: Wild3PlayingSong::MapSong,
             lead_cycle_speed: calculate_pid_speed(0x7933A9CB),
-            use_cycle_timing_from_mgba: true,
+            consider_mgba_cycle_timing: true,
         },
         using_white_flute: false,
         ..Default::default()
@@ -920,7 +920,7 @@ fn test_search_reverse_wild3_feebas_vblank_counts() {
             weather: Wild3Weather::Sunny,
             playing_song: Wild3PlayingSong::MapSong,
             lead_cycle_speed: 775,
-            use_cycle_timing_from_mgba: true,
+            consider_mgba_cycle_timing: true,
         },
         ..Default::default()
     };

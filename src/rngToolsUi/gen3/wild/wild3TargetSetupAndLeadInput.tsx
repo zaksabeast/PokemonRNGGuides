@@ -22,6 +22,7 @@ type Props = {
   leadCycleSpeed: number;
   displayInstructions: boolean;
   permitEnablingDebugOptions: boolean;
+  showCycleTimingSelection?: boolean;
   initialDisplayLeadCycleSpdButton: boolean;
 };
 
@@ -34,12 +35,15 @@ export const Wild3TargetSetupAndLeadInput = ({
   leadCycleSpeed: leadCycleSpeedProp,
   displayInstructions,
   permitEnablingDebugOptions,
+  showCycleTimingSelection,
   initialDisplayLeadCycleSpdButton,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     null,
   );
   const [feebasCycles, setFeebasCycles] = React.useState<number | null>(null);
+  const [considerMgbaCycleTiming, setUseMgbaCycleTiming] =
+    React.useState(false);
 
   const [localAudioInfluences, setLocalAudioInfluences] =
     React.useState<Wild3AudioInfluences>(defaultAudioInfluences);
@@ -84,7 +88,9 @@ export const Wild3TargetSetupAndLeadInput = ({
 
   React.useEffect(() => {
     if (targetSetup == null) {
-      return setTargetSetupResult(null);
+      setTargetSetupResult(null);
+
+      return;
     }
 
     calculateTargetSetupResult(
@@ -92,10 +98,18 @@ export const Wild3TargetSetupAndLeadInput = ({
       leadCycleSpeed,
       audioInfluences,
       feebasCycles,
+      true,
+      considerMgbaCycleTiming,
     ).then(({ content }) => {
       setTargetSetupResult(content);
     });
-  }, [leadCycleSpeed, targetSetup, audioInfluences, feebasCycles]);
+  }, [
+    leadCycleSpeed,
+    targetSetup,
+    audioInfluences,
+    feebasCycles,
+    considerMgbaCycleTiming,
+  ]);
 
   const setLeadCycleSpeedBoth = (spd: number) => {
     setLeadCycleSpeed(spd);
@@ -119,6 +133,9 @@ export const Wild3TargetSetupAndLeadInput = ({
             audioInfluences={audioInfluences}
             setAudioInfluences={setAudioInfluencesBoth}
             permitEnablingDebugOptions={permitEnablingDebugOptions}
+            showCycleTimingSelection={showCycleTimingSelection}
+            considerMgbaCycleTiming={considerMgbaCycleTiming}
+            setUseMgbaCycleTiming={setUseMgbaCycleTiming}
             setLeadCycleSpeed={setLeadCycleSpeedBoth}
             leadCycleSpeed={leadCycleSpeed}
             initialDisplayLeadCycleSpdButton={initialDisplayLeadCycleSpdButton}
@@ -139,6 +156,7 @@ export const Wild3TargetSetupAndLeadInputStandalone = ({
       leadCycleSpeed={AVERAGE_LEAD_CYCLE_SPEED}
       displayInstructions={false}
       permitEnablingDebugOptions={permitEnablingDebugOptions}
+      showCycleTimingSelection
       initialDisplayLeadCycleSpdButton={false}
     />
   );

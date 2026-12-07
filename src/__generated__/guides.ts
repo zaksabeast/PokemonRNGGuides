@@ -5958,7 +5958,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Fossil RNG",
       navDrawerTitle: "Fossil RNG",
       description:
@@ -11020,7 +11020,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Starter RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Starter RNG",
       navDrawerTitle: "Starter RNG",
       description:
@@ -15980,7 +15980,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "究极之日/究极之月化石乱数",
       navDrawerTitle: "化石乱数",
       description:
@@ -19331,7 +19331,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Starter RNG",
-      isNew: true,
+      isNew: false,
       title: "究极之日/究极之月御三家乱数",
       navDrawerTitle: "御三家乱数",
       description: "学习在究极之日/究极之月中获得理想个体、性格及异色御三家。",

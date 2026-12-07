@@ -509,6 +509,7 @@ fn test_search_wild3_naive_magikarp_in_feebas_map() {
                 weather: Wild3Weather::Sunny,
                 playing_song: Wild3PlayingSong::MapSong,
                 lead_cycle_speed: calculate_pid_speed(0x7933A9CB),
+                consider_mgba_cycle_timing: true,
             },
             using_white_flute: false,
             ..Default::default()
@@ -570,6 +571,7 @@ fn test_search_wild3_naive_feebas_vblank_counts() {
             weather: Wild3Weather::Sunny,
             playing_song: Wild3PlayingSong::MapSong,
             lead_cycle_speed: 775,
+            consider_mgba_cycle_timing: true,
         },
         ..Default::default()
     };

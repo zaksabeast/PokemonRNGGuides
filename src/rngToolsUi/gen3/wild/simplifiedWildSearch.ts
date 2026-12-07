@@ -161,6 +161,7 @@ export const buildSimplifiedSearchOptions = (
       consider_bike: false,
       consider_rng_manipulated_lead_pid: false,
       generate_even_if_impossible: false,
+      consider_mgba_cycle_timing: false,
     },
   },
   painting_opts: null,

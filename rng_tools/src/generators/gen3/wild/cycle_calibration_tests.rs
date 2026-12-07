@@ -1,270 +1,650 @@
 use super::{
-    cycle_calibration::{calculate_cycle_score, is_wild3, map_pokeblock_cycle_calibration},
+    cycle_calibration::{calculate_cycle_score, is_wild3, map_cycle_calibration},
     *,
 };
 use crate::Species;
 
 #[test]
-fn wild3_cycle_calib_egg_route101() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_egg_route101_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
-        "egg_route101.jsonl",
+        "egg_route101_mGBA.jsonl",
         &route101_map_data(),
         None,
+        false,
+        true,
         17.46,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_vanilla_route101() {
-    map_pokeblock_cycle_calibration(
-        Gen3Lead::Vanilla,
+fn wild3_cycle_calib_egg_route101_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
-        "vanilla_route101.jsonl",
+        "egg_route101_retail.jsonl",
         &route101_map_data(),
         None,
+        false,
+        false,
+        28.63,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_route119_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        false,
+        33.09,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_route101_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::SweetScentLand,
+        "vanilla_route101_mGBA.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        true,
         14.32,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_vanilla_route101_v2() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_vanilla_route101_retail() {
+    map_cycle_calibration(
         Gen3Lead::Vanilla,
         Wild3Action::SweetScentLand,
-        "vanilla_route101_v2.jsonl",
+        "vanilla_route101_retail.jsonl",
         &route101_map_data(),
         None,
+        false,
+        false,
+        70.81,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_route101_v2_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::SweetScentLand,
+        "vanilla_route101_v2_mGBA.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        true,
         38.35,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_synchronize_naive_route101() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_synchronize_naive_route101_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Synchronize(crate::Nature::Naive),
         Wild3Action::SweetScentLand,
-        "synchronize_naive_route101.jsonl",
+        "synchronize_naive_route101_mGBA.jsonl",
         &route101_map_data(),
         None,
+        false,
+        true,
         15.08,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_cute_charm_female_route101() {
-    map_pokeblock_cycle_calibration(
-        Gen3Lead::CuteCharm(crate::Gender::Female),
+fn wild3_cycle_calib_synchronize_naive_route101_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Synchronize(crate::Nature::Naive),
         Wild3Action::SweetScentLand,
-        "cute_charm_female_route101.jsonl",
+        "synchronize_naive_route101_retail.jsonl",
         &route101_map_data(),
         None,
+        false,
+        false,
+        67.69,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_female_route101_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Female),
+        Wild3Action::SweetScentLand,
+        "cute_charm_female_route101_mGBA.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        true,
         37.16,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_cute_charm_female_route119() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_cute_charm_female_route101_retail() {
+    map_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Female),
         Wild3Action::SweetScentLand,
-        "cute_charm_female_route119.jsonl",
+        "cute_charm_female_route101_retail.jsonl",
+        &route101_map_data(),
+        None,
+        false,
+        false,
+        33.92,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_female_route119_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Female),
+        Wild3Action::SweetScentLand,
+        "cute_charm_female_route119_mGBA.jsonl",
         &route119_map_data(),
         None,
+        false,
+        true,
         40.21,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_cute_charm_male_desert_underpass() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_cute_charm_female_route119_retail() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Female),
+        Wild3Action::SweetScentLand,
+        "cute_charm_female_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        false,
+        63.64,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_male_desert_underpass_mgba() {
+    map_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::SweetScentLand,
-        "male_cute_charm_desert_underpass.jsonl",
+        "male_cute_charm_desert_underpass_mGBA.jsonl",
         &desert_underpass_map_data(),
         None,
+        false,
+        true,
         31.78,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_synchronize_gentle_route119() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_cute_charm_male_desert_underpass_retail() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::SweetScentLand,
+        "male_cute_charm_desert_underpass_retail.jsonl",
+        &desert_underpass_map_data(),
+        None,
+        false,
+        false,
+        61.64,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_synchronize_gentle_route119_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Synchronize(crate::Nature::Gentle),
         Wild3Action::SweetScentLand,
-        "synchronize_gentle_route119.jsonl",
+        "synchronize_gentle_route119_mGBA.jsonl",
         &route119_map_data(),
         None,
+        false,
+        true,
         32.68,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_egg_meteor_falls_stevens_room() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_synchronize_gentle_route119_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Synchronize(crate::Nature::Gentle),
+        Wild3Action::SweetScentLand,
+        "synchronize_gentle_route119_retail.jsonl",
+        &route119_map_data(),
+        None,
+        false,
+        false,
+        47.98,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_meteor_falls_stevens_room_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Egg,
         Wild3Action::SweetScentLand,
-        "egg_meteor_falls_stevens_cave.jsonl",
+        "egg_meteor_falls_stevens_cave_mGBA.jsonl",
         &meteor_falls_stevens_cave_map_data(),
         None,
+        false,
+        true,
         25.83,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_static_route110() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_egg_meteor_falls_stevens_cave_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_meteor_falls_stevens_cave_retail.jsonl",
+        &meteor_falls_stevens_cave_map_data(),
+        None,
+        false,
+        false,
+        60.09,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_granite_cave_stevens_room_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_granite_cave_stevens_rom_mGBA.jsonl",
+        &granite_cave_stevens_room_map_data(),
+        None,
+        false,
+        true,
+        26.22,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_granite_cave_stevens_room_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SweetScentLand,
+        "egg_granite_cave_stevens_rom_retail.jsonl",
+        &granite_cave_stevens_room_map_data(),
+        None,
+        false,
+        false,
+        42.46,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_static_route110_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Static,
         Wild3Action::SweetScentLand,
-        "static_route110.jsonl",
+        "static_route110_mGBA.jsonl",
         &route110_map_data(),
         None,
+        false,
+        true,
         13.11,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_magnet_pull_new_mauville_entrance() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_static_route110_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Static,
+        Wild3Action::SweetScentLand,
+        "static_route110_retail.jsonl",
+        &route110_map_data(),
+        None,
+        false,
+        false,
+        39.18,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_mgba() {
+    map_cycle_calibration(
         Gen3Lead::MagnetPull,
         Wild3Action::SweetScentLand,
-        "magnet_pull_new_mauville_entrance.jsonl",
+        "magnet_pull_new_mauville_entrance_mGBA.jsonl",
         &new_mauville_entrance_map_data(),
         None,
+        false,
+        true,
         24.26,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_egg_route102_water() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_magnet_pull_new_mauville_entrance_retail() {
+    map_cycle_calibration(
+        Gen3Lead::MagnetPull,
+        Wild3Action::SweetScentLand,
+        "magnet_pull_new_mauville_entrance_retail.jsonl",
+        &new_mauville_entrance_map_data(),
+        None,
+        false,
+        false,
+        54.10,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_route102_water_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Egg,
         Wild3Action::SweetScentWater,
-        "egg_route102.jsonl",
+        "egg_route102_mGBA.jsonl",
         &route102_map_data(),
         None,
+        false,
+        true,
         24.19,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_egg_route102_old_rod() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_egg_route102_water_retail() {
+    map_cycle_calibration(
         Gen3Lead::Egg,
-        Wild3Action::OldRod,
-        "egg_route102.jsonl",
+        Wild3Action::SweetScentWater,
+        "egg_route102_retail.jsonl",
         &route102_map_data(),
         None,
+        false,
+        false,
+        27.40,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_route102_old_rod_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::OldRod,
+        "egg_route102_mGBA.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        true,
         29.59,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_egg_route102_super_rod() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_egg_route102_old_rod_retail() {
+    map_cycle_calibration(
         Gen3Lead::Egg,
-        Wild3Action::SuperRod,
-        "egg_route102.jsonl",
+        Wild3Action::OldRod,
+        "egg_route102_retail.jsonl",
         &route102_map_data(),
         None,
+        false,
+        false,
+        53.65,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_egg_route102_super_rod_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SuperRod,
+        "egg_route102_mGBA.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        true,
         32.79,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_pressure_route102_old_rod() {
-    map_pokeblock_cycle_calibration(
-        Gen3Lead::HustleVitalSpiritPressure,
-        Wild3Action::OldRod,
-        "pressure_route102.jsonl",
+fn wild3_cycle_calib_egg_route102_super_rod_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Egg,
+        Wild3Action::SuperRod,
+        "egg_route102_retail.jsonl",
         &route102_map_data(),
         None,
+        false,
+        false,
+        54.43,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_pressure_route102_old_rod_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::HustleVitalSpiritPressure,
+        Wild3Action::OldRod,
+        "pressure_route102_mGBA.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        true,
         26.03,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_magnet_pull_route111_rock_smash() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_pressure_route102_old_rod_retail() {
+    map_cycle_calibration(
+        Gen3Lead::HustleVitalSpiritPressure,
+        Wild3Action::OldRod,
+        "pressure_route102_retail.jsonl",
+        &route102_map_data(),
+        None,
+        false,
+        false,
+        187.19,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_magnet_pull_route111_rock_smash_mgba() {
+    map_cycle_calibration(
         Gen3Lead::MagnetPull,
         Wild3Action::RockSmash,
-        "magnet_pull_route111.jsonl",
+        "magnet_pull_route111_mGBA.jsonl",
         &route111_map_data(),
         None,
+        false,
+        true,
         15.57,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_vanilla_route111_rock_smash() {
-    map_pokeblock_cycle_calibration(
-        Gen3Lead::Vanilla,
+fn wild3_cycle_calib_magnet_pull_route111_rock_smash_retail() {
+    map_cycle_calibration(
+        Gen3Lead::MagnetPull,
         Wild3Action::RockSmash,
-        "vanilla_route111.jsonl",
+        "magnet_pull_route111_retail.jsonl",
         &route111_map_data(),
         None,
+        true,
+        false,
+        45.71,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_route111_rock_smash_mgba() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::RockSmash,
+        "vanilla_route111_mGBA.jsonl",
+        &route111_map_data(),
+        None,
+        false,
+        true,
         21.77,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_vanilla_route111_rock_smash_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::RockSmash,
+        "vanilla_route111_retail.jsonl",
+        &route111_map_data(),
+        None,
+        true,
+        false,
+        75.69,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_mgba() {
+    map_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::RockSmash,
-        "male_cute_charm_victory_road_b1f.jsonl",
+        "male_cute_charm_victory_road_b1f_mGBA.jsonl",
         &victory_road_b1f_map_data(),
         None,
+        false,
+        true,
         83.07,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_cute_charm_male_victory_road_b1f_rock_smash_retail() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::RockSmash,
+        "male_cute_charm_victory_road_b1f_retail.jsonl",
+        &victory_road_b1f_map_data(),
+        None,
+        true,
+        false,
+        61.16,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Vanilla,
         Wild3Action::RockSmash,
-        "vanilla_safari_north_east.jsonl",
+        "vanilla_safari_north_east_mGBA.jsonl",
         &safari_northeast_map_data(),
         None,
+        false,
+        true,
         21.98,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_vanilla_safari_north_east_rock_smash_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::RockSmash,
+        "vanilla_safari_north_east_retail.jsonl",
+        &safari_northeast_map_data(),
+        None,
+        true,
+        false,
+        51.48,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Vanilla,
         Wild3Action::SweetScentLand,
-        "vanilla_safari_middle_south_dry_sour_pokeblock.jsonl",
+        "vanilla_safari_middle_south_dry_sour_pokeblock_mGBA.jsonl",
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([0, 50, 0, 0, 11])),
+        false,
+        true,
         20.61,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_vanilla_safari_middle_south_dry_sour_pokeblock_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Vanilla,
+        Wild3Action::SweetScentLand,
+        "vanilla_safari_middle_south_dry_sour_pokeblock_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([0, 50, 0, 0, 11])),
+        false,
+        false,
+        61.85,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_mgba() {
+    map_cycle_calibration(
         Gen3Lead::CuteCharm(crate::Gender::Male),
         Wild3Action::SweetScentLand,
-        "male_cute_charm_safari_middle_south_pokeblock_white.jsonl",
+        "male_cute_charm_safari_middle_south_pokeblock_white_mGBA.jsonl",
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 1, 1, 1, 0])),
+        false,
+        true,
         24.49,
     );
 }
 
 #[test]
-fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock() {
-    map_pokeblock_cycle_calibration(
+fn wild3_cycle_calib_cute_charm_male_safari_middle_south_white_pokeblock_retail() {
+    map_cycle_calibration(
+        Gen3Lead::CuteCharm(crate::Gender::Male),
+        Wild3Action::SweetScentLand,
+        "male_cute_charm_safari_middle_south_pokeblock_white_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([1, 1, 1, 1, 0])),
+        false,
+        false,
+        63.62,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_mgba() {
+    map_cycle_calibration(
         Gen3Lead::Synchronize(crate::Nature::Brave),
         Wild3Action::SweetScentLand,
-        "synchronize_brave_safari_middle_south_spicy_pokeblock.jsonl",
+        "synchronize_brave_safari_middle_south_spicy_pokeblock_mGBA.jsonl",
         &safari_south_map_data(),
         Some(Wild3SafariPokeblockGenOpt::Specific([1, 0, 0, 0, 0])),
+        false,
+        true,
         34.50,
+    );
+}
+
+#[test]
+fn wild3_cycle_calib_synchronize_brave_safari_middle_south_spicy_pokeblock_retail() {
+    map_cycle_calibration(
+        Gen3Lead::Synchronize(crate::Nature::Brave),
+        Wild3Action::SweetScentLand,
+        "synchronize_brave_safari_middle_south_spicy_pokeblock_retail.jsonl",
+        &safari_south_map_data(),
+        Some(Wild3SafariPokeblockGenOpt::Specific([1, 0, 0, 0, 0])),
+        false,
+        false,
+        74.46,
     );
 }
 
@@ -489,6 +869,38 @@ fn safari_south_map_data() -> Wild3MapGameData {
         ],
         is_safari: true,
         actions_with_safari_pokeblock: vec![Wild3Action::SweetScentLand],
+        ..Wild3MapGameData::default()
+    }
+}
+
+fn granite_cave_stevens_room_map_data() -> Wild3MapGameData {
+    let land_slots = [
+        (Species::Zubat, 7),
+        (Species::Makuhita, 8),
+        (Species::Makuhita, 7),
+        (Species::Zubat, 8),
+        (Species::Makuhita, 9),
+        (Species::Abra, 8),
+        (Species::Makuhita, 10),
+        (Species::Makuhita, 6),
+        (Species::Aron, 7),
+        (Species::Aron, 8),
+        (Species::Aron, 7),
+        (Species::Aron, 8),
+    ];
+    Wild3MapGameData {
+        map_id: "MAP_GRANITE_CAVE_STEVENS_ROOM".into(),
+        map_internal_idx: 45,
+        slots_by_action: vec![
+            land_slots
+                .into_iter()
+                .map(|(species, level)| Wild3EncounterGameData {
+                    min_level: level,
+                    max_level: level,
+                    species_data: SpeciesData { species },
+                })
+                .collect(),
+        ],
         ..Wild3MapGameData::default()
     }
 }

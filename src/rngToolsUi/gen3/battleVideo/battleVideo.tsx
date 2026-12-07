@@ -549,12 +549,14 @@ export type Props = {
     adv: number | null,
     consoleType: Gen3Console | null,
   ) => void;
+  showSkipButton?: boolean;
 };
 
 export const BattleVideo = ({
   fixedData,
   specifiedBuffer,
   setBattleVideoAdv,
+  showSkipButton = true,
 }: Props) => {
   const [milliseconds, setMilliseconds] = React.useState<number[]>([]);
   const [timerLabels, setTimerLabels] = React.useState<string[]>([]);
@@ -701,14 +703,16 @@ export const BattleVideo = ({
             </Button>
           )}
 
-          <Button
-            trackerId="wild3_battle_video_skip"
-            onClick={() => {
-              setBattleVideoAdv(null, null);
-            }}
-          >
-            Skip (no Battle Video created)
-          </Button>
+          {showSkipButton && (
+            <Button
+              trackerId="wild3_battle_video_skip"
+              onClick={() => {
+                setBattleVideoAdv(null, null);
+              }}
+            >
+              Skip (no Battle Video created)
+            </Button>
+          )}
         </Flex>
       )}
     </>

@@ -194,13 +194,9 @@ const tools = {
     () => import("~/rngToolsUi/gen3/wild/wild3Calib"),
     (mod) => mod.Wild3Calib,
   ),
-  Wild3LeadCycleSpeedSelector: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3LeadCycleSpeedSelector"),
-    (mod) => mod.Wild3LeadCycleSpeedSelector,
-  ),
-  Wild3TargetSetupAndLeadInputStandalone: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3TargetSetupAndLeadInput"),
-    (mod) => mod.Wild3TargetSetupAndLeadInputStandalone,
+  Wild3LikelihoodCalibrator: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3LikelihoodCalibrator"),
+    (mod) => mod.Wild3LikelihoodCalibrator,
   ),
   Gen3PidSpeedCalculator: lazyLoad(
     () => import("~/rngToolsUi/gen3/pidSpeedCalculator"),
@@ -245,6 +241,14 @@ const tools = {
   Wild3TargetSetupSearcher_WithSetTargetSetup: lazyLoad(
     () => import("~/rngToolsUi/gen3/wild/wild3"),
     (mod) => mod.Wild3TargetSetupSearcher_WithSetTargetSetup,
+  ),
+  Wild3ShowInstructionsControl: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3ShowInstructionsControl,
+  ),
+  Wild3Instructions: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3Instructions,
   ),
   Gen3TidSidGenerator: lazyLoad(
     () => import("~/rngToolsUi/gen3/tidsid"),

@@ -11,8 +11,7 @@ addedOn: "2026-12-07"
 ---
 
 <Gist>
-  Gist: The map, playing song, weather, and animation timing change when a
-  VBlank can interrupt wild Pokémon generation in Emerald.
+  Gist: How the playing song, weather, map internal ID, and animations influence wild Pokémon generation in Emerald.
 </Gist>
 
 ### Prerequisite
@@ -21,9 +20,15 @@ Having read [Lead Impact on Wild Methods in Emerald](/gba-methods-lead-impact) a
 
 ### Overview
 
-The game updates audio and visuals, prepares the wild encounter, and then generates the Pokémon. When the VBlank occurs during generation determines whether the result is Wild-1, Wild-2, Wild-4 or other. A VBlank occurs after 280,896 cycles.
+The game updates audio and visuals, prepares the wild encounter, and then generates the Pokémon. The exact location in the code when the VBlank occurs during the generation determines the triggered method (ex: Wild-1, Wild-2, Wild-4). A VBlank occurs after 280,896 cycles.
 
-As explained in the prior guides, the lead Pokémon greatly impacts the number of cycles spent in preparing the wild encounter. An egg lead skips much of the ability logic, while for a non-egg lead, the game repeatedly uses its PID to determine its ability. The fastest and slowest lead PIDs differ by roughly 71,000 cycles in total. That's normal more than enough to get the wanted method.
+To influence the triggered method, players can influence :
+ - The number of work (CPU cycle) **to prepare the encounter**
+     - This done by controlling the lead Pokémon. The fastest and slowest leads differ by **~71,000** cycles for a typical encounter.
+ - The number of work **before Pokémon generation**
+     - It is the topic of this article.
+
+### Initial cycles
 
 However, in some cases, it's not sufficient. This article will cover other controllable aspects that impacts the likelihood of hitting the wanted method:
 
@@ -72,7 +77,7 @@ Surprisingly, switching between Mono and Stereo audio does not change the CPU cy
 
 ### Animation updates
 
-The general outdoor tileset checks its animation schedule every overworld frame. It queues a tile update only at certain points in each 16-frame block:
+Tile animations are split into groups. On a given frame, only one group of animations are updated. It repeats every 16 frames.  
 
 | Frame position in the block | Tile update     |
 | --------------------------- | --------------- |
@@ -81,22 +86,22 @@ The general outdoor tileset checks its animation schedule every overworld frame.
 | 2                           | Sand-water edge |
 | 3                           | Waterfall       |
 | 4                           | Land-water edge |
-| 5-15                        | None of these   |
+| 5-15                        | No update       |
 
-These five tile updates **cannot occur on the same frame as each other**. At most one is queued on a frame, and each type returns once every 16 frames. This makes the frame position relevant to how much work happens before the encounter. Other work, such as weather and player-sprite updates, can still happen on that frame.
+Other animations, such as weather and player-sprite updates, are on a separate schedule and can line up on the same frame as any of those tile animations.
 
-The measured **non-audio** component ranges from **9,471 to 80,530 cycles** across the calibration data. The smallest sample is underwater Route 126 using Sweet Scent on water. The largest is Route 119 during a thunderstorm while surfing and fishing with the Super Rod. This component includes more than the five tile animations, so its full range should not be attributed to them alone.
+The quickest non-audio work is underwater in Route 126 with **~9,000 cycles**. The slowest is in surfing in Route 119 during Thunderstorm at **~80,000 cycles**.
 
-The map lookup, lead, audio update, and visual update all contribute to the cycle count. Together, they shift the point at which a VBlank can interrupt Pokémon generation and change which wild method is triggered.
+## Conclusion
 
-## Research
-
-TODO: modded ROM
+By combining the different controls, it is possible to get as low as **~22,000 cycles** before the encounter preparation, and as high as **~141,000 cycles**. Further combined with the lead flexibility, it's a total of **~190,000 cycles** that is under the player's control to influence wild methods.
 
 
+## Research information
+
+Cycle datasets used in this article were generated on a GBA running a modified Pokémon Emerald ROM. The ROM uses the GBA internal CPU cycle counter `REG_TM1CNT_L` to benchmark the functions.
 
 ## Credits
 
 - RainingChain for the cycle research and article.
-- mGBA team for the emulator used for cycle research.
 - [pret team](https://github.com/pret/pokeemerald) for the Emerald decompilation.

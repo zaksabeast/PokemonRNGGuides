@@ -5958,7 +5958,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Fossil RNG",
       navDrawerTitle: "Fossil RNG",
       description:
@@ -6276,6 +6276,45 @@ export const guides = {
     getRawFile: memoize(async () => {
       const file = await import(
         "~/../guides/Gen 3/Emerald/GBA Methods Part3.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
+  "/gba-methods-audio/": {
+    meta: {
+      id: "/gba-methods-audio/",
+      categories: ["Emerald"],
+      section: "technical_info",
+      guideVariants: null,
+      guideKey: "false-Methods & Audio",
+      isNew: true,
+      title: "How Audio Affects Wild Methods in Emerald",
+      navDrawerTitle: "Methods & Audio",
+      description:
+        "How the music, weather, map, and animation timing affect wild methods in Emerald.",
+      slug: "/gba-methods-audio/",
+      isRoughDraft: false,
+      orderPriority: 4,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-07",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-08",
+      type: "baseGuide",
+      canonical: "/gba-methods-audio/",
+      file: "guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx",
+      translations: null,
+      guideGroupId: "en:false-Methods & Audio:Emerald",
+      guideVariantLinks: null,
+      displayAttributes: [],
+    },
+    Guide: React.lazy(
+      () => import("~/../guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx"),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx?raw"
       );
       return file.default;
     }),
@@ -11020,7 +11059,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Starter RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Starter RNG",
       navDrawerTitle: "Starter RNG",
       description:
@@ -15980,7 +16019,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "究极之日/究极之月化石乱数",
       navDrawerTitle: "化石乱数",
       description:
@@ -19331,7 +19370,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Starter RNG",
-      isNew: true,
+      isNew: false,
       title: "究极之日/究极之月御三家乱数",
       navDrawerTitle: "御三家乱数",
       description: "学习在究极之日/究极之月中获得理想个体、性格及异色御三家。",
@@ -20478,6 +20517,7 @@ export const guideSlugs = [
   "/frlg-tips-rng/",
   "/gamecube/",
   "/gba-methods-3-5/",
+  "/gba-methods-audio/",
   "/gba-methods-lead-impact/",
   "/gba-methods/",
   "/gba-overview/",

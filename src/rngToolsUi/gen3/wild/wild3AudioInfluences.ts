@@ -222,15 +222,8 @@ export const getWild3TargetAudioInfluences = (
   data: Wild3SearcherCycleDataByLead | null | undefined,
   rngManipulatedLeadPid: boolean,
 ): Wild3AudioInfluences => {
-  const lower = data?.common_lower_lead;
-  const upper = data?.common_upper_lead;
-  const hasSharedAudioInfluences =
-    lower?.weather === upper?.weather &&
-    lower?.playing_song === upper?.playing_song;
   const preferred =
-    rngManipulatedLeadPid || hasSharedAudioInfluences
-      ? (getDisplayedWild3CycleData(data, rngManipulatedLeadPid) ?? {})
-      : {};
+    getDisplayedWild3CycleData(data, rngManipulatedLeadPid) ?? {};
 
   return normalizeWild3AudioInfluences(mapId, action, preferred);
 };

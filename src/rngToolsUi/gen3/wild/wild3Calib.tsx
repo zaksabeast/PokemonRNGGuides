@@ -7,7 +7,10 @@ import {
   type SummaryRow,
 } from "~/components/form";
 import { EmbeddedRunTimer } from "~/rngToolsUi/timer/embeddedRunTimer";
-import { TargetSetup } from "./wild3TargetSetupInput";
+import {
+  type TargetSetup,
+  Wild3CalibSetupInput,
+} from "./wild3TargetSetupInput";
 import { Wild3CalibCaughtMon } from "./wild3CalibCaughtMon.component";
 import { Gen3Console, gen3ConsoleFpsMap } from "~/types/console";
 import {
@@ -26,24 +29,17 @@ import { FeebasTileVisualizer } from "./feebasMap";
 
 import Instructions_calib_with_battle_video from "./instructions_calib_with_battle_video.mdx";
 import Instructions_calib_without_battle_video from "./instructions_calib_without_battle_video.mdx";
-import Instructions_calib_wrong_method from "./instructions_calib_wrong_method.mdx";
-import { Wild3LeadCycleSpeedSelector } from "./wild3LeadCycleSpeedSelector";
+import Instructions_calib_skip_setup from "./instructions_calib_skip_setup.mdx";
 import { Wild3Action } from "../../../../rng_tools/pkg/rng_tools";
 import { Wild3PokeblockDescription } from "~/components/form/pokemon/pokeblockField";
-import {
-  AVERAGE_LEAD_CYCLE_SPEED,
-  FASTEST_LEAD_CYCLE_SPEED,
-  SLOWEST_LEAD_CYCLE_SPEED,
-} from "./wild3LeadCycleSpeedInput";
-import { match } from "ts-pattern";
-import { Wild3TargetSetupAndLeadInput } from "./wild3TargetSetupAndLeadInput";
+import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
 import { Gen3CalibFields, CalibOffset } from "../pokemonRng/calib";
 import { getGen3CalibPreviousStepRows } from "../pokemonRng/labels";
 import {
   defaultAudioInfluences,
-  type Wild3AudioInfluences,
   formatWild3Weather,
   formatPlayingSong,
+  getWild3AudioInfluenceOptions,
 } from "./wild3AudioInfluences";
 
 const FISHING_CALIB_OFFSET: CalibOffset = {
@@ -87,36 +83,33 @@ const getEncounterTimerLabel = (action: Wild3Action | undefined): string => {
 
 type Props = AllOrNone<{
   targetSetup: TargetSetup;
-  audioInfluences: Wild3AudioInfluences;
   battleVideoInfo: BattleVideoInfo;
-  leadCycleSpeed: number;
-  feebasCycles?: number | null;
   clearAll?: () => void;
-  displayInstructions?: boolean;
 }> & {
+  displayInstructions?: boolean;
   simplified?: boolean;
   summaryTitle?: string;
+  onEdit?: () => void;
+  setupPrefill?: TargetSetup | null;
 };
 
 export const Wild3Calib = ({
   targetSetup: targetSetupProp,
-  audioInfluences: audioInfluencesProp,
-  leadCycleSpeed: leadCycleSpeedProp,
-  feebasCycles: feebasCyclesProp,
   battleVideoInfo: battleVideoInfoProp,
   clearAll,
   displayInstructions = true,
   simplified = false,
   summaryTitle = "Setup info from previous steps",
+  onEdit,
+  setupPrefill,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     targetSetupProp ?? null,
   );
-  const [localFeebasCycles, setLocalFeebasCycles] = React.useState<
-    number | null
-  >(null);
   const [targetSetupHasEncounter, setTargetSetupHasEncounter] =
     React.useState(false);
+  const [battleVideoTargetPaintingAdvs, setBattleVideoTargetPaintingAdvs] =
+    React.useState<TargetSetup["targetPaintingAdvs"] | null>(null);
 
   React.useEffect(() => {
     setTargetSetup(targetSetupProp ?? null);
@@ -125,18 +118,11 @@ export const Wild3Calib = ({
   const [targetSetupResult, setTargetSetupResult] =
     React.useState<React.ReactNode>(null);
 
-  const [overwriteAudioInfluences, setOverwriteAudioInfluences] =
-    React.useState<Wild3AudioInfluences | null>(null);
-  const [overwriteLeadCycleSpeed, setOverwriteLeadCycleSpeed] = React.useState<
-    number | null
-  >(null);
-
   const finalLeadCycleSpeed =
-    overwriteLeadCycleSpeed ?? leadCycleSpeedProp ?? AVERAGE_LEAD_CYCLE_SPEED;
+    targetSetup?.cycleOptions.leadCycleSpeed ?? AVERAGE_LEAD_CYCLE_SPEED;
   const finalAudioInfluences =
-    overwriteAudioInfluences ?? audioInfluencesProp ?? defaultAudioInfluences;
-  const finalFeebasCycles =
-    feebasCyclesProp === undefined ? localFeebasCycles : feebasCyclesProp;
+    targetSetup?.cycleOptions.audioInfluences ?? defaultAudioInfluences;
+  const finalFeebasCycles = targetSetup?.feebasCycle ?? null;
 
   React.useEffect(() => {
     if (targetSetup == null) {
@@ -144,23 +130,18 @@ export const Wild3Calib = ({
       return setTargetSetupResult(null);
     }
 
-    calculateTargetSetupResult(
+    calculateTargetSetupResult({
       targetSetup,
-      finalLeadCycleSpeed,
-      finalAudioInfluences,
-      finalFeebasCycles,
-      !simplified,
-    ).then(({ content, hasEncounter }) => {
+      showProbabilityInfo: !simplified,
+    }).then(({ content, hasEncounter }) => {
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
+
+      if (hasEncounter && targetSetupProp == null) {
+        setBattleVideoTargetPaintingAdvs(targetSetup.targetPaintingAdvs);
+      }
     });
-  }, [
-    finalLeadCycleSpeed,
-    targetSetup,
-    finalAudioInfluences,
-    finalFeebasCycles,
-    simplified,
-  ]);
+  }, [targetSetup, targetSetupProp, simplified]);
 
   const [battleVideoInfo, setBattleVideoInfo] =
     React.useState<BattleVideoInfo | null>(battleVideoInfoProp ?? null);
@@ -178,39 +159,23 @@ export const Wild3Calib = ({
   const [hasHitTargetAdv, setHasHitTargetAdv] = React.useState(false);
 
   React.useEffect(() => {
-    setOverwriteLeadCycleSpeed(null);
-    setOverwriteAudioInfluences(null);
     setHasHitTargetAdv(false);
   }, [targetSetupProp]);
 
-  const handleTargetSetupChange = (setup: TargetSetup) => {
+  const handleTargetSetupChange = (setup: TargetSetup | null) => {
     setTargetSetup(setup);
-    setOverwriteLeadCycleSpeed(null);
-    setOverwriteAudioInfluences(null);
     setHasHitTargetAdv(false);
   };
 
   const targetSetupInputForm = () => (
-    <Wild3TargetSetupAndLeadInput
-      setTargetSetup={handleTargetSetupChange}
-      setFeebasCycles={setLocalFeebasCycles}
-      audioInfluences={finalAudioInfluences}
-      setAudioInfluences={setOverwriteAudioInfluences}
-      setLeadCycleSpeed={setOverwriteLeadCycleSpeed}
-      leadCycleSpeed={finalLeadCycleSpeed}
-      displayInstructions={displayInstructions}
-      permitEnablingDebugOptions={false}
-      initialDisplayLeadCycleSpdButton
-    />
+    <>
+      {displayInstructions && <Instructions_calib_skip_setup />}
+      <Wild3CalibSetupInput
+        setTargetSetup={handleTargetSetupChange}
+        setupPrefill={setupPrefill}
+      />
+    </>
   );
-
-  const leadCycleSpeedToText = (spd: number) => {
-    return match(spd)
-      .with(AVERAGE_LEAD_CYCLE_SPEED, () => `Average`)
-      .with(FASTEST_LEAD_CYCLE_SPEED, () => `Fastest (${spd})`)
-      .with(SLOWEST_LEAD_CYCLE_SPEED, () => `Slowest (${spd})`)
-      .otherwise(() => `${spd}`);
-  };
 
   const setLatestHitAdv = (
     hitAdv: {
@@ -255,26 +220,30 @@ export const Wild3Calib = ({
   ];
 
   const battleVideoInfoInputForm = () => {
-    if (targetSetup == null || !targetSetupHasEncounter) {
+    if (battleVideoTargetPaintingAdvs == null) {
       return null;
     }
 
     return (
       <BattleVideoInfoInput
-        targetPaintingAdvs={targetSetup.targetPaintingAdvs}
+        targetPaintingAdvs={battleVideoTargetPaintingAdvs}
         setBattleVideoInfo={setBattleVideoInfo}
       />
     );
   };
 
   const canDoCalib =
-    battleVideoInfo != null || targetSetup?.targetPaintingAdvs.before === 0;
+    initialAdv > 0 || targetSetup?.targetPaintingAdvs.before === 0;
 
   const infoFromPrevSteps = () => {
     if (targetSetupProp == null) {
       return null;
     }
 
+    const { weathers } = getWild3AudioInfluenceOptions(
+      targetSetupProp.map,
+      targetSetupProp.action,
+    );
     const rows: SummaryRow[] = [
       {
         label: "Map",
@@ -287,11 +256,20 @@ export const Wild3Calib = ({
       {
         label: "Weather audio",
         value: formatWild3Weather(finalAudioInfluences.weather),
-        show: !simplified,
+        show: !simplified && weathers.length > 1,
       },
       {
         label: "Playing song",
         value: formatPlayingSong(finalAudioInfluences.playing_song),
+        tooltip:
+          finalAudioInfluences.playing_song === "MapSong"
+            ? {
+                title: "Map song",
+                description: isFishingAction(targetSetupProp.action)
+                  ? "Map song plays when fishing while standing near water, not on a bike."
+                  : "Map song plays when not on a bike.",
+              }
+            : undefined,
         show: !simplified,
       },
       {
@@ -321,11 +299,11 @@ export const Wild3Calib = ({
       }),
       {
         label: "Lead Cycle Speed",
-        value: leadCycleSpeedToText(leadCycleSpeedProp),
+        value: finalLeadCycleSpeed,
         show:
           !simplified &&
           targetSetupProp.lead !== "Egg" &&
-          overwriteLeadCycleSpeed === null,
+          targetSetupProp.cycleOptions.useAdvancedCycleOptions,
       },
       {
         label: "Target Pokémon",
@@ -348,27 +326,30 @@ export const Wild3Calib = ({
         <FormSection title={summaryTitle}>
           <FormSummary rows={rows} />
           {clearAll != null && (
-            <Button
-              trackerId="wild3Calib_clearAll"
-              danger
-              maxWidth={150}
-              size="small"
-              onClick={clearAll}
-            >
-              Clear All
-            </Button>
+            <Flex gap={8}>
+              {onEdit != null && (
+                <Button
+                  trackerId="wild3Calib_edit"
+                  maxWidth={150}
+                  size="small"
+                  onClick={onEdit}
+                >
+                  Edit
+                </Button>
+              )}
+              <Button
+                trackerId="wild3Calib_clearAll"
+                danger
+                maxWidth={150}
+                size="small"
+                onClick={clearAll}
+              >
+                Clear All
+              </Button>
+            </Flex>
           )}
         </FormSection>
       </FormCard>
-    );
-  };
-
-  const inputForms = () => {
-    return (
-      <>
-        {targetSetupInputForm()}
-        {battleVideoInfoInputForm()}
-      </>
     );
   };
 
@@ -377,7 +358,19 @@ export const Wild3Calib = ({
 
   return (
     <Flex gap={32} vertical>
-      {targetSetupProp == null ? inputForms() : infoFromPrevSteps()}
+      {targetSetupProp == null ? targetSetupInputForm() : infoFromPrevSteps()}
+
+      {targetSetupProp == null &&
+        targetSetup != null &&
+        targetSetupResult != null && (
+          <FormCard>
+            <FormSummary
+              rows={[{ label: "Target Pokémon", value: targetSetupResult }]}
+            />
+          </FormCard>
+        )}
+
+      {targetSetupProp == null && battleVideoInfoInputForm()}
 
       {canDoCalib && targetSetup != null && targetSetupHasEncounter && (
         <>
@@ -395,13 +388,6 @@ export const Wild3Calib = ({
             offset={offset}
             humanInputDelay={humanInputDelay}
             setHumanInputDelay={setHumanInputDelay}
-            extraRows={[
-              {
-                label: "Lead cycle speed (from calibration)",
-                value: leadCycleSpeedToText(overwriteLeadCycleSpeed ?? 0),
-                show: !simplified && overwriteLeadCycleSpeed !== null,
-              },
-            ]}
           />
           <EmbeddedRunTimer
             milliseconds={milliseconds}
@@ -411,34 +397,13 @@ export const Wild3Calib = ({
           />
           <Wild3CalibCaughtMon
             targetSetup={targetSetup}
-            feebasCycles={finalFeebasCycles}
-            audioInfluences={finalAudioInfluences}
             setLatestHitAdv={setLatestHitAdv}
-            leadCycleSpeed={finalLeadCycleSpeed}
           />
-          {hasHitTargetAdv && targetSetup != null && (
-            <>
-              {simplified ? (
-                <p>
-                  You hit the target advance but a different method. Try again,
-                  or use Ignore Recommended Setups to search with an Egg lead
-                  for a more consistent setup.
-                </p>
-              ) : (
-                <>
-                  <Instructions_calib_wrong_method />
-                  <Wild3LeadCycleSpeedSelector
-                    targetSetup={targetSetup}
-                    feebasCycles={finalFeebasCycles}
-                    audioInfluences={finalAudioInfluences}
-                    setAudioInfluences={setOverwriteAudioInfluences}
-                    permitEnablingDebugOptions
-                    setLeadCycleSpeed={setOverwriteLeadCycleSpeed}
-                    leadCycleSpeed={finalLeadCycleSpeed}
-                  />
-                </>
-              )}
-            </>
+          {hasHitTargetAdv && (
+            <p>
+              You hit the target advance but a different method. Try again, or
+              search for a new setup with a higher likelihood.
+            </p>
           )}
         </>
       )}

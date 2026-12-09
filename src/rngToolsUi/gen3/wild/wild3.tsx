@@ -5,29 +5,16 @@ import { Skeleton } from "antd";
 import { EmeraldPaintingReseeding } from "../paintingReseeding/paintingReseeding";
 import { Wild3TargetSetupSearcher } from "./wild3TargetSetupSearcher";
 import { hydrationLock } from "~/utils/hydration";
-import z from "zod";
 import { Flex } from "~/components/flex";
 import { useCurrentStep } from "~/components/stepper/state";
 import { Wild3Calib } from "./wild3Calib";
 import { BattleVideoInfo } from "../battleVideo/battleVideo";
-import {
-  gen3LeadSchema,
-  wild3Actions,
-  wild3FeebasStates,
-  wild3MassOutbreakStates,
-  wild3RoamerStates,
-} from "./utils";
-import { gen3Methods } from "~/types";
-import { pokeblockSchema } from "~/types/pokeblock";
-import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
-import {
-  defaultAudioInfluences,
-  wild3AudioInfluencesSchema,
-  normalizeWild3AudioInfluences,
-  type Wild3AudioInfluences,
-} from "./wild3AudioInfluences";
 import { EmeraldAceChangeSid } from "../ace/emeraldAceChangeSid";
 import { createBattleVideoInfoAtom } from "../pokemonRng/shared";
+import { atom } from "jotai";
+import { SwitchField } from "~/components/form";
+import React from "react";
+import { targetSetupAtomSchema } from "./wild3TargetSetupAtomSchema";
 
 /*
 Possible user flows (documentation for testing):
@@ -36,7 +23,7 @@ Possible user flows (documentation for testing):
       Step2: Skip.
       Step3: Wild1 bad adv: Whismur, Lvl 6, Female, Hasty, Soundproof, 24/12/7/11/9/9, adv 1027
              Wild2 target adv: Abra, Lvl 7, Male, InnerFocus, Lonely, HP 21, ATK 8, DEF 8, SPA 20, SPD 14, SPE 17
- - Case 2) Step 1: Target advance without painting. Step 2: Press "Skip creating battle video".
+ - Case 2) Step 1: Target advance without painting. Step 2: Press "Skip Battle Video".
       Step1: Abra, no filter, min adv 10000, select adv 10004, Wild1 (Abra, Lvl 8, Male, Careful, HP 22, ATK 10, DEF 9, SPA 19, SPD 16, SPE 21).
       Step2: Skip.
       Step3: Zubat, Lvl 7, Female, Serious, 23/12/11/9/12/14, adv 10008
@@ -51,44 +38,46 @@ Possible user flows (documentation for testing):
       Step 3: Nincada, Lvl 6, Female, Compound Eyes, Naive, 19/10/17/8/8/12, adv 20000
  - Case 6) Step 1: Target advance with painting. Step 2: Create battle video but can't update battle video because too close to target.
        Same as Case 5, but manually specify a battle video safety buffer of 20,000.
- - Case 7) Step 1: Target advance with painting. Step 2: Skip battle video (either with or without button). Step 3: Blocked.
-       Same as Case 6, but skip battle video.
+ - Case 7) Step 1: Target advance with painting. Step 2: "Skip Battle Video" is unavailable.
+       Navigate to Step 3 directly and verify that it requires a Battle Video from Step 2.
  - Case 8) Skip Step 1. Step 2: Battle video without painting. Step 3: Must provide target and battle video info.
  - Case 9) Skip Step 1. Step 2: Painting. Can create but can't update battle video because too close to target. Step 3: Must provide target and battle video info.
  - Case 10) Skip Step 1. Step 2: Painting. Can create and update battle video. Step 3: Must provide target and battle video info.
  - Case 11) Skip Step 1 & 2. Step 3: Must provide target and battle video info.
       Route 116, Sweet Scent, Ordinary Lead, Custom speed 100, advs 2,582 | ~19,887, wild1 (Abra, Lvl 7, Male, Synchronize, Modest, HP 22, ATK 8, DEF 9, SPA 23, SPD 14, SPE 19)
- - Case 12) Calibrate lead cycle speed with default value from step 1
-      Step1: Abra, no filter, adv 1005, Wild4, vanilla lead. (Abra, Lvl 7, Male, InnerFocus, Lonely, HP 21, ATK 8, DEF 7, SPA 20, SPD 14, SPE 17)
-        Don't select a particular lead cycle speed.
-      Step2: Skip.
-      Step3: Expected: Displayed "Lead cycle speed" is Average. Likelihood is ~50.8%.
-             Wild2 target adv: Abra, Lvl 7, Male, InnerFocus, Lonely, HP 21, ATK 8, DEF 8, SPA 20, SPD 14, SPE 17
-             Change lead cycle speed for ideal.
- - Case 13) Calibrate lead with specified lead cycle speed from step 1
-      Same as case 12, but select the ideal lead cycle speed in step 1.
-      In step 3: the Lead cycle speed displayed is ~603. Likelihood is ~96.6%.
- - Case 14) Skip step 1 & 2.
-      Same as case 12, but select the ideal lead cycle speed in step 1.
-      In step 3: the Lead cycle speed displayed is ~603. Likelihood is ~96.6%.
- - Case 15) Skip step 1 & 2.
-      Same as case 12, but select the egg lead setup (target method wild1) in step 1.
-      Lead cycle speed is unchangeable.
+ - Case 12) Step 1: Search for Abra at advance 1005, Wild4, ordinary lead.
+      Compare results with "Using RNG-manipulated lead PID?" off and on.
+      The first search shows common likelihood. The second shows Ideal Lead Speed and Ideal Likelihood.
+      Select a setup and skip Step 2. Step 3 uses the selected setup's audio and lead speed
+      and shows the setup as a read-only summary.
+ - Case 13) Step 1: Search with shininess set to Any and no level or Hidden Power filter.
+      Verify the combined TID/SID row and that Level and Hidden Power columns are hidden.
+      Search again with a minimum or maximum level and a Hidden Power filter to reveal those columns.
+      For a Feebas setup, hover over Likelihood and verify the method includes its VBlank count, such as Wild4-F2.
+ - Case 14) Step 3: From a Step 1 setup, compare Edit with Clear All.
+      Both stay on Step 3 and clear the selected target and Battle Video.
+      Edit prefills the manual form from the previous setup. Clear All opens it with defaults.
+ - Case 15) Step 3: Skip Step 1 and calculate a manual target.
+      The Target Pokémon summary appears above the Battle Video and Console fields.
+      Edit a setup field. The summary and timer hide until recalculation, and Battle Video inputs keep their values.
+      In the manual form, choosing an Egg lead hides the lead speed input.
+      With advanced cycle options open, verify that weather is hidden when there is one choice and that a 0% likelihood has a colored warning triangle.
+ - Case 16) Step 3: Toggle "Display advanced distinguishing fields" while finding a caught Pokémon.
+      Nature stays visible, and Gender appears for species with multiple possible genders.
+      The toggle controls Rare Candy inputs and the Remove, Rare Candy stats, and IV Rating columns.
+ - Case 17) Open the Likelihood Calibrator from the manual form's advanced options.
+      Verify that it opens in a new tab with the setup, audio, and lead speed prefilled.
+      Cycle options are always visible. The method distribution and cycle details update as inputs change.
+ - Case 18) Turn off "Show instructions" and navigate through the three steps.
+      The guide instructions are hidden and the tools remain available.
 */
 
 /*
  ===Components overview ===
 
 Utilities:
-  - Wild3TargetSetupInput
-      display: fields to manually indicate setup
-      output = TargetSetup
-  - Wild3LeadCycleSpeedSelector
-      input = target setup
-      display likelihood by lead cycle speed
-      output = lead cycle speed
-  - Wild3TargetSetupAndLeadInput
-      Wild3TargetSetupInput + Wild3LeadCycleSpeedSelector
+  - Wild3CalibSetupInput
+      submits a manual TargetSetup and clears the calculated target when setup inputs change
   - EmeraldPaintingReseeding
       input = target advance
       output = battle video
@@ -97,57 +86,21 @@ Utilities:
       displays fields to specify caught pokemon
       output = hit advance
 
-All-in-one Wild webtool:
-  Wild3: Root for steps 1,2,3
+Standalone:
+  - Wild3 (Root for steps 1,2,3): 
+    Step-1: Wild3TargetSetupSearcher
+        display: fields to search for target pokemon
+        output = TargetSetup (including cycle options and the Feebas cycle)
 
-  Step-1: Wild3TargetSetupSearcher
-      display: fields to search for target pokemon
-      output = TargetSetup + LeadCycleSpeed
-      equivalent to Wild3TargetSetupAndLeadInput
+    Step-2: EmeraldPaintingReseeding
 
-  Step-2: EmeraldPaintingReseeding
+    Step-3: Wild3Calib
+      Mode 1: If Step 1 is completed, uses the selected setup and Battle Video info as readonly. Then Wild3CalibCaughtMon
+      Mode 2: If Step 1 is skipped, displays Wild3CalibSetupInput. Then Wild3CalibCaughtMon
 
-  Step-3: Wild3Calib
-    display: Wild3CalibCaughtMon + Wild3LeadCycleSpeedSelector
-             if target setup was skipped, displays Wild3TargetSetupInput
-
+  - Wild3LikelihoodCalibrator
+      setup fields and shows the live method distribution and cycle details with all possible cycle calibration options
 */
-
-const targetSetupAtomSchema = z.object({
-  targetSetup: z
-    .object({
-      map: z.string(),
-      feebasState: z.enum(wild3FeebasStates),
-      feebasVblankCount: z
-        .number()
-        .int()
-        .min(0)
-        .max(5)
-        .nullable()
-        .optional()
-        .default(null),
-      roamerState: z.enum(wild3RoamerStates),
-      massOutbreakState: z.enum(wild3MassOutbreakStates),
-      action: z.enum(wild3Actions),
-      lead: gen3LeadSchema,
-      targetPaintingAdvs: z.object({
-        before: z.number().int().min(0).max(0xffffffff),
-        after: z.number().int().min(0).max(0xffffffff),
-      }),
-      targetMethod: z.enum(gen3Methods),
-      requiresWhiteFlute: z.boolean().optional().default(false),
-      safariPokeblock: pokeblockSchema.optional().default(null),
-      aceSid: z
-        .number()
-        .int()
-        .min(0)
-        .max(0xffff)
-        .optional()
-        .nullable()
-        .default(null),
-    })
-    .nullable(),
-});
 
 const targetSetupAtom = atomWithPersistence(
   "emerald_wild_targetSetup",
@@ -155,42 +108,34 @@ const targetSetupAtom = atomWithPersistence(
   { targetSetup: null },
 );
 
-const wild3AudioInfluencesAtomSchema = z.object({
-  audioInfluences: wild3AudioInfluencesSchema,
-});
-
-const wild3AudioInfluencesAtom = atomWithPersistence(
-  "emerald_wild_audioInfluences",
-  wild3AudioInfluencesAtomSchema,
-  { audioInfluences: defaultAudioInfluences },
-);
-
-const leadCycleSpeedAtomSchema = z.object({
-  leadCycleSpeed: z.number().int().min(0).max(900),
-});
-
-const leadCycleSpeedAtom = atomWithPersistence(
-  "emerald_wild_leadCycleSpeed",
-  leadCycleSpeedAtomSchema,
-  { leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED },
-);
-
-const feebasCyclesAtom = atomWithPersistence(
-  "emerald_wild_feebasCycles",
-  z.object({
-    feebasCycles: z.number().int().min(0).max(0xffffffff).nullable(),
-  }),
-  { feebasCycles: null },
-);
-
 const battleVideoInfoAtom = createBattleVideoInfoAtom(
   "emerald_wild_battleVideoInfo",
 );
+const showInstructionsAtom = atom(true);
+
+export const Wild3ShowInstructionsControl = () => {
+  const [showInstructions, setShowInstructions] = useAtom(showInstructionsAtom);
+
+  return (
+    <SwitchField
+      label="Show instructions"
+      value={showInstructions}
+      onChange={setShowInstructions}
+    />
+  );
+};
+
+export const Wild3Instructions = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [showInstructions] = useAtom(showInstructionsAtom);
+
+  return showInstructions ? children : null;
+};
 
 export const useTargetSetup = () => useAtom(targetSetupAtom);
-export const useWild3AudioInfluences = () => useAtom(wild3AudioInfluencesAtom);
-export const useLeadCycleSpeed = () => useAtom(leadCycleSpeedAtom);
-export const useFeebasCycles = () => useAtom(feebasCyclesAtom);
 export const useBattleVideoInfo = () => useAtom(battleVideoInfoAtom);
 
 // Step 1: Vanilla Wild3TargetSetupSearcher
@@ -198,9 +143,6 @@ export const Wild3TargetSetupSearcher_WithSetTargetSetup = () => {
   const [targetSetup, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetup);
 
-  const [, setLeadCycleSpeed] = useLeadCycleSpeed();
-  const [, setFeebasCycles] = useFeebasCycles();
-  const [, setAudioInfluences] = useWild3AudioInfluences();
   const [, setBattleVideoInfo] = useBattleVideoInfo();
 
   if (!targetSetupHydrate.hydrated) {
@@ -213,15 +155,6 @@ export const Wild3TargetSetupSearcher_WithSetTargetSetup = () => {
         targetSetup,
       }),
     );
-    setAudioInfluences(
-      hydrationLock({ audioInfluences: defaultAudioInfluences }),
-    );
-    setLeadCycleSpeed(
-      hydrationLock({
-        leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED,
-      }),
-    );
-    setFeebasCycles(hydrationLock({ feebasCycles: null }));
     setBattleVideoInfo(
       hydrationLock({
         battleVideoInfo: null,
@@ -229,30 +162,7 @@ export const Wild3TargetSetupSearcher_WithSetTargetSetup = () => {
     );
   };
 
-  const handleSetAudioInfluences = (audioInfluences: Wild3AudioInfluences) => {
-    setAudioInfluences(hydrationLock({ audioInfluences }));
-  };
-
-  const handleSetFeebasCycles = (feebasCycles: number | null) => {
-    setFeebasCycles(hydrationLock({ feebasCycles }));
-  };
-
-  const handleSetLeadCycleSpeed = (leadCycleSpeed: number) => {
-    setLeadCycleSpeed(
-      hydrationLock({
-        leadCycleSpeed,
-      }),
-    );
-  };
-
-  return (
-    <Wild3TargetSetupSearcher
-      setTargetSetup={handleSetTargetSetup}
-      setFeebasCycles={handleSetFeebasCycles}
-      setAudioInfluences={handleSetAudioInfluences}
-      setLeadCycleSpeed={handleSetLeadCycleSpeed}
-    />
-  );
+  return <Wild3TargetSetupSearcher setTargetSetup={handleSetTargetSetup} />;
 };
 
 export const EmeraldWildAceChangeSid_WithTargetSetup = () => {
@@ -281,12 +191,10 @@ export const EmeraldWildAceChangeSid_WithTargetSetup = () => {
  **/
 export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
   const [step, setStep] = useCurrentStep();
+  const [showInstructions] = useAtom(showInstructionsAtom);
 
   const [targetSetupLock, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetupLock);
-  const [, setAudioInfluences] = useWild3AudioInfluences();
-  const [, setLeadCycleSpeed] = useLeadCycleSpeed();
-  const [, setFeebasCycles] = useFeebasCycles();
 
   const [battleVideoInfo, setBattleVideoInfo] = useBattleVideoInfo();
   const battleVideoInfoHydrate = useHydrate(battleVideoInfo);
@@ -299,7 +207,7 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
 
   if (targetSetup == null) {
     // If step 1 isn't completed, step 2 info isn't forwarded to step 3, to simplify the code.
-    return <EmeraldPaintingReseeding />;
+    return <EmeraldPaintingReseeding displayInstructions={showInstructions} />;
   }
 
   const onBattleVideoCreatedOrSkipped = (battleVideoInfo: BattleVideoInfo) => {
@@ -317,15 +225,6 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
         targetSetup: null,
       }),
     );
-    setLeadCycleSpeed(
-      hydrationLock({
-        leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED,
-      }),
-    );
-    setFeebasCycles(hydrationLock({ feebasCycles: null }));
-    setAudioInfluences(
-      hydrationLock({ audioInfluences: defaultAudioInfluences }),
-    );
     setBattleVideoInfo(
       hydrationLock({
         battleVideoInfo: null,
@@ -340,46 +239,38 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
         onBattleVideoCreatedOrSkipped={onBattleVideoCreatedOrSkipped}
         targetAction={targetSetup.action}
         clearAll={clearAll}
+        displayInstructions={showInstructions}
       />
     </Flex>
   );
 };
 
 export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
+  const [setupPrefill, setSetupPrefill] = React.useState<TargetSetup | null>(
+    null,
+  );
+  const [showInstructions] = useAtom(showInstructionsAtom);
   const [targetSetupLock, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetupLock);
-  const [audioInfluencesLock, setAudioInfluencesAtom] =
-    useWild3AudioInfluences();
-  const audioInfluencesHydrate = useHydrate(audioInfluencesLock);
-
-  const [leadCycleSpeedLock, setLeadCycleSpeed] = useLeadCycleSpeed();
-  const leadCycleSpeedHydrate = useHydrate(leadCycleSpeedLock);
-
-  const [feebasCyclesLock, setFeebasCycles] = useFeebasCycles();
-  const feebasCyclesHydrate = useHydrate(feebasCyclesLock);
-
   const [battleVideoInfoLock, setBattleVideoInfo] = useBattleVideoInfo();
   const battleVideoHydrate = useHydrate(battleVideoInfoLock);
 
-  if (
-    !targetSetupHydrate.hydrated ||
-    !audioInfluencesHydrate.hydrated ||
-    !leadCycleSpeedHydrate.hydrated ||
-    !feebasCyclesHydrate.hydrated ||
-    !battleVideoHydrate.hydrated
-  ) {
+  if (!targetSetupHydrate.hydrated || !battleVideoHydrate.hydrated) {
     return <Skeleton />;
   }
   const { targetSetup } = targetSetupHydrate.client;
-  const { audioInfluences } = audioInfluencesHydrate.client;
-  const { leadCycleSpeed } = leadCycleSpeedHydrate.client;
-  const { feebasCycles } = feebasCyclesHydrate.client;
   const { battleVideoInfo } = battleVideoHydrate.client;
 
   // To simplify the code, Wild3Calib is not adapted to support battle video info without target setup.
   // The downside is that it forces the user to input twice their battle video advances.
   if (targetSetup == null) {
-    return <Wild3Calib />;
+    return (
+      <Wild3Calib
+        key="manual"
+        displayInstructions={showInstructions}
+        setupPrefill={setupPrefill}
+      />
+    );
   }
 
   // If painting is required, step 2 (creating battle video) can't be skipped.
@@ -399,21 +290,13 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
     consoleType: null,
   };
 
-  const clearAll = () => {
+  const resetSetup = (prefill: TargetSetup | null) => {
+    setSetupPrefill(prefill);
     setTargetSetup(
       hydrationLock({
         targetSetup: null,
       }),
     );
-    setAudioInfluencesAtom(
-      hydrationLock({ audioInfluences: defaultAudioInfluences }),
-    );
-    setLeadCycleSpeed(
-      hydrationLock({
-        leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED,
-      }),
-    );
-    setFeebasCycles(hydrationLock({ feebasCycles: null }));
     setBattleVideoInfo(
       hydrationLock({
         battleVideoInfo: null,
@@ -423,17 +306,12 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
 
   return (
     <Wild3Calib
+      key="selected"
       targetSetup={targetSetup}
-      audioInfluences={normalizeWild3AudioInfluences(
-        targetSetup.map,
-        targetSetup.action,
-        audioInfluences,
-      )}
-      leadCycleSpeed={leadCycleSpeed}
-      feebasCycles={feebasCycles}
       battleVideoInfo={battleVideoInfoWithFallback}
-      clearAll={clearAll}
-      displayInstructions
+      clearAll={() => resetSetup(null)}
+      onEdit={() => resetSetup(targetSetup)}
+      displayInstructions={showInstructions}
     />
   );
 };

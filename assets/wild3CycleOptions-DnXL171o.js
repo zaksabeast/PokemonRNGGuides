@@ -1,0 +1,1 @@
+import{Ct as e,cn as t,sn as n}from"./schemas-CXPPL91o.js";import{O as r,h as i}from"./wild3CalibCaughtMon-4DQ7VV3o.js";var a=t({useAdvancedCycleOptions:e(),audioInfluences:r,leadCycleSpeed:n().int().min(0).max(900),considerMgbaCycleTiming:e()}),o={useAdvancedCycleOptions:!1,leadCycleSpeed:775,audioInfluences:i,considerMgbaCycleTiming:!1};export{a as n,o as t};

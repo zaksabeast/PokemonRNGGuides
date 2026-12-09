@@ -3,13 +3,11 @@ import styled from "@emotion/styled";
 import * as tst from "ts-toolbelt";
 import * as z from "zod";
 import {
-  useForm,
   FormProvider,
   UseFormSetValue,
   DefaultValues,
   useFormState,
 } from "react-hook-form";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Progress, TableProps } from "antd";
 import { Card } from "~/components/card";
 import { Flex } from "~/components/flex";
@@ -19,7 +17,8 @@ import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
 import { Translations } from "~/translations";
 import { GenericForm } from "~/types";
 import { AllOrNone, FeatureConfig, OneOf } from "~/types/utils";
-import { OutlinedButton, PrimaryButton } from "./actionButtons";
+import { FormActions, OutlinedButton, PrimaryButton } from "./actionButtons";
+import { useToolForm } from "./hooks";
 
 export type ToolFormSubmit<FormState extends GenericForm> = (
   values: FormState,
@@ -73,23 +72,6 @@ const Form = styled.form({
   minWidth: 0,
 });
 
-const Actions = styled.div({
-  display: "flex",
-  flexDirection: "column",
-  gap: 12,
-});
-
-const ButtonRow = styled.div({
-  display: "flex",
-  flexWrap: "wrap",
-  gap: 12,
-});
-
-const ErrorText = styled.div(({ theme }) => ({
-  ...theme.typography.bodyMedium,
-  color: theme.token.colorError,
-}));
-
 export const ToolForm = <
   FormState extends GenericForm,
   Result extends tst.O.Object,
@@ -122,17 +104,12 @@ export const ToolForm = <
   onCancel,
 }: Props<FormState, Result>) => {
   const t = useActiveRouteTranslations();
-  const { handleSubmit, setValue, control, ...form } = useForm<FormState>({
-    mode: "onTouched",
-    resolver:
-      validationSchema === undefined
-        ? validationSchema
-        : standardSchemaResolver(validationSchema),
-    resetOptions: { keepDirtyValues: false },
-    defaultValues: initialValues,
+  const { handleSubmit, setValue, control, ...form } = useToolForm<FormState>({
+    initialValues,
     values,
+    validationSchema,
   });
-  const { errors } = useFormState({ control });
+  const { isSubmitting } = useFormState({ control });
 
   const translatedSubmitLabel =
     submitButtonLabel === "Generate" ? t["Generate"] : submitButtonLabel;
@@ -146,8 +123,6 @@ export const ToolForm = <
       setValue,
     });
   };
-
-  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <Card>
@@ -167,44 +142,38 @@ export const ToolForm = <
             }}
           >
             {children}
-            <Actions>
-              {hasErrors && (
-                <ErrorText role="alert">
-                  {t["At least 1 input field is invalid"]}
-                </ErrorText>
+            <FormActions>
+              {submitTrackerId != null && (
+                <PrimaryButton
+                  trackerId={submitTrackerId}
+                  htmlType="submit"
+                  disabled={disableGenerate}
+                  loading={isSubmitting}
+                  icon={
+                    submitButtonIcon == null ? undefined : (
+                      <Icon name={submitButtonIcon} />
+                    )
+                  }
+                >
+                  {translatedSubmitLabel}
+                </PrimaryButton>
               )}
-              <ButtonRow>
-                {submitTrackerId != null && (
-                  <PrimaryButton
-                    trackerId={submitTrackerId}
-                    htmlType="submit"
-                    disabled={disableGenerate}
-                    icon={
-                      submitButtonIcon == null ? undefined : (
-                        <Icon name={submitButtonIcon} />
-                      )
-                    }
-                  >
-                    {translatedSubmitLabel}
-                  </PrimaryButton>
-                )}
-                {additionalButtons}
-                {allowCancel && cancelTrackerId != null && (
-                  <OutlinedButton
-                    trackerId={cancelTrackerId}
-                    htmlType="button"
-                    onClick={onCancel}
-                  >
-                    {translatedCancelLabel}
-                  </OutlinedButton>
-                )}
-                {allowReset && resetTrackerId != null && (
-                  <OutlinedButton trackerId={resetTrackerId} htmlType="reset">
-                    {t["Reset"]}
-                  </OutlinedButton>
-                )}
-              </ButtonRow>
-            </Actions>
+              {additionalButtons}
+              {allowCancel && cancelTrackerId != null && (
+                <OutlinedButton
+                  trackerId={cancelTrackerId}
+                  htmlType="button"
+                  onClick={onCancel}
+                >
+                  {translatedCancelLabel}
+                </OutlinedButton>
+              )}
+              {allowReset && resetTrackerId != null && (
+                <OutlinedButton trackerId={resetTrackerId} htmlType="reset">
+                  {t["Reset"]}
+                </OutlinedButton>
+              )}
+            </FormActions>
           </Form>
 
           {filters != null && (

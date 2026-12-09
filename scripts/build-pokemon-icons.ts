@@ -128,6 +128,7 @@ await fs.writeFile(
     `export type PokemonIconSheet = { url: string; rows: number };\n\n` +
     `export type PokemonIconCell = readonly [sheet: PokemonIconSheet, index: number];\n\n` +
     `export const pokemonIconColumns = ${columns};\n\n` +
+    `export const pokemonIconCellPixels = ${cellSize};\n\n` +
     `${sheets.join("\n")}\n\n` +
     `export const pokemonIconCells: Partial<Record<Species, PokemonIconCell>> = {\n${mappings.join("\n")}\n};\n`,
 );

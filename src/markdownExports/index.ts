@@ -456,6 +456,14 @@ const tools = {
     () => import("~/rngToolsUi/gen4/shared/dpptCoinFlip/seedFinder"),
     (mod) => mod.DpptCoinFlipSeedFinder,
   ),
+  FriendshipCheckerSeedFinder: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/friendshipChecker/seedFinder"),
+    (mod) => mod.FriendshipCheckerSeedFinder,
+  ),
+  FriendshipCheckerSeedCalibrator: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/friendshipChecker/seedCalibrator"),
+    (mod) => mod.FriendshipCheckerSeedCalibrator,
+  ),
   HoneyTreeFindEncounter: lazyLoad(
     () => import("~/rngToolsUi/gen4/honeyTree/findEncounter"),
     (mod) => mod.HoneyTreeFindEncounter,
@@ -507,6 +515,10 @@ const tools = {
   Gen4AdvanceMethodSetup: lazyLoad(
     () => import("~/rngToolsUi/gen4/shared/advanceMethodSetup"),
     (mod) => mod.Gen4AdvanceMethodSetup,
+  ),
+  Gen4SeedPoketchAppSetup: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/seedPoketchAppSetup"),
+    (mod) => mod.Gen4SeedPoketchAppSetup,
   ),
   Gen4EmbeddedTimer: lazyLoad(
     () => import("~/rngToolsUi/gen4/shared/timer"),

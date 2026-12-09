@@ -105,6 +105,13 @@ const Label = styled(Text)(({ theme }) => ({
   },
 }));
 
+const PrimaryLabel = styled(Text)(({ theme }) => ({
+  "&&": {
+    ...theme.typography.titleSmall,
+    color: theme.token.colorPrimary,
+  },
+}));
+
 type TypographyComponent = typeof _Typography & {
   Title: typeof Title;
   Text: typeof Text;
@@ -117,6 +124,7 @@ type TypographyComponent = typeof _Typography & {
   ItemTitle: typeof ItemTitle;
   Meta: typeof Meta;
   Label: typeof Label;
+  PrimaryLabel: typeof PrimaryLabel;
 };
 
 export const Typography = _Typography as TypographyComponent;
@@ -131,3 +139,4 @@ Typography.SectionHeading = SectionHeading;
 Typography.ItemTitle = ItemTitle;
 Typography.Meta = Meta;
 Typography.Label = Label;
+Typography.PrimaryLabel = PrimaryLabel;

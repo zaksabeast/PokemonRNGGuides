@@ -69,6 +69,34 @@ Readable control flow matters more than names or comments. In priority order:
 2. **One job per function.** If you need "and" to describe it, split it.
 3. **Early returns** over deep nesting.
 4. **No immediately invoked functions.** Don't wrap branches in `(() => { ... })()` to compute a value. Instead, choose a value with `match` (ts-pattern in TypeScript), and choose what to render with a small component.
+5. **Implicit returns fit on one line.** An arrow function returns implicitly only when the whole function fits on one line after formatting, or when its body is only an object literal, `=> ({ ... })`, or only JSX, `=> ( <Tag /> )`, either of which may span several lines. Otherwise, once it spans several lines, give it braces and a `return` statement.
+
+```
+// Bad: an implicit return that spans several lines.
+const getShownSlots = (party: Party, partySize: number) =>
+  partySlotKeys.slice(0, partySize).map((slotKey) => party[slotKey]);
+
+// Good: braces and a return once the function spans several lines.
+const getShownSlots = (party: Party, partySize: number) => {
+  return partySlotKeys.slice(0, partySize).map((slotKey) => party[slotKey]);
+};
+
+// Good: the whole function fits on one line.
+const getSlotLabel = (slot: Slot) => slot.label;
+
+// Good: the body is only an object literal.
+const toOption = (direction: Direction) => ({
+  value: direction,
+  label: t[direction],
+});
+
+// Good: the body is only JSX.
+const SlotCard = ({ slot }: SlotCardProps) => (
+  <Card>
+    <SlotLabel>{slot.label}</SlotLabel>
+  </Card>
+);
+```
 
 ```
 // Bad: an anonymous function invoked immediately.
@@ -140,12 +168,13 @@ const MAX_ADVANCES: usize = DIALOGUE_MODELS * MAX_STEPS as usize;
 Two rules apply everywhere, with no judgment call:
 
 - **A blank line follows every closing `}`.** When a block or a multi-line statement ends, the next statement starts after a blank line. The exceptions are another closing line, `else`, or a chained method call, which follow `}` directly.
-- **A blank line precedes the return.** If a block holds anything besides its return, put a blank line above the `return` or the tail expression. A block that only returns needs none.
+- **A blank line precedes the return.** When other lines come before the `return` or the tail expression in its block, put a blank line above it. The exception is a block whose body is two lines, return included, which stays together.
 
 ```
 // Bad
 if is_done {
     record(states);
+    clear(states);
     return None;
 }
 steps.push(step);
@@ -154,6 +183,7 @@ steps
 // Good
 if is_done {
     record(states);
+    clear(states);
 
     return None;
 }
@@ -161,6 +191,12 @@ if is_done {
 steps.push(step);
 
 steps
+
+// Good: a two-line body stays together.
+if is_done {
+    record(states);
+    return None;
+}
 ```
 
 ## 5. Generic logic, specific data
@@ -203,8 +239,9 @@ Before submitting, check each changed file:
 - [ ] Fields that only apply in some cases are an enum, not booleans with comments.
 - [ ] Every function body is flat: single-level loops, one-line conditions, and plain assignments, with helpers holding the rest.
 - [ ] No immediately invoked functions: values come from `match`, and rendering choices are components.
+- [ ] Arrow functions return implicitly only when they fit on one line or return only an object literal or JSX; other multi-line ones use braces and `return`.
 - [ ] Related constants are grouped, unrelated groups and function steps are separated by blank lines.
-- [ ] Every closing `}` is followed by a blank line, and every return in a multi-statement block has a blank line above it.
+- [ ] Every closing `}` is followed by a blank line, and every return with lines above it in its block has a blank line above it, unless the block's body is two lines.
 - [ ] Shared logic receives caller-specific values as parameters.
 - [ ] Every new abstraction provides behavior that plain parameters can't.
 - [ ] No casts, `any`, or `unwrap` silence type errors: they're resolved with real type constraints the compiler checks.

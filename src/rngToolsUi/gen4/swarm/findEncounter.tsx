@@ -92,7 +92,7 @@ export const SwarmFindEncounter = () => {
   const targetRoute = targetRoutes[setup.game];
 
   const defaultMinAdvance =
-    setup.group === "dppt" ? (target?.coinFlipCount ?? 0) : 0;
+    setup.group === "dppt" ? (target?.consumedMtAdvanceCount ?? 0) : 0;
 
   const [results, setResults] = React.useState<Result[]>([]);
 

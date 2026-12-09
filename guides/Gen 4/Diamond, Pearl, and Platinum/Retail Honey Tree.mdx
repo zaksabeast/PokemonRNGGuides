@@ -45,7 +45,7 @@
 ## Prepare your save
 
 1. Have at least one Chatot in your party.
-2. Get the Coin Toss app on your Poketch.
+2. Get the Coin Toss or Friendship Checker app on your Poketch.
 3. Buy honey from the Floaroma Honey Merchant.
 4. Save in front of your target tree. If your tree has rain, save in the nearest town instead.
 
@@ -238,6 +238,12 @@
 
 ## Find your seed
 
+Choose whether you'll find your seed with the Coin Toss or Friendship Checker Poketch app.
+
+<Gen4SeedPoketchAppSetup />
+
+<Gen4ShowIf seedPoketchApp="coinFlip">
+
 1. Restart the game, and enter the date, time, and approximate second when you **loaded the save**.
    - ~15 seconds after launch on NDS
    - ~20 seconds with TwilightMenu
@@ -250,6 +256,18 @@
 > If you don't find your seed, increase your delay and second ranges!
 
 <DpptCoinFlipSeedFinder />
+
+</Gen4ShowIf>
+
+<Gen4ShowIf seedPoketchApp="friendshipChecker">
+
+Each time the Friendship Checker opens, your Pokémon start moving in a pattern set by your seed. Record it opening twice, and the tool below uses both to find your seed.
+
+After clicking "Find seed", compare both animations to your recording. Click "Matches" if they're the same, or "No match" to see the next one. Clicking "Matches" selects your seed and moves to the next step.
+
+<FriendshipCheckerSeedFinder />
+
+</Gen4ShowIf>
 
 </Step>
 

@@ -11,6 +11,8 @@ import type { Gen4Console } from "~/rngToolsUi/gen4/gen4types";
 
 export type Gen4AdvanceMethod = "pokegearCall" | "chatot";
 
+export type Gen4SeedPoketchApp = "coinFlip" | "friendshipChecker";
+
 type HgssSetup = {
   roamers: HgssRoamers;
   advanceMethod: Gen4AdvanceMethod;
@@ -70,6 +72,8 @@ export const gen4SetupAtom = atom((get) => get(setupAtom));
 
 export const gen4GuideGamesAtom = atom((get) => get(guideGamesAtom));
 
+export const gen4SeedPoketchAppAtom = atom<Gen4SeedPoketchApp>("coinFlip");
+
 export const setGen4GameAtom = atom(null, (get, set, game: Gen4GameVersion) => {
   const prev = get(setupAtom);
   set(setupAtom, createGen4Setup(game, prev.console, getHgssSetup(prev)));
@@ -107,5 +111,6 @@ export const resetGen4SetupAtom = atom(
   (_get, set, games: readonly Gen4GameVersion[]) => {
     set(guideGamesAtom, games);
     set(setupAtom, createGen4Setup(games[0], "NdsDsi"));
+    set(gen4SeedPoketchAppAtom, "coinFlip");
   },
 );

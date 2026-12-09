@@ -10,16 +10,9 @@ import React from "react";
 import clamp from "lodash-es/clamp";
 import { toOptions } from "~/utils/options";
 
-type LeadSpeedType =
-  | "Ideal"
-  | "Fastest"
-  | "Average"
-  | "Slowest"
-  | "From PID"
-  | "Custom";
+type LeadSpeedType = "Fastest" | "Average" | "Slowest" | "From PID" | "Custom";
 
 const leadSpeedTypes = [
-  "Ideal",
   "Fastest",
   "Average",
   "Slowest",
@@ -35,7 +28,6 @@ const calculateLeadCycleSpeed = async (
   leadSpeedType: LeadSpeedType,
   leadCycleSpeedCustom: number,
   leadPID: number,
-  idealLeadCycleSpeed: number | null,
 ) => {
   return match(leadSpeedType)
     .with("Fastest", () => FASTEST_LEAD_CYCLE_SPEED)
@@ -43,20 +35,17 @@ const calculateLeadCycleSpeed = async (
     .with("Average", () => AVERAGE_LEAD_CYCLE_SPEED)
     .with("Custom", () => leadCycleSpeedCustom)
     .with("From PID", () => rngTools.calculate_pid_speed(leadPID))
-    .with("Ideal", () => idealLeadCycleSpeed ?? AVERAGE_LEAD_CYCLE_SPEED) // Technically not possible to choose Ideal if idealLeadCycleSpeed is null.
     .exhaustive();
 };
 
 export const Wild3LeadCycleSpeedInput = ({
   label,
   tooltip,
-  idealLeadCycleSpeed,
   leadCycleSpeed,
   setLeadCycleSpeed,
 }: {
   label: React.ReactNode;
   tooltip?: InfoTooltipContent;
-  idealLeadCycleSpeed: number | null;
   leadCycleSpeed: number;
   setLeadCycleSpeed?: (leadCycleSpeed: number) => void;
 }) => {
@@ -76,7 +65,6 @@ export const Wild3LeadCycleSpeedInput = ({
       leadSpeedType,
       leadCycleSpeedCustom ?? AVERAGE_LEAD_CYCLE_SPEED,
       leadPID ?? 0,
-      idealLeadCycleSpeed,
     ).then((val) => {
       setComputedLeadCycleSpeed(val);
       if (val !== leadCycleSpeed) {
@@ -84,7 +72,6 @@ export const Wild3LeadCycleSpeedInput = ({
       }
     });
   }, [
-    idealLeadCycleSpeed,
     leadCycleSpeedCustom,
     leadPID,
     leadSpeedType,
@@ -103,11 +90,7 @@ export const Wild3LeadCycleSpeedInput = ({
         tooltip={tooltip}
         onChange={setLeadSpeedType}
         value={leadSpeedType}
-        options={toOptions(
-          idealLeadCycleSpeed != null
-            ? leadSpeedTypes.slice(0)
-            : leadSpeedTypes.filter((el) => el !== "Ideal"),
-        )}
+        options={toOptions(leadSpeedTypes)}
       />
       {leadSpeedType === "From PID" && (
         <NumberField

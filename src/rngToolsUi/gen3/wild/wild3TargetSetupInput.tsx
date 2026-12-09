@@ -200,7 +200,7 @@ const getSetupFormValues = (prefill: TargetSetup): FormState => {
     weather: cycleOptions.audioInfluences.weather,
     playingSong: cycleOptions.audioInfluences.playing_song,
     leadCycleSpeed: cycleOptions.leadCycleSpeed,
-    cycleTiming: cycleOptions.useMgbaCycleTiming ? "mGBA" : "Retail",
+    cycleTiming: cycleOptions.considerMgbaCycleTiming ? "mGBA" : "Retail",
   };
   const result = wild3TargetSetupSchema.safeParse(values);
 
@@ -274,7 +274,7 @@ const convertFormStateValuesToTargetSetup = (
           : values.useAdvancedCycleOptions
             ? values.leadCycleSpeed
             : defaultWild3CycleOptions.leadCycleSpeed,
-      useMgbaCycleTiming:
+      considerMgbaCycleTiming:
         values.useAdvancedCycleOptions && values.cycleTiming === "mGBA",
     },
   };
@@ -471,7 +471,6 @@ const CycleCalibrationFields = ({
           <Wild3LeadCycleSpeedInput
             label="Lead Cycle Speed"
             {...leadCycleSpeedTooltip()}
-            idealLeadCycleSpeed={null}
             leadCycleSpeed={leadCycleSpeed}
             setLeadCycleSpeed={(speed) => {
               if (speed !== leadCycleSpeed) {

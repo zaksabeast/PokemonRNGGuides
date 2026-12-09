@@ -276,32 +276,17 @@ export type Wild3MapSetups = RustOption<RngTools.Wild3MapSetups>;
 
 export type Wild3MapGameData = RustOption<RngTools.Wild3MapGameData>;
 
-type Wild3CycleTiming = {
-  consider_mgba_cycle_timing: boolean;
-};
-
-type Wild3WasmSearcherCycleOpts = RustOption<RngTools.Wild3SearcherCycleOpts>;
-
-type WithWild3CycleTiming<T> = {
-  [K in keyof T]: T[K] & Wild3CycleTiming;
-};
+export type Wild3SearcherOptions = RustOption<RngTools.Wild3SearcherOptions>;
 
 export type Wild3SearcherCycleOpts =
-  | "Inactive"
-  | WithWild3CycleTiming<Exclude<Wild3WasmSearcherCycleOpts, "Inactive">>;
-
-export type Wild3SearcherOptions = Omit<
-  RustOption<RngTools.Wild3SearcherOptions>,
-  "cycle_opts"
-> & { cycle_opts: Wild3SearcherCycleOpts };
+  RustOption<RngTools.Wild3SearcherCycleOpts>;
 
 export type Static3SearcherOptions =
   RustOption<RngTools.Static3SearcherOptions>;
 
 export type Gen3PkmFilter = RustOption<RngTools.Gen3PkmFilter>;
 
-export type Wild3GeneratorOptions = RustOption<RngTools.Wild3GeneratorOptions> &
-  Wild3CycleTiming;
+export type Wild3GeneratorOptions = RustOption<RngTools.Wild3GeneratorOptions>;
 
 export type Static3GeneratorOptions =
   RustOption<RngTools.Static3GeneratorOptions>;

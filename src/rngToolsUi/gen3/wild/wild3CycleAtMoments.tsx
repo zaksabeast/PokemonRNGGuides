@@ -202,7 +202,7 @@ type Props = {
   audioInfluences: Wild3AudioInfluences;
   /** leadCycleSpeedFromTool is null if egg lead */
   leadCycleSpeed: number | null;
-  useMgbaCycleTiming: boolean;
+  considerMgbaCycleTiming: boolean;
 };
 
 const createEmptyUiResult = (): UiResult => {
@@ -307,7 +307,7 @@ export const Wild3CycleAtMoments = ({
   feebasCycles,
   audioInfluences: preferredAudioInfluences,
   leadCycleSpeed,
-  useMgbaCycleTiming,
+  considerMgbaCycleTiming,
 }: Props) => {
   const [compareCycleAtMomentsStr, setCompareCycleAtMomentsStr] =
     React.useState("");
@@ -358,7 +358,7 @@ export const Wild3CycleAtMoments = ({
         feebasCycles,
         cycle_opts,
         audioInfluences,
-        useMgbaCycleTiming,
+        considerMgbaCycleTiming,
       );
 
       const result = await createUiResult(
@@ -379,7 +379,7 @@ export const Wild3CycleAtMoments = ({
     feebasCycles,
     preferredAudioInfluences,
     leadCycleSpeed,
-    useMgbaCycleTiming,
+    considerMgbaCycleTiming,
   ]);
 
   const initialCycleLikelihood = getInitialCycleLikelihood(

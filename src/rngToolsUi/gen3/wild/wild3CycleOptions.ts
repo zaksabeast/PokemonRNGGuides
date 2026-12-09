@@ -9,7 +9,7 @@ export const wild3CycleOptionsSchema = z.object({
   useAdvancedCycleOptions: z.boolean(),
   audioInfluences: wild3AudioInfluencesSchema,
   leadCycleSpeed: z.number().int().min(0).max(900),
-  useMgbaCycleTiming: z.boolean(),
+  considerMgbaCycleTiming: z.boolean(),
 });
 
 export type Wild3CycleOptions = z.infer<typeof wild3CycleOptionsSchema>;
@@ -19,5 +19,5 @@ export const defaultWild3CycleOptions: Wild3CycleOptions = {
   useAdvancedCycleOptions: false,
   leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED,
   audioInfluences: defaultAudioInfluences,
-  useMgbaCycleTiming: false,
+  considerMgbaCycleTiming: false,
 };

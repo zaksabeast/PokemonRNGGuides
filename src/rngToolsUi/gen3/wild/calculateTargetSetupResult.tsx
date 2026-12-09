@@ -124,7 +124,7 @@ export const calculateTargetSetupResult = async ({
   }
 
   const { cycleOptions, feebasCycle } = targetSetup;
-  const { audioInfluences, useAdvancedCycleOptions, useMgbaCycleTiming } =
+  const { audioInfluences, useAdvancedCycleOptions, considerMgbaCycleTiming } =
     cycleOptions;
   const leadCycleSpeed = useAdvancedCycleOptions
     ? cycleOptions.leadCycleSpeed
@@ -186,7 +186,7 @@ export const calculateTargetSetupResult = async ({
             Specific: targetSetup.safariPokeblock,
           }
         : null,
-    consider_mgba_cycle_timing: useMgbaCycleTiming,
+    consider_mgba_cycle_timing: considerMgbaCycleTiming,
   };
 
   const genRes = await rngTools.generate_wild3_wasm(

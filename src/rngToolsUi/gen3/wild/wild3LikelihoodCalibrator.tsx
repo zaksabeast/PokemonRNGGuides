@@ -7,6 +7,7 @@ import {
 } from "~/components";
 import { ToolForm } from "~/components/form";
 import React from "react";
+import { useLocationProperty } from "wouter/use-browser-location";
 import { Tooltip } from "antd";
 import { ivColumns } from "~/rngToolsUi/shared/ivColumns";
 import { formatLargeInteger } from "~/utils/formatLargeInteger";
@@ -100,7 +101,7 @@ const MethodDistributionTable = ({
 
   React.useEffect(() => {
     const { feebasCycle, cycleOptions } = targetSetup;
-    const { audioInfluences, leadCycleSpeed, useMgbaCycleTiming } =
+    const { audioInfluences, leadCycleSpeed, considerMgbaCycleTiming } =
       cycleOptions;
     const { initial_cycle_distr } = getWild3InitialCycleDistributionForSetup({
       ...targetSetup,
@@ -125,7 +126,7 @@ const MethodDistributionTable = ({
         },
       },
       audioInfluences,
-      useMgbaCycleTiming,
+      considerMgbaCycleTiming,
     ).then(setDistribution);
   }, [targetSetup]);
 
@@ -167,21 +168,25 @@ const TargetSetupPreview = () => {
         leadCycleSpeed={cycleOptions.leadCycleSpeed}
         feebasCycles={feebasCycle}
         audioInfluences={cycleOptions.audioInfluences}
-        useMgbaCycleTiming={cycleOptions.useMgbaCycleTiming}
+        considerMgbaCycleTiming={cycleOptions.considerMgbaCycleTiming}
       />
     </>
   );
 };
 
+const getLocationSearch = () => window.location.search;
+const getPrerenderedLocationSearch = () => "";
+
 export const Wild3LikelihoodCalibrator = () => {
-  const [prefill] = React.useState(() =>
-    typeof window === "undefined"
-      ? null
-      : parseWild3LikelihoodCalibratorPrefill(window.location.search),
+  const search = useLocationProperty(
+    getLocationSearch,
+    getPrerenderedLocationSearch,
   );
+  const prefill = parseWild3LikelihoodCalibratorPrefill(search);
 
   return (
     <ToolForm<FormState, never>
+      key={search}
       validationSchema={wild3TargetSetupSchema}
       initialValues={getInitialValuesWithPrefill(prefill)}
     >

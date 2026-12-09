@@ -154,7 +154,7 @@ export const FeebasVblankCountField = ({
         name="considerMostProbableFeebasVblankCount"
         label="Use the most probable outcome"
       />
-      {considerMostProbableFeebasVblankCount === true && (
+      {considerMostProbableFeebasVblankCount !== true && (
         <>
           {feebasCycle == null ? (
             <span>Select a Feebas fishing spot to see the likelihoods.</span>

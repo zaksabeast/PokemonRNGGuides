@@ -123,7 +123,8 @@ export const createWild3SearcherOptions = async (
           audioInfluences,
         ),
         lead_cycle_speed: leadCycleSpeed,
-        consider_mgba_cycle_timing: targetSetup.cycleOptions.useMgbaCycleTiming,
+        consider_mgba_cycle_timing:
+          targetSetup.cycleOptions.considerMgbaCycleTiming,
       },
     },
     using_white_flute: targetSetup.requiresWhiteFlute,

@@ -6300,7 +6300,7 @@ export const guides = {
       addedOn: "2026-12-07",
       translation: null,
       layout: "guide",
-      lastUpdated: "2026-12-08",
+      lastUpdated: "2026-12-09",
       type: "baseGuide",
       canonical: "/gba-methods-audio/",
       file: "guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx",

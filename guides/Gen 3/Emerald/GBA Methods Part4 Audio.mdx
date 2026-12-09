@@ -20,27 +20,17 @@ Having read [Lead Impact on Wild Methods in Emerald](/gba-methods-lead-impact) a
 
 ### Overview
 
-The game updates audio and visuals, prepares the wild encounter, and then generates the Pokémon. The exact location in the code when the VBlank occurs during the generation determines the triggered method (ex: Wild-1, Wild-2, Wild-4). A VBlank occurs after 280,896 cycles.
+The game updates audio and visuals, prepares the wild encounter, and then generates the Pokémon. The exact location in the code when the VBlank occurs during the generation determines the triggered method (ex: Wild-1, Wild-2, Wild-4). A VBlank occurs every 280,896 cycles.
 
-To influence the triggered method, players can influence :
- - The number of work (CPU cycle) **to prepare the encounter**
+To control the triggered method, players can influence :
+ - The number of work (CPU cycle) **to prepare the wild encounter**.
      - This done by controlling the lead Pokémon. The fastest and slowest leads differ by **~71,000** cycles for a typical encounter.
- - The number of work **before Pokémon generation**
+ - The number of work **before Pokémon generation**.
      - It is the topic of this article.
-
-### Initial cycles
-
-However, in some cases, it's not sufficient. This article will cover other controllable aspects that impacts the likelihood of hitting the wanted method:
-
-- Map internal ID
-- Playing song
-- Weather effects
-- Mono vs stereo audio
-- Animations
 
 ### Map internal ID
 
-When preparing an encounter, the game must fetch the wild encounter header for the current map. A map farther down the list requires more processing (more cycles).
+When preparing an encounter, the game must fetch the wild encounter header for the current map. A map farther down the list requires more work (more cycles).
 
 For example, Golbat can be caught in both Victory Road 1F and Steven's Cave in Meteor Falls. Catching a Wild-1 Golbat is more likely in Victory Road 1F than in Steven's Cave in Meteor Falls, because Victory Road 1F has a smaller map internal ID.
 

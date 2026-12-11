@@ -113,11 +113,13 @@ pub enum Wild3SearcherCycleOpts {
         consider_bike: bool,
         consider_rng_manipulated_lead_pid: bool,
         generate_even_if_impossible: bool, // different than Inactive because it still generates likelihood
+        consider_mgba_cycle_timing: bool,
     },
     Calibrate {
         weather: Wild3Weather,
         playing_song: Wild3PlayingSong,
         lead_cycle_speed: usize,
+        consider_mgba_cycle_timing: bool,
     },
 }
 
@@ -127,6 +129,18 @@ impl Wild3SearcherCycleOpts {
             self,
             Self::SearchNewTarget {
                 generate_even_if_impossible: false,
+                ..
+            }
+        )
+    }
+    pub fn consider_mgba_cycle_timing(&self) -> bool {
+        matches!(
+            self,
+            Self::SearchNewTarget {
+                consider_mgba_cycle_timing: true,
+                ..
+            } | Self::Calibrate {
+                consider_mgba_cycle_timing: true,
                 ..
             }
         )

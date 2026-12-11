@@ -2,7 +2,7 @@ import {
   getPkmFilterInitialValues,
   pkmFilterFieldsToRustInput,
 } from "~/components/form/pokemon/pkmFilterFields";
-import { gen3Methods } from "~/types";
+import { gen3Methods, isFixedGender } from "~/types";
 import {
   Wild3EncounterGameData,
   Wild3MapSetups,
@@ -99,7 +99,7 @@ export const createWild3SearcherOptions = async (
       ...pkmFilterFieldsToRustInput({
         ...getPkmFilterInitialValues(),
         filter_nature: [values.nature],
-        filter_gender: values.gender,
+        filter_gender: isFixedGender(values.wildSpecies) ? null : values.gender,
         filter_ability: values.ability,
       }),
       ...minMaxIvs,
@@ -123,6 +123,8 @@ export const createWild3SearcherOptions = async (
           audioInfluences,
         ),
         lead_cycle_speed: leadCycleSpeed,
+        consider_mgba_cycle_timing:
+          targetSetup.cycleOptions.considerMgbaCycleTiming,
       },
     },
     using_white_flute: targetSetup.requiresWhiteFlute,

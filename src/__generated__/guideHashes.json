@@ -184,8 +184,8 @@
     "lastUpdated": "2026-04-11"
   },
   "/de-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "530d0e04a7b642902c2ae4fa23813c511692259f9e36f53260d72175e819e0d9",
+    "lastUpdated": "2026-12-05"
   },
   "/de-rs-gen3-sid/": {
     "hash": "35471371d80a156d0a37f527967d6a318c35347fab1df9095e0012f081b9ac21",
@@ -332,16 +332,16 @@
     "lastUpdated": null
   },
   "/emerald-wild-method-likelihood-calculator/": {
-    "hash": "19820dc0d353640c6660061289b373077adf57b70e2e338150299c7253620522",
-    "lastUpdated": "2026-05-19"
+    "hash": "9160d13480c235d1a7b30e5a97ac909559cef8f695552a0b45900aad4d3443bc",
+    "lastUpdated": "2026-12-07"
   },
   "/emerald-wild-shiny/": {
     "hash": "f7c53c6ca29c65842d59befd9744a8a7d6a4c366c304eaa0ffbb2e7958d902c4",
     "lastUpdated": null
   },
   "/emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "530d0e04a7b642902c2ae4fa23813c511692259f9e36f53260d72175e819e0d9",
+    "lastUpdated": "2026-12-05"
   },
   "/emerald/": {
     "hash": "8dcd04cfe0963bdf2861904f95e2e9d1de4e58b8e737e9205ac5caa484b727dd",
@@ -624,7 +624,7 @@
     "lastUpdated": null
   },
   "/gen2-starters/": {
-    "hash": "8f53a0ab6f130131b88da92d060778cd8b40bf55514e8992c8248f634bcb69b0",
+    "hash": "2720055d255a834761a511bbce5083fa243bf7daec3871b4cd7484557dcc2b4f",
     "lastUpdated": null
   },
   "/gen3-glossary/": {
@@ -740,8 +740,8 @@
     "lastUpdated": "2026-04-10"
   },
   "/it-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "530d0e04a7b642902c2ae4fa23813c511692259f9e36f53260d72175e819e0d9",
+    "lastUpdated": "2026-12-05"
   },
   "/it-retail-hgss-starter/": {
     "hash": "401c26a10beb8fbbe89109de1ad42fd4cc3ca77e018af8f3614648f4c5659643",
@@ -860,7 +860,7 @@
     "lastUpdated": "2026-07-04"
   },
   "/retail-dppt-honey-pokemon/": {
-    "hash": "194456f40875d4b7b3bf0c87c78a9706d163f26f64d728bd989e8942c5b2c7f9",
+    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
     "lastUpdated": "2026-10-17"
   },
   "/retail-dppt-honey-tree/": {
@@ -876,7 +876,7 @@
     "lastUpdated": "2026-09-28"
   },
   "/retail-dppt-static/": {
-    "hash": "194456f40875d4b7b3bf0c87c78a9706d163f26f64d728bd989e8942c5b2c7f9",
+    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
     "lastUpdated": "2026-10-17"
   },
   "/retail-dppt-swarm/": {
@@ -892,16 +892,16 @@
     "lastUpdated": "2026-11-13"
   },
   "/retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "530d0e04a7b642902c2ae4fa23813c511692259f9e36f53260d72175e819e0d9",
+    "lastUpdated": "2026-12-05"
   },
   "/retail-hgss-starter/": {
     "hash": "ae6bafacc9569c5d4ef11bf6b567cbb951d7520fb77cd8e1d1986ab8a6fbb873",
     "lastUpdated": "2026-09-28"
   },
   "/retail-hgss-static/": {
-    "hash": "194456f40875d4b7b3bf0c87c78a9706d163f26f64d728bd989e8942c5b2c7f9",
-    "lastUpdated": "2026-11-14"
+    "hash": "20d425af1f65aef777430ac455938dab72ec7eaeaad0e3bf992f067d53e6fca7",
+    "lastUpdated": "2026-12-03"
   },
   "/retail-hgss-swarm/": {
     "hash": "ae62711d4c490ba447d3ca61b32cf901b71d5257129bc49e9a2c81d3ee38af9b",
@@ -1152,8 +1152,8 @@
     "lastUpdated": "2026-10-03"
   },
   "/usum-egg/": {
-    "hash": "706d8a7ccfca120f7a64cc85744ff5e8a0fe74b54e3b6f804ba086279ba3017a",
-    "lastUpdated": "2026-11-08"
+    "hash": "e43e343d1266663ea34374ce69bde2f42eb667e1864dc9c052fd0b7c2a994336",
+    "lastUpdated": "2026-12-03"
   },
   "/what-is-rng/": {
     "hash": "e721739544b52aaea364ee9aa945b1d2f1710568011ea887fe06cca99995de44",
@@ -1355,9 +1355,13 @@
     "hash": "6efac7258664ab7652efaed5f42771184db6b17bf24a054d5be5222eb06367b0",
     "lastUpdated": "2026-10-28"
   },
+  "/zh-emerald-wild-method-likelihood-calculator/": {
+    "hash": "aed7e893a1c9cb0fec7079d1ac92b01b6a4d9513678a196deefc2ca90ab02732",
+    "lastUpdated": "2026-12-06"
+  },
   "/zh-emerald-wild/": {
-    "hash": "bc34f42a61896f1c63cd71544dfc8555d20bedce3401b630a14decf6f1383b1c",
-    "lastUpdated": "2026-10-28"
+    "hash": "60c97cb30a9db5ee4ced9d7fd156fcc5351c4650b47ac85c977d77c7d9384527",
+    "lastUpdated": "2026-12-05"
   },
   "/zh-emu-bw-egg/": {
     "hash": "65e0c9ec1e3b63e3aa9b531018b1f98fc22494e3ef0cae9c77346c033b458107",
@@ -1676,8 +1680,8 @@
     "lastUpdated": "2026-05-02"
   },
   "/zh-retail-emerald-wild/": {
-    "hash": "b155c385005b7fc30b678006ed91d0cd2ea00fefb1dff9a8aeb89a68c36abaea",
-    "lastUpdated": "2026-11-26"
+    "hash": "530d0e04a7b642902c2ae4fa23813c511692259f9e36f53260d72175e819e0d9",
+    "lastUpdated": "2026-12-05"
   },
   "/zh-retail-hgss-starter/": {
     "hash": "fa2b026de5a88537cc1be445b806e1577286fcca99b7f71c833bcffb5563906e",

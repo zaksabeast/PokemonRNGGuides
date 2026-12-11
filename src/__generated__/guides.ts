@@ -6304,7 +6304,7 @@ export const guides = {
       addedOn: "2026-12-07",
       translation: null,
       layout: "guide",
-      lastUpdated: "2026-12-09",
+      lastUpdated: "2026-12-11",
       type: "baseGuide",
       canonical: "/gba-methods-audio/",
       file: "guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx",
@@ -9629,7 +9629,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["retail"],
       guideKey: "false-Legend, Gift, and Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "HeartGold and SoulSilver Static RNG Guide",
       navDrawerTitle: "Legend, Gift, and Fossil RNG",
       description:
@@ -12278,7 +12278,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Egg RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Egg RNG",
       navDrawerTitle: "Egg RNG",
       description:

@@ -1,4 +1,5 @@
 mod calc_level;
+mod chained_sid;
 mod chatter;
 mod egg;
 mod friendship_checker;
@@ -15,6 +16,7 @@ mod swarm;
 mod time_of_day;
 mod voltorb_flip;
 
+pub use chained_sid::*;
 pub use egg::*;
 pub use friendship_checker::*;
 pub use game::*;

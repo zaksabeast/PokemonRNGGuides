@@ -6961,6 +6961,52 @@ export const guides = {
       return file.default;
     }),
   },
+  "/hgss-red-gyarados-sid/": {
+    meta: {
+      id: "/hgss-red-gyarados-sid/",
+      categories: ["HeartGold and SoulSilver"],
+      section: "rng_technique",
+      guideVariants: ["retail", "cfw-emu"],
+      guideKey: "false-Red Gyarados SID Derivation",
+      isNew: true,
+      title: "Find Your SID with the Red Gyarados in HeartGold and SoulSilver",
+      navDrawerTitle: "Red Gyarados SID Derivation",
+      description:
+        "Learn how to find your Secret ID (SID) in HeartGold and SoulSilver using the shiny Red Gyarados at the Lake of Rage.",
+      slug: "/hgss-red-gyarados-sid/",
+      isRoughDraft: false,
+      orderPriority: 20,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-11",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-12",
+      type: "baseGuide",
+      canonical: "/hgss-red-gyarados-sid/",
+      file: "guides/Gen 4/HeartGold and SoulSilver/Red Gyarados SID.mdx",
+      translations: null,
+      guideGroupId:
+        "en:false-Red Gyarados SID Derivation:HeartGold and SoulSilver",
+      guideVariantLinks: {
+        retail: { type: "slug", slug: "/hgss-red-gyarados-sid/" },
+        cfwEmu: { type: "slug", slug: "/hgss-red-gyarados-sid/" },
+      },
+      displayAttributes: ["web_tool"],
+    },
+    Guide: React.lazy(
+      () =>
+        import(
+          "~/../guides/Gen 4/HeartGold and SoulSilver/Red Gyarados SID.mdx"
+        ),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 4/HeartGold and SoulSilver/Red Gyarados SID.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
   "/hgss-rng-advance/": {
     meta: {
       id: "/hgss-rng-advance/",
@@ -20630,6 +20676,7 @@ export const guideSlugs = [
   "/hgss-3ds-rng/",
   "/hgss-cute-charm/",
   "/hgss-initial-seed/",
+  "/hgss-red-gyarados-sid/",
   "/hgss-rng-advance/",
   "/hgss-save-preparation/",
   "/hgss-tid-sid/",

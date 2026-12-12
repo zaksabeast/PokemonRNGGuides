@@ -51,7 +51,7 @@ For example, when fishing on Route 102, the song playing may be the route's norm
 
 For that particular map, the route's normal music is more likely than the bike song to trigger Wild-1 because it requires fewer cycles on average.
 
-Sound effects have also a big impact on work. Rock Smash and fishing have no sound effect when the encounter starts, so their minimum is much lower (**9,000 cycles**) than Sweet Scent's (**24,500 cycles**). All actions have around the same maximum cycles caused by audio (**~68,000 cycles**).
+Sound effects also have a big impact on work. Rock Smash and fishing have no sound effect when the encounter starts, so their minimum is much lower (**9,000 cycles**) than Sweet Scent's (**24,500 cycles**). All actions have around the same maximum cycles caused by audio (**~68,000 cycles**).
 
 ### Weather effects
 
@@ -86,7 +86,7 @@ Other animations, such as weather and player-sprite updates, can occur on the sa
 
 ## Other work during VBlank
 
-The captures also show VBlank work that this guide does not explore in detail. These approximate ranges depend on what needs updating in a given frame:
+VBlank involves other work that this guide does not explore in detail. The approximate cycle ranges below depend on what needs updating in a given frame:
 
 - Copying queued sprite images (ex: moving NPCs) takes **0 to ~21,500 cycles**.
 - Processing queued memory copies and fills takes **0 to 11,700 cycles**.
@@ -96,11 +96,11 @@ The captures also show VBlank work that this guide does not explore in detail. T
 
 Overall, the quickest non-audio work is underwater in Route 126 with **~9,000 cycles**. The slowest occurs while surfing on Route 119 during a thunderstorm, at **~80,000 cycles**.
 
-## Conclusion
+### Conclusion
 
 Depending on the map, song, weather, and animation timing, the game spends roughly **22,000 - 141,000 cycles** while preparing the encounter. Including the choice of lead Pokémon gives players control over a range of roughly **190,000 cycles**, which they can use to influence wild methods.
 
-## Credits
+### Credits
 
 - RainingChain for the cycle research and article.
 - [pret team](https://github.com/pret/pokeemerald) for the Emerald decompilation.

@@ -6971,6 +6971,51 @@ export const guides = {
       return file.default;
     }),
   },
+  "/hgss-save-preparation/": {
+    meta: {
+      id: "/hgss-save-preparation/",
+      categories: ["HeartGold and SoulSilver"],
+      section: "rng_technique",
+      guideVariants: ["retail", "cfw-emu"],
+      guideKey: "false-Save Preparation",
+      isNew: true,
+      title: "Prepare Your HeartGold and SoulSilver Save for RNG",
+      navDrawerTitle: "Save Preparation",
+      description:
+        "Get your HeartGold and SoulSilver save ready for RNG manipulation: Pokégear calls, Chatot, leads, roamers, your TID and SID, and key items.",
+      slug: "/hgss-save-preparation/",
+      isRoughDraft: false,
+      orderPriority: 20,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-11",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-11",
+      type: "baseGuide",
+      canonical: "/hgss-save-preparation/",
+      file: "guides/Gen 4/HeartGold and SoulSilver/Save Preparation.mdx",
+      translations: null,
+      guideGroupId: "en:false-Save Preparation:HeartGold and SoulSilver",
+      guideVariantLinks: {
+        retail: { type: "slug", slug: "/hgss-save-preparation/" },
+        cfwEmu: { type: "slug", slug: "/hgss-save-preparation/" },
+      },
+      displayAttributes: [],
+    },
+    Guide: React.lazy(
+      () =>
+        import(
+          "~/../guides/Gen 4/HeartGold and SoulSilver/Save Preparation.mdx"
+        ),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 4/HeartGold and SoulSilver/Save Preparation.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
   "/hgss-tid-sid/": {
     meta: {
       id: "/hgss-tid-sid/",
@@ -20546,6 +20591,7 @@ export const guideSlugs = [
   "/hgss-cute-charm/",
   "/hgss-initial-seed/",
   "/hgss-rng-advance/",
+  "/hgss-save-preparation/",
   "/hgss-tid-sid/",
   "/install-capturesight/",
   "/install-pokereader-emu/",

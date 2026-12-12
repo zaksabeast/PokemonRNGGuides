@@ -151,6 +151,73 @@ export const MarkdownSummary = styled.summary({
   },
 });
 
+const StyledDetails = styled.details(({ theme }) => ({
+  border: `1px solid ${theme.token.colorBorder}`,
+  borderRadius: 12,
+  overflow: "hidden",
+  backgroundColor: theme.token.colorBgContainer,
+  transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+  "&[open]": {
+    borderColor: theme.token.colorPrimary,
+    boxShadow: theme.token.boxShadowTertiary,
+  },
+}));
+
+const StyledDetailsSummary = styled.summary(({ theme }) => ({
+  cursor: "pointer",
+  listStyle: "none",
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  padding: "14px 18px",
+  fontWeight: 700,
+  fontSize: "1.1em",
+  color: theme.token.colorTextHeading,
+  backgroundColor: theme.token.colorFillAlter,
+  transition: "background-color 0.2s ease",
+  "::-webkit-details-marker": { display: "none" },
+  "::marker": { content: '""' },
+  "&::before": {
+    content: '"▶"',
+    fontSize: "0.75em",
+    color: theme.token.colorPrimary,
+    transition: "transform 0.2s ease",
+  },
+  "&:hover": {
+    backgroundColor: theme.token.colorFillContent,
+  },
+  "details[open] > &": {
+    color: theme.token.colorPrimaryText,
+    backgroundColor: theme.token.colorPrimaryBg,
+    borderBottom: `1px solid ${theme.token.colorPrimaryBorder}`,
+  },
+  "details[open] > &::before": {
+    transform: "rotate(90deg)",
+  },
+}));
+
+const DetailsBody = styled.div({
+  display: "flex",
+  flexDirection: "column",
+  gap: 24,
+  padding: 20,
+});
+
+type MarkdownDetailsProps = {
+  summary: React.ReactNode;
+  children: React.ReactNode;
+};
+
+export const MarkdownDetails = ({
+  summary,
+  children,
+}: MarkdownDetailsProps) => (
+  <StyledDetails>
+    <StyledDetailsSummary>{summary}</StyledDetailsSummary>
+    <DetailsBody>{children}</DetailsBody>
+  </StyledDetails>
+);
+
 const Blockquote = styled.blockquote(({ theme }) => ({
   borderLeft: "4px solid",
   borderColor: theme.token.colorBorder,

@@ -14,6 +14,7 @@ import {
   MarkdownOList,
   MarkdownA,
   MarkdownSummary,
+  MarkdownDetails,
   MarkdownBlockquote,
   MarkdownLinkButton,
 } from "./components";
@@ -76,6 +77,7 @@ const nonTools = {
   // eslint-disable-next-line id-length
   a: MarkdownA,
   Summary: MarkdownSummary,
+  Details: MarkdownDetails,
   Text: MarkdownParagraph,
   PixelImage,
   Image: MarkdownImage,

@@ -26,27 +26,33 @@ addedOn: "2025-03-02"
 1. Save in front of the Celebi shrine. This lets you reset if needed.
 2. Press `A` to interact with the shrine and stop when you see `Player put in the GS Ball.`
 3. Open PokeReader to the RNG screen and wait until `Finding ADIV Index` and `Finding SDIV Index` are gone.
-4. Pause PokeReader with `L + R` then enter the info from PokeReader into the RNG tool below. Press "Generate".
+4. Pause PokeReader with `L + R`, then enter the info from PokeReader into the RNG tool below. Press "Generate".
+   - Only use `L + R` to pause, never `Start + Select`. `Start + Select` will mess up the RNG!
 5. Unpause the game with `R` until near the target advance.
-6. Pause then advance with `L` one at a time.
+6. Pause, then advance with `L` one at a time.
 7. Stop when the "Advance" number in PokeReader matches one shown in the tool.
    - (Optional) Make a save state if you're on an emulator.
 8. Press `A` to accept the Pokemon. **Do not press anything else until Celebi appears!**
-9. If you got your Pokemon, congrats! If not, keep trying!
-
-### Helpful tips
-
-- This is unstable! Expect it to take many tries!
-- Only use `L + R` to pause and advance in Gen 2, not `Start + Select`. `Start + Select` will mess up the RNG!
-- Do not press any buttons in between pressing `A` and seeing Celebi.
-  - Switching screens or pressing buttons during this time will mess up the RNG!
-- The 3DS registers button presses instantly, but the Game Boy takes a few frames.
-  - Pressing `A` too quickly might unpause the game without starting the encounter.
-- Don't hold `A` too long. Press it slightly longer than one frame.
+   - Use a quick tap, just long enough for the game to register it. Don't hold `A` down.
+9. If you got your Pokemon, congrats! If not, check [If it didn't work](#if-it-didnt-work) below, then try again.
 
 ## RNG Tool
 
 <Gen2PokemonRng type="celebi" />
+
+## If it didn't work
+
+It can take many tries. In testing, it sometimes took over 50.
+
+Before your next try, check these to make sure you're doing everything right:
+
+1. You only used `L + R` to pause and advance, never `Start + Select`. `Start + Select` messes up the RNG, so if you used it, reload your save and start over.
+2. You waited until `Finding ADIV Index` and `Finding SDIV Index` were gone before entering the info into the tool.
+3. PokeReader's "Advance" matched one of the tool's advances when you pressed `A`.
+4. You pressed `A` with a quick tap, just long enough for the game to register it. Holding `A` too long messes up the RNG. If the game unpaused but the encounter didn't start, the press didn't register, so tap a little longer.
+5. You didn't press any buttons or switch screens between pressing `A` and seeing Celebi.
+
+If everything checks out, reload your save in front of the shrine and try again from step 2.
 
 ## What next?
 

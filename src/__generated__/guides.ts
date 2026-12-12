@@ -9590,7 +9590,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["retail"],
       guideKey: "false-Legend, Gift, and Fossil RNG",
-      isNew: true,
+      isNew: false,
       title: "HeartGold and SoulSilver Static RNG Guide",
       navDrawerTitle: "Legend, Gift, and Fossil RNG",
       description:
@@ -12239,7 +12239,7 @@ export const guides = {
       section: "pokemon_rng",
       guideVariants: ["cfw-emu"],
       guideKey: "false-Egg RNG",
-      isNew: true,
+      isNew: false,
       title: "Ultra Sun and Ultra Moon Egg RNG",
       navDrawerTitle: "Egg RNG",
       description:

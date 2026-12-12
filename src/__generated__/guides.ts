@@ -6284,6 +6284,45 @@ export const guides = {
       return file.default;
     }),
   },
+  "/gba-methods-audio/": {
+    meta: {
+      id: "/gba-methods-audio/",
+      categories: ["Emerald"],
+      section: "technical_info",
+      guideVariants: null,
+      guideKey: "false-Methods & Audio",
+      isNew: true,
+      title: "How Audio Affects Wild Methods in Emerald",
+      navDrawerTitle: "Methods & Audio",
+      description:
+        "How the music, weather, map, and animation timing affect wild methods in Emerald.",
+      slug: "/gba-methods-audio/",
+      isRoughDraft: false,
+      orderPriority: 4,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-07",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-12",
+      type: "baseGuide",
+      canonical: "/gba-methods-audio/",
+      file: "guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx",
+      translations: null,
+      guideGroupId: "en:false-Methods & Audio:Emerald",
+      guideVariantLinks: null,
+      displayAttributes: [],
+    },
+    Guide: React.lazy(
+      () => import("~/../guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx"),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
   "/gba-methods-lead-impact/": {
     meta: {
       id: "/gba-methods-lead-impact/",
@@ -20529,6 +20568,7 @@ export const guideSlugs = [
   "/frlg-tips-rng/",
   "/gamecube/",
   "/gba-methods-3-5/",
+  "/gba-methods-audio/",
   "/gba-methods-lead-impact/",
   "/gba-methods/",
   "/gba-overview/",

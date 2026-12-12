@@ -4,6 +4,7 @@
 04040377	22	None	0: Snover	33	0929F189	Star	Adamant	1: Snow Warning	28	29	30	28	31	31	Grass	57	♂	Somewhat vain
 B60B0376	23	None	0: Snover	33	EF38179D	Star	Timid	1: Snow Warning	28	30	28	29	30	31	Bug	56	♂	Alert to sounds
 360B0376	8	None	0: Snover	33	EF38179D	Star	Timid	1: Snow Warning	28	30	28	29	30	31	Bug	56	♂	Alert to sounds
+A70C0329	17	None	0: Snover	33	0C14F4B4	Star	Docile	0: Snow Warning	28	30	29	31	29	29	Dragon	41	♂	Mischievous
 AE0F0326	28	None	0: Snover	33	253ADD9E	Star	Naive	0: Snow Warning	28	30	31	30	28	31	Poison	49	♂	Capable of taking hits
 AE0F0326	13	None	0: Snover	33	253ADD9E	Star	Naive	0: Snow Warning	28	30	31	30	28	31	Poison	49	♂	Capable of taking hits
 6E080333	0	Never-Melt Ice	0: Snover	33	790181A1	Star	Relaxed	1: Snow Warning	29	28	28	29	31	29	Ice	50	♂	Somewhat vain

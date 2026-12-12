@@ -89,10 +89,12 @@ pub fn get_shiny_methodjk_states<Game: GameSpecificLogic>(
             let hunt_nature = (hunt_pid % 25) as u16;
             let hunt_gender = (hunt_pid & 0xff) < gender_threshold;
 
-            if cute_charm && gender == hunt_gender {
-                break;
-            }
-            if hunt_nature == nature_rand {
+            let would_stop_at_hunt_pid = match cute_charm {
+                true => hunt_gender == gender,
+                false => hunt_nature == nature_rand,
+            };
+
+            if would_stop_at_hunt_pid {
                 break;
             }
         }

@@ -1,6 +1,6 @@
 use super::opts::Static4LeadInput;
 use crate::gen4::LeadAbility;
-use crate::gen4::game_logic::{DpptLogic, GameSpecificLogic};
+use crate::gen4::game_logic::GameSpecificLogic;
 use crate::gen4::stationary::searcher::base_state::BaseStatic4State;
 use crate::rng::lcrng::Pokerng;
 use crate::rng::{GetRand, Rng};
@@ -17,7 +17,7 @@ fn shiny_pid_rev<R: Rng + GetRand<u16>>(rng: &mut R, tsv: u16) -> u32 {
     ((high as u32) << 16) | (low as u32)
 }
 
-pub fn get_radar_shiny_states(
+pub fn get_shiny_methodjk_states<Game: GameSpecificLogic>(
     lead: Static4LeadInput,
     species: Species,
     tid: u16,
@@ -65,9 +65,9 @@ pub fn get_radar_shiny_states(
         loop {
             let mut test = rng;
             let valid = if lead == Static4LeadInput::Synchronize {
-                DpptLogic::max(test.rand::<u16>(), 2) == 0
+                Game::max(test.rand::<u16>(), 2) == 0
             } else {
-                DpptLogic::max(test.rand::<u16>(), 3) != 0 && cute_charm_check(pid)
+                Game::max(test.rand::<u16>(), 3) != 0 && cute_charm_check(pid)
             };
 
             if valid {

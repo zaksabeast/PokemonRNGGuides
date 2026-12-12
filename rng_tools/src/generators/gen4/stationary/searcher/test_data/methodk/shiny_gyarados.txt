@@ -1,0 +1,84 @@
+83130354	19	B3D057DB	Star	Bashful	1: Intimidate	28	28	31	30	29	31	Grass	47	♂	Alert to sounds
+03130354	19	B3D057DB	Star	Bashful	1: Intimidate	28	28	31	30	29	31	Grass	47	♂	Alert to sounds
+84040377	23	1581F189	Square	Jolly	1: Intimidate	28	29	30	28	31	31	Grass	57	♂	Alert to sounds
+04040377	23	1581F189	Square	Jolly	1: Intimidate	28	29	30	28	31	31	Grass	57	♂	Alert to sounds
+66030349	28	BE235A2F	Star	Serious	1: Intimidate	28	29	30	29	28	31	Ghost	37	♀	Alert to sounds
+E6030349	28	BE235A2F	Star	Serious	1: Intimidate	28	29	30	29	28	31	Ghost	37	♀	Alert to sounds
+9A020374	14	E7520359	Star	Bold	1: Intimidate	28	29	30	31	28	28	Rock	42	♀	Mischievous
+1A020374	14	E7520359	Star	Bold	1: Intimidate	28	29	30	31	28	28	Rock	42	♀	Mischievous
+C8030363	16	BE655A6D	Square	Hardy	1: Intimidate	28	29	31	30	28	30	Flying	47	♀	Capable of taking hits
+48030363	16	BE655A6D	Square	Hardy	1: Intimidate	28	29	31	30	28	30	Flying	47	♀	Capable of taking hits
+B60B0376	24	F390179D	Star	Quiet	1: Intimidate	28	30	28	29	30	31	Bug	56	♂	Alert to sounds
+360B0376	24	F390179D	Star	Quiet	1: Intimidate	28	30	28	29	30	31	Bug	56	♂	Alert to sounds
+0810037B	30	1A0BFE05	Star	Mild	1: Intimidate	28	30	29	31	28	28	Rock	41	♀	Mischievous
+8810037B	30	1A0BFE05	Star	Mild	1: Intimidate	28	30	29	31	28	28	Rock	41	♀	Mischievous
+A209033A	0	E455005E	Star	Brave	0: Intimidate	28	30	31	28	30	31	Poison	59	♀	Capable of taking hits
+2209033A	0	E455005E	Star	Brave	0: Intimidate	28	30	31	28	30	31	Poison	59	♀	Capable of taking hits
+DA030334	3	8A246E2A	Star	Docile	0: Intimidate	28	31	28	30	28	30	Fighting	46	♀	Likes to thrash about
+5A030334	3	8A246E2A	Star	Docile	0: Intimidate	28	31	28	30	28	30	Fighting	46	♀	Likes to thrash about
+5A060341	11	CB422F4B	Star	Docile	1: Intimidate	28	31	29	28	29	28	Water	31	♀	Likes to thrash about
+DA060341	11	CB422F4B	Star	Docile	1: Intimidate	28	31	29	28	29	28	Water	31	♀	Likes to thrash about
+37100377	26	3A3CDE32	Star	Calm	0: Intimidate	28	31	29	28	30	28	Flying	51	♀	Likes to thrash about
+B7100377	26	3A3CDE32	Star	Calm	0: Intimidate	28	31	29	28	30	28	Flying	51	♀	Likes to thrash about
+6E080333	16	65A981A1	Square	Timid	1: Intimidate	29	28	28	29	31	29	Ice	50	♂	Somewhat vain
+EE080333	16	65A981A1	Square	Timid	1: Intimidate	29	28	28	29	31	29	Ice	50	♂	Somewhat vain
+05110383	19	24EFC0E3	Star	Lax	1: Intimidate	29	28	31	29	30	28	Bug	52	♂	Capable of taking hits
+85110383	19	24EFC0E3	Star	Lax	1: Intimidate	29	28	31	29	30	28	Bug	52	♂	Capable of taking hits
+9209032E	9	8A3E6E32	Star	Hardy	0: Intimidate	29	28	31	31	29	29	Dragon	42	♀	Capable of taking hits
+1209032E	9	8A3E6E32	Star	Hardy	0: Intimidate	29	28	31	31	29	29	Dragon	42	♀	Capable of taking hits
+B30B035E	7	65A881A4	Star	Brave	0: Intimidate	29	29	29	30	28	30	Flying	45	♂	Highly curious
+330B035E	7	65A881A4	Star	Brave	0: Intimidate	29	29	29	30	28	30	Flying	45	♂	Highly curious
+DC080371	28	5D2BB920	Star	Adamant	0: Intimidate	29	29	29	31	31	30	Ice	65	♀	Mischievous
+5C080371	28	5D2BB920	Star	Adamant	0: Intimidate	29	29	29	31	31	30	Ice	65	♀	Mischievous
+AC060370	2	CB9B2F97	Star	Hasty	1: Intimidate	29	30	29	31	31	28	Psychic	61	♂	Mischievous
+2C060370	2	CB9B2F97	Star	Hasty	1: Intimidate	29	30	29	31	31	28	Psychic	61	♂	Mischievous
+8F16035D	19	2F10CB1E	Star	Lonely	0: Intimidate	29	30	30	30	28	30	Fighting	49	♀	Sturdy body
+0F16035D	19	2F10CB1E	Star	Lonely	0: Intimidate	29	30	30	30	28	30	Fighting	49	♀	Sturdy body
+C80D033B	10	1217F61A	Star	Bashful	0: Intimidate	29	30	30	31	28	31	Bug	49	♀	Mischievous
+480D033B	10	1217F61A	Star	Bashful	0: Intimidate	29	30	30	31	28	31	Bug	49	♀	Mischievous
+A80C035A	8	11F5F5FD	Square	Modest	1: Intimidate	29	30	31	28	29	31	Grass	38	♂	Capable of taking hits
+280C035A	8	11F5F5FD	Square	Modest	1: Intimidate	29	30	31	28	29	31	Grass	38	♂	Capable of taking hits
+8C080370	24	A6344238	Star	Bold	0: Intimidate	29	31	28	31	28	28	Rock	41	♀	Mischievous
+0C080370	24	A6344238	Star	Bold	0: Intimidate	29	31	28	31	28	28	Rock	41	♀	Mischievous
+3E130341	26	08E9ECE5	Star	Hasty	1: Intimidate	29	31	28	31	31	29	Dragon	61	♂	Likes to thrash about
+BE130341	26	08E9ECE5	Star	Hasty	1: Intimidate	29	31	28	31	31	29	Dragon	61	♂	Likes to thrash about
+3B080335	5	A1D845D2	Star	Lonely	0: Intimidate	29	31	31	28	28	28	Flying	33	♂	Capable of taking hits
+BB080335	5	A1D845D2	Star	Lonely	0: Intimidate	29	31	31	28	28	28	Flying	33	♂	Capable of taking hits
+730B035A	5	B40C5006	Star	Careful	0: Intimidate	30	28	28	30	28	30	Fighting	45	♀	Likes to run
+F30B035A	5	B40C5006	Star	Careful	0: Intimidate	30	28	28	30	28	30	Fighting	45	♀	Likes to run
+CA06037F	8	CA992E93	Star	Jolly	1: Intimidate	30	28	30	29	28	30	Ground	38	♂	Loves to eat
+4A06037F	8	CA992E93	Star	Jolly	1: Intimidate	30	28	30	29	28	30	Ground	38	♂	Loves to eat
+47080350	20	B1D755D8	Star	Careful	0: Intimidate	30	28	31	29	28	31	Ghost	38	♂	Capable of taking hits
+C7080350	20	B1D755D8	Star	Careful	0: Intimidate	30	28	31	29	28	31	Ghost	38	♂	Capable of taking hits
+E012035C	0	7F179B19	Star	Modest	1: Intimidate	30	28	31	31	30	31	Ghost	68	♀	Alert to sounds
+6012035C	0	7F179B19	Star	Modest	1: Intimidate	30	28	31	31	30	31	Ghost	68	♀	Alert to sounds
+B201037D	12	B24D5644	Star	Naughty	0: Intimidate	30	29	31	29	30	30	Bug	58	♀	Capable of taking hits
+3201037D	12	B24D5644	Star	Naughty	0: Intimidate	30	29	31	29	30	30	Bug	58	♀	Capable of taking hits
+B40E0326	29	E2FB06F0	Star	Adamant	0: Intimidate	30	29	31	29	31	28	Psychic	53	♂	Capable of taking hits
+340E0326	29	E2FB06F0	Star	Adamant	0: Intimidate	30	29	31	29	31	28	Psychic	53	♂	Capable of taking hits
+AB120335	0	5E01BA0B	Star	Quiet	1: Intimidate	30	30	31	30	31	30	Fire	70	♀	Capable of taking hits
+2B120335	0	5E01BA0B	Star	Quiet	1: Intimidate	30	30	31	30	31	30	Fire	70	♀	Capable of taking hits
+4811036C	24	D0C634CB	Star	Gentle	1: Intimidate	30	31	28	30	31	31	Grass	67	♂	Likes to thrash about
+C811036C	24	D0C634CB	Star	Gentle	1: Intimidate	30	31	28	30	31	31	Grass	67	♂	Likes to thrash about
+57120354	25	02ACE6A2	Star	Mild	0: Intimidate	30	31	29	28	31	30	Water	57	♂	Somewhat vain
+D7120354	25	02ACE6A2	Star	Mild	0: Intimidate	30	31	29	28	31	30	Water	57	♂	Somewhat vain
+31040379	9	9EFD7AF5	Square	Jolly	1: Intimidate	30	31	30	28	31	30	Fire	59	♂	Likes to thrash about
+B1040379	9	9EFD7AF5	Square	Jolly	1: Intimidate	30	31	30	28	31	30	Fire	59	♂	Likes to thrash about
+CE170332	16	92197613	Star	Jolly	1: Intimidate	30	31	30	31	30	28	Rock	64	♀	Likes to thrash about
+4E170332	16	92197613	Star	Jolly	1: Intimidate	30	31	30	31	30	28	Rock	64	♀	Likes to thrash about
+970A0360	23	E8B30CBE	Star	Bashful	0: Intimidate	30	31	31	28	28	31	Ground	39	♂	Likes to thrash about
+170A0360	23	E8B30CBE	Star	Bashful	0: Intimidate	30	31	31	28	28	31	Ground	39	♂	Likes to thrash about
+94010368	12	EBF10FFB	Star	Brave	1: Intimidate	31	28	30	28	30	29	Poison	53	♂	Takes plenty of siestas
+14010368	12	EBF10FFB	Star	Brave	1: Intimidate	31	28	30	28	30	29	Poison	53	♂	Takes plenty of siestas
+C3140352	23	1F53FB5A	Star	Bold	0: Intimidate	31	28	30	28	31	29	Water	53	♀	Somewhat vain
+43140352	23	1F53FB5A	Star	Bold	0: Intimidate	31	28	30	28	31	29	Water	53	♀	Somewhat vain
+1D0E035B	12	8085648E	Star	Adamant	0: Intimidate	31	28	31	28	28	31	Ground	38	♂	Capable of taking hits
+9D0E035B	12	8085648E	Star	Adamant	0: Intimidate	31	28	31	28	28	31	Ground	38	♂	Capable of taking hits
+EE030348	15	5743B34D	Star	Bold	1: Intimidate	31	31	28	30	29	31	Grass	47	♀	Takes plenty of siestas
+6E030348	15	5743B34D	Star	Bold	1: Intimidate	31	31	28	30	29	31	Grass	47	♀	Takes plenty of siestas
+B5150330	25	5451B05C	Star	Impish	0: Intimidate	31	31	28	31	29	29	Dragon	42	♀	Mischievous
+35150330	25	5451B05C	Star	Impish	0: Intimidate	31	31	28	31	29	29	Dragon	42	♀	Mischievous
+C1080340	3	2D1DC915	Square	Mild	1: Intimidate	31	31	30	31	29	30	Psychic	49	♀	Takes plenty of siestas
+41080340	3	2D1DC915	Square	Mild	1: Intimidate	31	31	30	31	29	30	Psychic	49	♀	Takes plenty of siestas
+3701034F	22	CC162818	Star	Calm	0: Intimidate	31	31	31	31	28	28	Bug	44	♀	Capable of taking hits
+B701034F	22	CC162818	Star	Calm	0: Intimidate	31	31	31	31	28	28	Bug	44	♀	Capable of taking hits

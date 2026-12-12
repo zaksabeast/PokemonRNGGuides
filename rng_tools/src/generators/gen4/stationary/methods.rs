@@ -10,6 +10,7 @@ pub enum Static4Method {
     DpptWild,
     DpptJ,
     HgssK,
+    ShinyHgssK,
     Honey,
     Radar,
     ShinyRadar,

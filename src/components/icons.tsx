@@ -38,6 +38,7 @@ import {
   MdPlayArrow,
   MdPause,
   MdSkipNext,
+  MdMenu,
 } from "react-icons/md";
 import { BiMessageAltError } from "react-icons/bi";
 import { TiWarningOutline } from "react-icons/ti";
@@ -140,6 +141,7 @@ const icons = {
   PlayArrow: MdPlayArrow,
   Pause: MdPause,
   SkipNext: MdSkipNext,
+  Menu: MdMenu,
 } as const;
 
 export type IconName = keyof typeof icons;

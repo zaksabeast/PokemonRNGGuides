@@ -195,6 +195,9 @@ export const emotionTheme: Theme = {
       touchTarget: 36,
     },
   },
+  zIndex: {
+    appBar: 100,
+  },
   pageContainer: {
     containerType: "inline-size",
     containerName: PAGE_CONTAINER,

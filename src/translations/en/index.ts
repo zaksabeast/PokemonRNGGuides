@@ -586,6 +586,15 @@ export const translations = {
     "Ability 1 and 2 follow the order the species' abilities are listed in. If the species only has one ability, either works.",
   "Only needed when this parent holds an Everstone.":
     "Only needed when this parent holds an Everstone.",
+  "Up next": "Up next",
+  "All steps": "All steps",
+  Steps: "Steps",
+  "{total} steps · {completed} done": "{total} steps · {completed} done",
+  Done: "Done",
+  "You are here": "You are here",
+  "Stuck on a step?": "Stuck on a step?",
+  "Ask the community": "Ask the community",
+  "Ask on Discord": "Ask on Discord",
 } as const;
 
 export type Translations = Record<keyof typeof translations, string> & {

@@ -97,8 +97,8 @@ const HeaderTitle = styled.span(({ theme }) => ({
   },
 }));
 
-const StyledHeader = styled(Layout.Header)({
-  zIndex: 100,
+const StyledHeader = styled(Layout.Header)(({ theme }) => ({
+  zIndex: theme.zIndex.appBar,
   position: "fixed",
   top: 0,
   width: "100%",
@@ -109,7 +109,7 @@ const StyledHeader = styled(Layout.Header)({
   paddingTop: 0,
   paddingBottom: 0,
   display: "flex",
-});
+}));
 
 export const Header = () => {
   return (

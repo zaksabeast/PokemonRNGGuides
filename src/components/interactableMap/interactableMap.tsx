@@ -16,6 +16,7 @@ import { CaptureControls } from "./captureControls";
 
 const MapContainer = styled.div({
   position: "relative",
+  isolation: "isolate",
 });
 
 type SharedMapProps = Omit<BaseMapProps, "capture">;

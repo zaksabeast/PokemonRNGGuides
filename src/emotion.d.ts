@@ -67,6 +67,9 @@ declare module "@emotion/react" {
       up: (size: ScreenSize) => string;
       down: (size: ScreenSize) => string;
     };
+    zIndex: {
+      appBar: number;
+    };
     /** Makes an element the container that `containerQueries` measure */
     pageContainer: {
       containerType: "inline-size";

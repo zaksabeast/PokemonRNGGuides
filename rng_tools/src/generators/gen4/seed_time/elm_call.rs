@@ -133,6 +133,7 @@ mod test {
                 raikou: Some(JohtoRoamerRoute::Route42),
                 entei: None,
                 lati: None,
+                player_previous_route: None,
             },
         };
         let results = elm_calls_for_seeds(opts);

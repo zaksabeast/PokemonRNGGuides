@@ -10,6 +10,7 @@ import type { JohtoRoamerRoute, KantoRoamerRoute } from "~/rngTools";
 import type { Translations } from "~/translations";
 import { gen4SetupAtom, setGen4RoamersAtom } from "./state/setup";
 import { johtoRoamerRoutes, kantoRoamerRoutes } from "./roamerRoutes";
+import { RoamerMapPicker } from "./roamerMap";
 
 const getRouteOptions = <Route extends JohtoRoamerRoute | KantoRoamerRoute>(
   t: Translations,
@@ -37,6 +38,11 @@ export const Gen4RoamerSetup = () => {
   return (
     <FormCard>
       <FormSection title={t["Roamers"]}>
+        <RoamerMapPicker
+          latiSpecies={setup.game === "HeartGold" ? "Latias" : "Latios"}
+          roamers={roamers}
+          onChange={setRoamers}
+        />
         <SelectField<JohtoRoamerRoute | null>
           label={t["Raikou"]}
           value={roamers.raikou ?? null}

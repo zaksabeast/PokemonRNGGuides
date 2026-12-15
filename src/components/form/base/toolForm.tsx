@@ -37,6 +37,10 @@ type Props<FormState extends GenericForm, Result> = {
   additionalButtons?: React.ReactNode;
   progressPercent?: number;
   pagination?: TableProps["pagination"];
+  rowClassName?: TableProps<Result>["rowClassName"];
+  onRow?: TableProps<Result>["onRow"];
+  /** Renders around the result table, such as for a legend or key handling */
+  wrapResultTable?: (table: React.ReactNode) => React.ReactNode;
   /** Form sections and fields */
   children: React.ReactNode;
 } & AllOrNone<
@@ -101,6 +105,9 @@ export const ToolForm = <
   allowCancel = false,
   cancelTrackerId,
   pagination,
+  rowClassName,
+  onRow,
+  wrapResultTable = (table) => table,
   onCancel,
 }: Props<FormState, Result>) => {
   const t = useActiveRouteTranslations();
@@ -188,15 +195,18 @@ export const ToolForm = <
             </Flex>
           )}
 
-          {columnsToUse != null && (
-            <FormikResultTable<Result>
-              columns={columnsToUse}
-              rowKey={rowKey}
-              dataSource={results}
-              pagination={pagination}
-              onClickResultRow={onClickResultRow}
-            />
-          )}
+          {columnsToUse != null &&
+            wrapResultTable(
+              <FormikResultTable<Result>
+                columns={columnsToUse}
+                rowKey={rowKey}
+                dataSource={results}
+                pagination={pagination}
+                rowClassName={rowClassName}
+                onRow={onRow}
+                onClickResultRow={onClickResultRow}
+              />,
+            )}
         </Flex>
       </FormProvider>
     </Card>

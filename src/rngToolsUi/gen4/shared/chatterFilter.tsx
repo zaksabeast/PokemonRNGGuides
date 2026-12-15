@@ -27,6 +27,12 @@ import {
 } from "./advanceFilter/utils";
 import { AdvanceFilterFields } from "./advanceFilter/fields";
 import { useAdvanceFilterResults } from "./advanceFilter/useAdvanceFilterResults";
+import { AdvanceCursorTable } from "./advanceFilter/cursorTable";
+import {
+  getLegendSources,
+  type AdvanceCursorConfig,
+} from "./advanceFilter/cursor";
+import { getChatterPlaybackRate } from "./chatterUtils";
 
 const loadAudioBuffer = async (
   ctx: AudioContext,
@@ -64,9 +70,13 @@ const resampleBuffer = async (
   return offline.startRendering();
 };
 
+// The game records 2000 samples at 2000 Hz, so a cry is 1 second at 1x speed
+const CHATOT_CRY_SECONDS = 1.0;
+
 const playBuffer = (
   ctx: AudioContext,
   buffer: AudioBuffer,
+  durationSeconds: number,
   volume = 1.0,
 ): AudioBufferSourceNode => {
   const gain = ctx.createGain();
@@ -81,8 +91,7 @@ const playBuffer = (
 
   src.start();
 
-  // Cap play time in seconds
-  src.stop(ctx.currentTime + 0.5);
+  src.stop(ctx.currentTime + durationSeconds);
 
   return src;
 };
@@ -97,8 +106,23 @@ const useChatterAudio = () => {
     return cachedBufferRef.current;
   }, []);
 
+  const playingRef = React.useRef<AudioBufferSourceNode | null>(null);
+  const latestRequestRef = React.useRef(0);
+
+  const stop = React.useCallback(() => {
+    try {
+      playingRef.current?.stop();
+    } catch {
+      // ignore errors from a source that already stopped
+    }
+    playingRef.current = null;
+  }, []);
+
   const play = React.useCallback(
     async (rate: number) => {
+      // Each new tone replaces the previous one, including one still resampling
+      const request = ++latestRequestRef.current;
+      stop();
       try {
         const ctx = getSharedAudioContext();
         // The context may have just been created, so resume it before the
@@ -106,13 +130,25 @@ const useChatterAudio = () => {
         resumeSharedAudioContext();
         const base = await ensureBuffer(ctx);
         const pitched = await resampleBuffer(ctx, base, rate);
-        playBuffer(ctx, pitched, 1.0);
+        if (request !== latestRequestRef.current) {
+          return;
+        }
+        stop();
+        // The game plays the whole recording faster, so it also ends sooner
+        playingRef.current = playBuffer(
+          ctx,
+          pitched,
+          CHATOT_CRY_SECONDS / rate,
+          1.0,
+        );
       } catch {
         // ignore errors
       }
     },
-    [ensureBuffer],
+    [ensureBuffer, stop],
   );
+
+  React.useEffect(() => stop, [stop]);
 
   return { playChatter: play };
 };
@@ -268,26 +304,40 @@ export const ChatterFilterBase = ({
   seed,
   targetAdvance,
   minAdvance,
+  roamerAdvances = 0,
+  irwinAdvances = 0,
   submitTrackerId,
   mode,
 }: AdvanceFilterBaseProps) => {
   const [filter, setFilter] = React.useState<MiniPitch[]>([]);
+  const { playChatter } = useChatterAudio();
+  const cursorConfig: AdvanceCursorConfig = {
+    roamerAdvances,
+    irwinAdvances,
+    method: "chatot",
+  };
 
   React.useEffect(() => {
     setFilter([]);
   }, [seed, targetAdvance]);
 
-  const { hasResults, hasNoMatches, toolFormProps } = useAdvanceFilterResults({
-    mode,
-    seed,
-    targetAdvance,
-    minAdvance,
-    generate: (opts) => rngTools.get_chatters(opts),
-    filter,
-    findMatches: (results) =>
-      findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
-    mark: "Heard",
-  });
+  const { hasResults, hasNoMatches, toolFormProps, onResultsKeyDown } =
+    useAdvanceFilterResults({
+      mode,
+      seed,
+      targetAdvance,
+      minAdvance,
+      generate: (opts) => rngTools.get_chatters(opts),
+      filter,
+      findMatches: (results) =>
+        findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
+      mark: "Heard",
+      cursor: {
+        ...cursorConfig,
+        onSelect: (result) =>
+          playChatter(getChatterPlaybackRate(result.pitch_value)),
+      },
+    });
 
   return (
     <ToolForm<LooseAdvanceFilterFormState, Result>
@@ -312,6 +362,14 @@ export const ChatterFilterBase = ({
       }
       getColumns={getColumns}
       submitTrackerId={submitTrackerId}
+      wrapResultTable={(table) => (
+        <AdvanceCursorTable
+          onKeyDown={onResultsKeyDown}
+          sources={getLegendSources(cursorConfig)}
+        >
+          {table}
+        </AdvanceCursorTable>
+      )}
     >
       <AdvanceFilterFields mode={mode} targetAdvance={targetAdvance} />
     </ToolForm>

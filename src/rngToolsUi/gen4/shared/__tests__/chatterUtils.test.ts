@@ -1,6 +1,7 @@
 import type { ChatterState } from "~/rngTools";
 import { describe, it, expect } from "bun:test";
 import {
+  getChatterPlaybackRate,
   isRelativePitchEqual,
   getRelativeChatter,
   getRelativeChatters,
@@ -150,5 +151,13 @@ describe("isRelativePitchEqual", () => {
       isSame: false,
     };
     expect(isRelativePitchEqual(relative, "H")).toBe(false);
+  });
+});
+
+describe("getChatterPlaybackRate", () => {
+  it("matches the game's speed range of 1x to just under 1.25x", () => {
+    expect(getChatterPlaybackRate(0)).toBeCloseTo(1.00125);
+    expect(getChatterPlaybackRate(50)).toBeCloseTo(1.12625);
+    expect(getChatterPlaybackRate(99)).toBeCloseTo(1.24875);
   });
 });

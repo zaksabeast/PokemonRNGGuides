@@ -1,4 +1,4 @@
-import { useAtomValue } from "jotai";
+import { atom, useAtomValue } from "jotai";
 import {
   gen4TargetAtom,
   type Gen4Target,
@@ -6,6 +6,9 @@ import {
 } from "../shared/state/target";
 import { gen4MarkersAtom } from "../shared/state/markers";
 import { gen4SetupAtom, getGen4ElmCallAdvances } from "../shared/state/setup";
+
+/** The encounter picked in the static searcher, before searching */
+export const static4SelectedEncounterIdAtom = atom<string | null>(null);
 
 type ActiveStatic4Target = {
   target: Gen4Target;

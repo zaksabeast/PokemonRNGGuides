@@ -13,11 +13,26 @@ import {
   type FilterMark,
   type LooseAdvanceFilterFormState,
 } from "./utils";
+import {
+  findMatchesFrom,
+  getAdvanceSource,
+  getInitialCursorIndex,
+  getMethodStartAdvance,
+  getPageForIndex,
+  getPredictedAdvance,
+  moveCursorIndex,
+  type AdvanceCursorConfig,
+} from "./cursor";
 
 type AdvanceRangeOpts = {
   seed: number;
   initial_advances: number;
   max_advances: number;
+};
+
+type CursorOpts<T extends { advance: number }> = AdvanceCursorConfig & {
+  /** Called when the player selects a row by clicking or with the keyboard */
+  onSelect?: (result: AdvanceFilterResult<T>) => void;
 };
 
 type Props<T extends { advance: number }> = {
@@ -29,6 +44,8 @@ type Props<T extends { advance: number }> = {
   filter: string | readonly unknown[];
   findMatches: (results: AdvanceFilterResult<T>[]) => IndexRange[];
   mark: FilterMark;
+  /** Lets the player move through the rows with a cursor */
+  cursor?: CursorOpts<T>;
 };
 
 export const useAdvanceFilterResults = <T extends { advance: number }>({
@@ -40,12 +57,14 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
   filter,
   findMatches,
   mark,
+  cursor,
 }: Props<T>) => {
   const seed = maybeSeed ?? null;
   const targetAdvance = maybeTargetAdvance ?? null;
   const [results, setResults] = React.useState<AdvanceFilterResult<T>[]>([]);
   const [pageSettings, setPageSettings] =
     React.useState<AdvanceFilterPageSettings>(initialAdvanceFilterPageSettings);
+  const [cursorIndex, setCursorIndex] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     setResults([]);
@@ -65,24 +84,121 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
     setResults(decorateAdvanceResultsWithTarget(generated, opts.targetAdvance));
   };
 
+  const firstAdvance = results[0]?.advance ?? 0;
+  const searchStartIndex =
+    cursor == null ? 0 : getMethodStartAdvance(cursor) - firstAdvance;
+  const indices = findMatchesFrom(results, searchStartIndex, findMatches);
+  const firstMatch = indices[0] ?? null;
+
   const { hasMatch, markedResults, autoCurrentPage } =
     markMatchedAdvanceResults({
       results,
-      indices: findMatches(results),
+      indices,
       pageSize: pageSettings.pageSize,
       mark,
     });
 
+  const hasCursor = cursor != null;
+  const predictedAdvance = cursor == null ? 0 : getPredictedAdvance(cursor);
+  const firstMatchEnd = firstMatch?.end ?? null;
+
   React.useEffect(
     () => {
+      if (hasCursor) {
+        return;
+      }
       setPageSettings((prev) => ({
         ...prev,
         currentPage: autoCurrentPage,
       }));
     },
     // Trigger this on any filter change
-    [filter, autoCurrentPage],
+    [filter, autoCurrentPage, hasCursor],
   );
+
+  // Put the cursor where the player is expected to be whenever
+  // the results, the filter, or the prediction changes
+  React.useEffect(
+    () => {
+      if (!hasCursor) {
+        return;
+      }
+      setCursorIndex(
+        getInitialCursorIndex({
+          firstAdvance,
+          resultCount: results.length,
+          predictedAdvance,
+          firstMatchEnd,
+        }),
+      );
+    },
+    // Trigger this on any filter change
+    [results, filter, firstAdvance, firstMatchEnd, predictedAdvance, hasCursor],
+  );
+
+  // Keep the cursor's page in view
+  React.useEffect(() => {
+    if (!hasCursor || cursorIndex == null) {
+      return;
+    }
+    setPageSettings((prev) => ({
+      ...prev,
+      currentPage: getPageForIndex(cursorIndex, prev.pageSize),
+    }));
+  }, [cursorIndex, hasCursor]);
+
+  const selectIndex = (index: number) => {
+    const result = markedResults[index];
+    if (result == null) {
+      return;
+    }
+    setCursorIndex(index);
+    cursor?.onSelect?.(result);
+  };
+
+  const cursorAdvance =
+    cursorIndex == null ? null : (results[cursorIndex]?.advance ?? null);
+
+  const cursorTableProps =
+    cursor == null
+      ? {}
+      : {
+          rowClassName: (record: AdvanceFilterResult<T>) => {
+            const source = getAdvanceSource(
+              record.advance,
+              cursor,
+              cursorAdvance,
+            );
+            const classNames = [
+              source == null ? null : `advance-source-${source}`,
+              record.advance === cursorAdvance ? "advance-cursor" : null,
+            ];
+            return classNames.filter((name) => name != null).join(" ");
+          },
+          onRow: (record: AdvanceFilterResult<T>) => ({
+            onClick: () => selectIndex(record.advance - firstAdvance),
+          }),
+        };
+
+  const onResultsKeyDown = (event: React.KeyboardEvent) => {
+    if (!hasCursor) {
+      return;
+    }
+    const nextIndex = moveCursorIndex({
+      index: cursorIndex,
+      key: event.key,
+      pageSize: pageSettings.pageSize,
+      resultCount: results.length,
+    });
+    if (nextIndex == null) {
+      return;
+    }
+    // Stop the arrow keys from scrolling the page
+    event.preventDefault();
+    if (nextIndex !== cursorIndex) {
+      selectIndex(nextIndex);
+    }
+  };
 
   const initialValues = getAdvanceFilterInitialValues(
     seed,
@@ -95,6 +211,7 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
     hasResults,
     resultCount: results.length,
     hasNoMatches: hasResults && filter.length > 0 && !hasMatch,
+    onResultsKeyDown,
     toolFormProps: {
       pagination: {
         current: pageSettings.currentPage,
@@ -114,6 +231,7 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
         seed,
         targetAdvance,
       ),
+      ...cursorTableProps,
     },
   };
 };

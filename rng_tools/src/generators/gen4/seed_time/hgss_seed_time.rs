@@ -73,6 +73,7 @@ mod test {
                     raikou: Some(JohtoRoamerRoute::Route42),
                     entei: None,
                     lati: Some(KantoRoamerRoute::Route1),
+                    player_previous_route: None,
                 },
             };
             let results = get_relative_hgss_seedtimes(opts);

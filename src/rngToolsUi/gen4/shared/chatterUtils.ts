@@ -9,6 +9,14 @@ const isWithinTolerance = (
   return Math.abs(value1 - value2) <= tolerance;
 };
 
+/**
+ * The game draws v = rand % 8192 and plays the recording at 1 + v / 32768 speed.
+ * pitch_value is floor(v * 100 / 8192), so this uses the middle of its range.
+ */
+export const getChatterPlaybackRate = (pitchValue: number): number => {
+  return 1 + (pitchValue + 0.5) / 400;
+};
+
 export type RelativeChatter = {
   isLower: boolean;
   isHigher: boolean;

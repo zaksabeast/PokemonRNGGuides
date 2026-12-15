@@ -6291,7 +6291,7 @@ export const guides = {
       section: "technical_info",
       guideVariants: null,
       guideKey: "false-Methods & Audio",
-      isNew: false,
+      isNew: true,
       title: "How Audio Affects Wild Methods in Emerald",
       navDrawerTitle: "Methods & Audio",
       description:
@@ -6301,7 +6301,7 @@ export const guides = {
       orderPriority: 4,
       difficulty: null,
       hideFromNavDrawer: false,
-      addedOn: "2026-12-07",
+      addedOn: "2026-12-15",
       translation: null,
       layout: "guide",
       lastUpdated: "2026-12-15",

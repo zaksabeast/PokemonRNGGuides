@@ -6291,7 +6291,7 @@ export const guides = {
       section: "technical_info",
       guideVariants: null,
       guideKey: "false-Methods & Audio",
-      isNew: true,
+      isNew: false,
       title: "How Audio Affects Wild Methods in Emerald",
       navDrawerTitle: "Methods & Audio",
       description:
@@ -6304,7 +6304,7 @@ export const guides = {
       addedOn: "2026-12-07",
       translation: null,
       layout: "guide",
-      lastUpdated: "2026-12-12",
+      lastUpdated: "2026-12-15",
       type: "baseGuide",
       canonical: "/gba-methods-audio/",
       file: "guides/Gen 3/Emerald/GBA Methods Part4 Audio.mdx",

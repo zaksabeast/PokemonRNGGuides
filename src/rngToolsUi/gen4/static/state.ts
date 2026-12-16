@@ -10,6 +10,9 @@ import { gen4SetupAtom, getGen4ElmCallAdvances } from "../shared/state/setup";
 /** The encounter picked in the static searcher, before searching */
 export const static4SelectedEncounterIdAtom = atom<string | null>(null);
 
+/** Whether the user has confirmed they saved their game before searching */
+export const static4SavedAtom = atom(false);
+
 type ActiveStatic4Target = {
   target: Gen4Target;
   details: Static4Details;

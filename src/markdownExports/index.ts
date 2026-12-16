@@ -428,6 +428,10 @@ const tools = {
     () => import("~/rngToolsUi/gen4/static/staticSearcher"),
     (mod) => mod.Static4EncounterPicker,
   ),
+  Static4SavedCheckbox: lazyLoad(
+    () => import("~/rngToolsUi/gen4/static/savedCheckbox"),
+    (mod) => mod.Static4SavedCheckbox,
+  ),
   Static4EncounterLocation: lazyLoad(
     () => import("~/rngToolsUi/gen4/static/encounterLocation"),
     (mod) => mod.Static4EncounterLocation,

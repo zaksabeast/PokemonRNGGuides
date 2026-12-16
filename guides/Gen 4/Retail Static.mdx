@@ -104,32 +104,22 @@ Pick the Pokémon you want to RNG.
 2. Make sure you have the Pokégear so you can call Professor Elm or Juggler
    Irwin.
 3. Go to <Static4EncounterLocation />. Once you arrive, stay in that area until you save. Roamers move every time you change areas.
-4. Open the Pokégear map and place each roamer you've released on its route below.
+4. Open the Pokégear map and place each roamer you've released on its route below. Choose "Not roaming" for any you haven't released.
 
 <Gen4RoamerSetup />
+
+5. Save your game without leaving the area. Save at <Static4EncounterLocation />, in front of the Pokémon or the person who gives it to you, with the lead Pokémon you plan to use first in your party.
+
+<Static4SavedCheckbox />
+
+If you leave the area before saving, such as to change your lead at a Pokémon Center, the roamers will move. Come back the same way, update the roamers above, and save again before searching.
 
 ## Find your target
 
 1. Fill out the tool below to find a Pokémon that suits you.
 2. If you can't find a Pokémon you like, you can increase the min and max delays. This will increase the time to get the Pokémon.
 
-<Static4Searcher />
-
-## Save your game
-
-1. <Static4ShowIfLead lead="None">
-     Lead with a Pokémon without sync or cute charm.
-   </Static4ShowIfLead>
-   <Static4ShowIfLead lead="Cutecharm">
-     Lead with a Pokémon with the Cute Charm ability for your trainer's ID.
-   </Static4ShowIfLead>
-   <Static4ShowIfLead lead="Synchronize">
-     Lead with a Pokémon with the Synchronize ability and <Static4SyncNature />{" "}
-     nature.
-   </Static4ShowIfLead>
-2. Without leaving the area, save at <Static4EncounterLocation />, in front of the Pokémon or the person who gives it to you.
-
-If you leave the area before saving, such as to change your lead at a Pokémon Center, the roamers will move. Come back the same way, update the roamers above, and search again.
+<Static4Searcher requireSaved />
 
 </ShowIf>
 

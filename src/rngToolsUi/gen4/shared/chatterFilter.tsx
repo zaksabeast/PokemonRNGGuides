@@ -1,6 +1,5 @@
 import React from "react";
 import { match } from "ts-pattern";
-import Chatter900 from "~/assets/chatter-900.wav";
 import {
   getSharedAudioContext,
   resumeSharedAudioContext,
@@ -34,118 +33,79 @@ import {
 } from "./advanceFilter/cursor";
 import { getChatterPlaybackRate } from "./chatterUtils";
 
-const loadAudioBuffer = async (
-  ctx: AudioContext,
-  url: string,
-): Promise<AudioBuffer> => {
-  const res = await fetch(url);
-  const arrayBuffer = await res.arrayBuffer();
-  return await ctx.decodeAudioData(arrayBuffer);
-};
-
-const resampleBuffer = async (
-  ctx: BaseAudioContext,
-  buffer: AudioBuffer,
-  rate: number,
-): Promise<AudioBuffer> => {
-  if (rate <= 0) {
-    throw new Error("rate must be > 0");
-  }
-
-  const length = Math.max(1, Math.floor(buffer.length / rate));
-
-  const offline = new OfflineAudioContext(
-    buffer.numberOfChannels,
-    length,
-    ctx.sampleRate,
-  );
-
-  const src = offline.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = rate;
-
-  src.connect(offline.destination);
-  src.start();
-
-  return offline.startRendering();
-};
+// The reference recording is a pure 900 Hz tone, so it's generated directly.
+// Resampling a clip and cutting it off mid-wave adds clicks and overtones.
+const CHATTER_BASE_HZ = 900;
 
 // The game records 2000 samples at 2000 Hz, so a cry is 1 second at 1x speed
 const CHATOT_CRY_SECONDS = 1.0;
 
-const playBuffer = (
-  ctx: AudioContext,
-  buffer: AudioBuffer,
-  durationSeconds: number,
-  volume = 1.0,
-): AudioBufferSourceNode => {
-  const gain = ctx.createGain();
-  gain.gain.value = volume;
+// A full-scale sine distorts on many speakers
+const CHATTER_VOLUME = 0.4;
 
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = 1.0;
+// Fading in and out avoids a click at each start and stop
+const FADE_SECONDS = 0.01;
 
-  src.connect(gain);
-  gain.connect(ctx.destination);
+type PlayingTone = {
+  oscillator: OscillatorNode;
+  gain: GainNode;
+};
 
-  src.start();
-
-  src.stop(ctx.currentTime + durationSeconds);
-
-  return src;
+const fadeOutTone = ({ oscillator, gain }: PlayingTone) => {
+  const now = oscillator.context.currentTime;
+  try {
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, FADE_SECONDS / 4);
+    oscillator.stop(now + FADE_SECONDS * 2);
+  } catch {
+    // ignore errors from a tone that already stopped
+  }
 };
 
 const useChatterAudio = () => {
-  const cachedBufferRef = React.useRef<AudioBuffer | null>(null);
-
-  const ensureBuffer = React.useCallback(async (ctx: AudioContext) => {
-    if (cachedBufferRef.current == null) {
-      cachedBufferRef.current = await loadAudioBuffer(ctx, Chatter900);
-    }
-    return cachedBufferRef.current;
-  }, []);
-
-  const playingRef = React.useRef<AudioBufferSourceNode | null>(null);
-  const latestRequestRef = React.useRef(0);
+  const playingRef = React.useRef<PlayingTone | null>(null);
 
   const stop = React.useCallback(() => {
-    try {
-      playingRef.current?.stop();
-    } catch {
-      // ignore errors from a source that already stopped
+    if (playingRef.current != null) {
+      fadeOutTone(playingRef.current);
     }
     playingRef.current = null;
   }, []);
 
   const play = React.useCallback(
-    async (rate: number) => {
-      // Each new tone replaces the previous one, including one still resampling
-      const request = ++latestRequestRef.current;
+    (rate: number) => {
+      // Each new tone replaces the previous one
       stop();
       try {
         const ctx = getSharedAudioContext();
-        // The context may have just been created, so resume it before the
-        // awaits below end the user gesture that allows it
         resumeSharedAudioContext();
-        const base = await ensureBuffer(ctx);
-        const pitched = await resampleBuffer(ctx, base, rate);
-        if (request !== latestRequestRef.current) {
-          return;
-        }
-        stop();
+
         // The game plays the whole recording faster, so it also ends sooner
-        playingRef.current = playBuffer(
-          ctx,
-          pitched,
-          CHATOT_CRY_SECONDS / rate,
-          1.0,
-        );
+        const start = ctx.currentTime;
+        const end = start + CHATOT_CRY_SECONDS / rate;
+
+        const oscillator = ctx.createOscillator();
+        oscillator.type = "sine";
+        oscillator.frequency.value = CHATTER_BASE_HZ * rate;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(CHATTER_VOLUME, start + FADE_SECONDS);
+        gain.gain.setValueAtTime(CHATTER_VOLUME, end - FADE_SECONDS);
+        gain.gain.linearRampToValueAtTime(0, end);
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.addEventListener("ended", () => gain.disconnect());
+        oscillator.start(start);
+        oscillator.stop(end);
+
+        playingRef.current = { oscillator, gain };
       } catch {
         // ignore errors
       }
     },
-    [ensureBuffer, stop],
+    [stop],
   );
 
   React.useEffect(() => stop, [stop]);

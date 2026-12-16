@@ -38,7 +38,8 @@ import {
 } from "./results";
 import { Static4SearchFields, static4SearchSchema } from "./searchFields";
 import { static4LeadSchema, getLeadOptions } from "../shared/leads";
-import { static4SelectedEncounterIdAtom } from "./state";
+import { static4SavedAtom, static4SelectedEncounterIdAtom } from "./state";
+import { Alert, Flex } from "~/components";
 import {
   getHgssStaticPreviousRoute,
   getStatic4EncounterLocation,
@@ -232,10 +233,17 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
 
 type Static4SearcherProps = {
   honey?: boolean;
+  /** Keeps search disabled until the user confirms they saved their game */
+  requireSaved?: boolean;
 };
 
-export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
+export const Static4Searcher = ({
+  honey = false,
+  requireSaved = false,
+}: Static4SearcherProps) => {
   const setup = useAtomValue(gen4SetupAtom);
+  const saved = useAtomValue(static4SavedAtom);
+  const waitingForSave = requireSaved && !saved;
   const { game } = setup;
   const isHgss = setup.group === "hgss";
 
@@ -292,7 +300,7 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
     await searchStaticSeeds(searchOpts);
   };
 
-  return (
+  const form = (
     <ToolForm<FormState, Static4Result>
       columns={getStatic4Columns({
         isHgss,
@@ -308,8 +316,27 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
       cancelTrackerId="cancel_gen4_static"
       onCancel={cancel}
       progressPercent={progressPercent}
+      disableGenerate={waitingForSave}
     >
       <Fields game={game} encountersByGame={encountersByGame} />
     </ToolForm>
+  );
+
+  if (!requireSaved) {
+    return form;
+  }
+
+  return (
+    <Flex vertical gap={16}>
+      {waitingForSave && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Save your game first"
+          description="Search unlocks once you check that you saved your game in the step above."
+        />
+      )}
+      {form}
+    </Flex>
   );
 };

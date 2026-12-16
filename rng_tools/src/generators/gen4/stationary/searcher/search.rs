@@ -564,6 +564,7 @@ mod tests {
                 raikou: Some(JohtoRoamerRoute::Route42),
                 entei: Some(JohtoRoamerRoute::Route42),
                 lati: Some(KantoRoamerRoute::Route1),
+                player_previous_route: None,
             }));
 
             assert_list_eq!(

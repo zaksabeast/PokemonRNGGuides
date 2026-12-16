@@ -424,6 +424,18 @@ const tools = {
     () => import("~/rngToolsUi/gen4/static/stateText"),
     (mod) => mod.Static4SyncNature,
   ),
+  Static4EncounterPicker: lazyLoad(
+    () => import("~/rngToolsUi/gen4/static/staticSearcher"),
+    (mod) => mod.Static4EncounterPicker,
+  ),
+  Static4SavedCheckbox: lazyLoad(
+    () => import("~/rngToolsUi/gen4/static/savedCheckbox"),
+    (mod) => mod.Static4SavedCheckbox,
+  ),
+  Static4EncounterLocation: lazyLoad(
+    () => import("~/rngToolsUi/gen4/static/encounterLocation"),
+    (mod) => mod.Static4EncounterLocation,
+  ),
   Static4ShowIfLead: lazyLoad(
     () => import("~/rngToolsUi/gen4/static/showIf"),
     (mod) => mod.Static4ShowIfLead,

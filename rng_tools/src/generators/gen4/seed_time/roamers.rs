@@ -10,6 +10,35 @@ pub struct HgssRoamers {
     pub raikou: Option<JohtoRoamerRoute>,
     pub entei: Option<JohtoRoamerRoute>,
     pub lati: Option<KantoRoamerRoute>,
+    /// The roamer route the player was on before their current location.
+    /// Roamers never move to it.
+    #[serde(default)]
+    #[tsify(optional)]
+    pub player_previous_route: Option<HgssRoamerRoute>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Tsify, Serialize, Deserialize)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+#[serde(tag = "region", content = "route")]
+pub enum HgssRoamerRoute {
+    Johto(JohtoRoamerRoute),
+    Kanto(KantoRoamerRoute),
+}
+
+impl HgssRoamerRoute {
+    fn johto(self) -> Option<JohtoRoamerRoute> {
+        match self {
+            Self::Johto(route) => Some(route),
+            Self::Kanto(_) => None,
+        }
+    }
+
+    fn kanto(self) -> Option<KantoRoamerRoute> {
+        match self {
+            Self::Kanto(route) => Some(route),
+            Self::Johto(_) => None,
+        }
+    }
 }
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Tsify, Serialize, Deserialize)]
@@ -131,10 +160,13 @@ impl KantoRoamerRoute {
     }
 }
 
+// Matches RoamerLocationSetRandom in pret/pokeheartgold:
+// reroll until the route is neither the roamer's route nor the player's previous location
 fn next_route<Route: Copy + PartialEq>(
     rng: &mut Pokerng,
     advances: &mut usize,
     previous_route: Option<Route>,
+    player_previous_route: Option<Route>,
     get_route: fn(u16) -> Route,
 ) -> Option<Route> {
     let previous_route = previous_route?;
@@ -142,7 +174,7 @@ fn next_route<Route: Copy + PartialEq>(
     loop {
         *advances += 1;
         let route = get_route(rng.rand::<u16>());
-        if route != previous_route {
+        if route != previous_route && Some(route) != player_previous_route {
             return Some(route);
         }
     }
@@ -151,23 +183,32 @@ fn next_route<Route: Copy + PartialEq>(
 pub fn hgss_roamer_result(seed: u32, roamers: &HgssRoamers) -> HgssRoamerResult {
     let mut rng = Pokerng::new(seed);
     let mut advances = 0;
+    let player_johto_route = roamers
+        .player_previous_route
+        .and_then(HgssRoamerRoute::johto);
+    let player_kanto_route = roamers
+        .player_previous_route
+        .and_then(HgssRoamerRoute::kanto);
 
     let raikou = next_route(
         &mut rng,
         &mut advances,
         roamers.raikou,
+        player_johto_route,
         JohtoRoamerRoute::from_rand,
     );
     let entei = next_route(
         &mut rng,
         &mut advances,
         roamers.entei,
+        player_johto_route,
         JohtoRoamerRoute::from_rand,
     );
     let lati = next_route(
         &mut rng,
         &mut advances,
         roamers.lati,
+        player_kanto_route,
         KantoRoamerRoute::from_rand,
     );
 
@@ -200,6 +241,7 @@ mod test {
             raikou: Some(JohtoRoamerRoute::Route42),
             entei: Some(JohtoRoamerRoute::Route42),
             lati: Some(KantoRoamerRoute::Route1),
+            player_previous_route: None,
         };
         let result = hgss_roamer_result(0, &roamers);
         let expected = HgssRoamerResult {
@@ -217,6 +259,7 @@ mod test {
             raikou: Some(JohtoRoamerRoute::Route29),
             entei: None,
             lati: None,
+            player_previous_route: None,
         };
         let result = hgss_roamer_result(0, &roamers);
         let expected = HgssRoamerResult {
@@ -234,6 +277,7 @@ mod test {
             raikou: Some(JohtoRoamerRoute::Route42),
             entei: Some(JohtoRoamerRoute::Route45),
             lati: None,
+            player_previous_route: None,
         };
         let result = hgss_roamer_result(0, &roamers);
         let expected = HgssRoamerResult {
@@ -243,6 +287,57 @@ mod test {
             advances: 3,
         };
         assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn rerolls_player_previous_route() {
+        // Without the player's previous route, Raikou moves from 42 to 29
+        let roamers = HgssRoamers {
+            raikou: Some(JohtoRoamerRoute::Route42),
+            entei: None,
+            lati: None,
+            player_previous_route: Some(HgssRoamerRoute::Johto(JohtoRoamerRoute::Route29)),
+        };
+        let result = hgss_roamer_result(0, &roamers);
+        let expected = HgssRoamerResult {
+            raikou: Some(JohtoRoamerRoute::Route45),
+            entei: None,
+            lati: None,
+            advances: 2,
+        };
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn player_route_only_affects_its_region() {
+        let roamers = HgssRoamers {
+            raikou: Some(JohtoRoamerRoute::Route42),
+            entei: Some(JohtoRoamerRoute::Route42),
+            lati: Some(KantoRoamerRoute::Route1),
+            player_previous_route: Some(HgssRoamerRoute::Kanto(KantoRoamerRoute::Route2)),
+        };
+        let result = hgss_roamer_result(0, &roamers);
+        let expected = HgssRoamerResult {
+            raikou: Some(JohtoRoamerRoute::Route29),
+            entei: Some(JohtoRoamerRoute::Route45),
+            lati: Some(KantoRoamerRoute::Route6),
+            advances: 3,
+        };
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn player_route_serializes_with_region() {
+        let route = HgssRoamerRoute::Kanto(KantoRoamerRoute::Route6);
+        let json = serde_json::to_string(&route).unwrap();
+        assert_eq!(json, r#"{"region":"Kanto","route":"Route6"}"#);
+    }
+
+    #[test]
+    fn player_route_defaults_to_none() {
+        let roamers: HgssRoamers =
+            serde_json::from_str(r#"{"raikou":null,"entei":null,"lati":null}"#).unwrap();
+        assert_eq!(roamers.player_previous_route, None);
     }
 
     #[test]

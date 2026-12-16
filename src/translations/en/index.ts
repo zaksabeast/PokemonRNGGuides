@@ -545,6 +545,7 @@ export const translations = {
   "already done": "already done",
   Previous: "Previous",
   Next: "Next",
+  "Next Step": "Next Step",
   "Back to current egg": "Back to current egg",
   "Redo from this egg": "Redo from this egg",
   "Accepted, next egg": "Accepted, next egg",

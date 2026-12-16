@@ -1,12 +1,14 @@
 import React from "react";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { map, sortBy } from "lodash-es";
 import {
   FieldRow,
   FormNumberField,
   FormSection,
+  FormCard,
   FormSelectField,
   PkmFilter,
+  SelectField,
   ToolForm,
 } from "~/components/form";
 import { multiWorkerRngTools } from "~/rngTools";
@@ -17,7 +19,7 @@ import {
   pkmFilterSchema,
 } from "~/components/form/pokemon/pkmFilterFields";
 import { SpeciesOptionIcon } from "~/components/form/pokemon/speciesOptionIcon";
-import { gen4SetupAtom } from "../shared/state/setup";
+import { gen4SetupAtom, setGen4RoamersAtom } from "../shared/state/setup";
 import { useBatchedTool } from "~/hooks/useBatchedTool";
 import { formatSpeciesLabel } from "~/types";
 import { chunkIvs } from "~/utils/chunkIvs";
@@ -36,6 +38,12 @@ import {
 } from "./results";
 import { Static4SearchFields, static4SearchSchema } from "./searchFields";
 import { static4LeadSchema, getLeadOptions } from "../shared/leads";
+import { static4SavedAtom, static4SelectedEncounterIdAtom } from "./state";
+import { Alert, Flex } from "~/components";
+import {
+  getHgssStaticPreviousRoute,
+  getStatic4EncounterLocation,
+} from "../encounters/hgssStaticLocations";
 
 const Validator = z
   .object({
@@ -95,6 +103,43 @@ const OffsetField = ({ game, encounter }: OffsetFieldProps) => {
   );
 };
 
+const getEncounterOptions = (encounters: Record<string, Encounter>) =>
+  sortBy(
+    map(encounters, (enc, id) => ({
+      label: enc.label ?? formatSpeciesLabel(enc.species),
+      value: id,
+      icon: <SpeciesOptionIcon species={enc.species} />,
+    })),
+    (enc) => enc.label,
+  );
+
+/** Picks the static encounter before the searcher, so the player can go there first */
+export const Static4EncounterPicker = () => {
+  const t = useActiveRouteTranslations();
+  const { game } = useAtomValue(gen4SetupAtom);
+  const [selectedEncounterId, setSelectedEncounterId] = useAtom(
+    static4SelectedEncounterIdAtom,
+  );
+  const encounters: Record<string, Encounter> = StaticEncountersByGame[game];
+  const value =
+    selectedEncounterId != null && selectedEncounterId in encounters
+      ? selectedEncounterId
+      : null;
+  const location = getStatic4EncounterLocation(game, value);
+
+  return (
+    <FormCard>
+      <SelectField<string | null>
+        label={t["Species"]}
+        value={value}
+        options={getEncounterOptions(encounters)}
+        onChange={setSelectedEncounterId}
+        helperText={location == null ? undefined : `Go to ${location}`}
+      />
+    </FormCard>
+  );
+};
+
 type FieldsProps = {
   game: Gen4GameVersion;
   encountersByGame: Record<Gen4GameVersion, Record<string, Encounter>>;
@@ -108,15 +153,35 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
   });
   const encounters = encountersByGame[game];
   const encounter = encounter_id == null ? null : encounters[encounter_id];
-
-  const encounterOptions = sortBy(
-    map(encounters, (enc, id) => ({
-      label: enc.label ?? formatSpeciesLabel(enc.species),
-      value: id,
-      icon: <SpeciesOptionIcon species={enc.species} />,
-    })),
-    (enc) => enc.label,
+  const [selectedEncounterId, setSelectedEncounterId] = useAtom(
+    static4SelectedEncounterIdAtom,
   );
+  const [, , { setValue: setEncounterId }] =
+    useField<FormState["encounter_id"]>("encounter_id");
+  const location = getStatic4EncounterLocation(game, encounter_id);
+
+  // Keep the species in sync with the picker at the top of the guide
+  React.useEffect(() => {
+    if (selectedEncounterId != null && selectedEncounterId in encounters) {
+      setEncounterId(selectedEncounterId);
+    }
+  }, [selectedEncounterId, encounters, setEncounterId]);
+
+  React.useEffect(() => {
+    if (encounter_id != null && encounter_id !== "") {
+      setSelectedEncounterId(encounter_id);
+    }
+  }, [encounter_id, setSelectedEncounterId]);
+
+  // The previous location is fixed by where the target is
+  const setRoamers = useSetAtom(setGen4RoamersAtom);
+  React.useEffect(() => {
+    setRoamers({
+      player_previous_route: getHgssStaticPreviousRoute(game, encounter_id),
+    });
+  }, [game, encounter_id, setRoamers]);
+
+  const encounterOptions = getEncounterOptions(encounters);
 
   return (
     <>
@@ -137,6 +202,7 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
           name="encounter_id"
           label={t["Species"]}
           options={encounterOptions}
+          helperText={location == null ? undefined : `Go to ${location}`}
         />
         <FormSelectField<FormState>
           name="lead"
@@ -167,10 +233,17 @@ const Fields = ({ game, encountersByGame }: FieldsProps) => {
 
 type Static4SearcherProps = {
   honey?: boolean;
+  /** Keeps search disabled until the user confirms they saved their game */
+  requireSaved?: boolean;
 };
 
-export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
+export const Static4Searcher = ({
+  honey = false,
+  requireSaved = false,
+}: Static4SearcherProps) => {
   const setup = useAtomValue(gen4SetupAtom);
+  const saved = useAtomValue(static4SavedAtom);
+  const waitingForSave = requireSaved && !saved;
   const { game } = setup;
   const isHgss = setup.group === "hgss";
 
@@ -227,7 +300,7 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
     await searchStaticSeeds(searchOpts);
   };
 
-  return (
+  const form = (
     <ToolForm<FormState, Static4Result>
       columns={getStatic4Columns({
         isHgss,
@@ -243,8 +316,27 @@ export const Static4Searcher = ({ honey = false }: Static4SearcherProps) => {
       cancelTrackerId="cancel_gen4_static"
       onCancel={cancel}
       progressPercent={progressPercent}
+      disableGenerate={waitingForSave}
     >
       <Fields game={game} encountersByGame={encountersByGame} />
     </ToolForm>
+  );
+
+  if (!requireSaved) {
+    return form;
+  }
+
+  return (
+    <Flex vertical gap={16}>
+      {waitingForSave && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Save your game first"
+          description="Search unlocks once you check that you saved your game in the step above."
+        />
+      )}
+      {form}
+    </Flex>
   );
 };

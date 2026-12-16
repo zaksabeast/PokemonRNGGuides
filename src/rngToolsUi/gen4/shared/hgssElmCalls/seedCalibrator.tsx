@@ -12,6 +12,7 @@ import {
 } from "~/rngTools";
 import type { Translations } from "~/translations";
 import { ToolForm, type ToolFormSubmit } from "~/components/form";
+import { Typography } from "~/components";
 import { matchesElmCallFilter } from "./utils";
 import { ElmCallFilterButtons } from "./elmCallFilterButtons";
 import {
@@ -28,6 +29,7 @@ const ELM_CALLS = 20;
 
 type ResultRow = CalibrationRow &
   Pick<HgssRoamerResult, "raikou" | "entei" | "lati"> & {
+    skippedElmCalls: ElmCall[];
     elmCalls: ElmCall[];
   };
 
@@ -37,6 +39,25 @@ const getRouteLabel = (
 ) => {
   return route == null ? null : t[route];
 };
+
+// Like PokeFinder, calls the roamers use up when the save loads are set apart,
+// since the player never hears them
+const ElmCallsCell = ({
+  skippedElmCalls,
+  elmCalls,
+}: {
+  skippedElmCalls: ElmCall[];
+  elmCalls: ElmCall[];
+}) => (
+  <>
+    {skippedElmCalls.length > 0 && (
+      <Typography.Text type="secondary">
+        ({skippedElmCalls.join(", ")} skipped){" "}
+      </Typography.Text>
+    )}
+    {elmCalls.join(", ")}
+  </>
+);
 
 export const HgssElmCallSeedCalibrator = () => {
   const target = useAtomValue(gen4TargetAtom);
@@ -69,6 +90,7 @@ export const HgssElmCallSeedCalibrator = () => {
 
     setAllResults(
       toCalibrationRows(searchResults, seedTime, (result) => ({
+        skippedElmCalls: result.skipped_elm_calls,
         elmCalls: result.elm_calls,
         raikou: result.roamers.raikou,
         entei: result.roamers.entei,
@@ -85,7 +107,12 @@ export const HgssElmCallSeedCalibrator = () => {
         {
           title: t.Calls,
           dataIndex: "elmCalls",
-          render: (elmCalls: ElmCall[]) => elmCalls.join(", "),
+          render: (elmCalls: ElmCall[], row) => (
+            <ElmCallsCell
+              skippedElmCalls={row.skippedElmCalls}
+              elmCalls={elmCalls}
+            />
+          ),
         },
         {
           title: t["Raikou"],

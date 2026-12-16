@@ -1,6 +1,5 @@
 import React from "react";
 import { match } from "ts-pattern";
-import Chatter900 from "~/assets/chatter-900.wav";
 import {
   getSharedAudioContext,
   resumeSharedAudioContext,
@@ -27,92 +26,89 @@ import {
 } from "./advanceFilter/utils";
 import { AdvanceFilterFields } from "./advanceFilter/fields";
 import { useAdvanceFilterResults } from "./advanceFilter/useAdvanceFilterResults";
+import { AdvanceCursorTable } from "./advanceFilter/cursorTable";
+import {
+  getLegendSources,
+  type AdvanceCursorConfig,
+} from "./advanceFilter/cursor";
+import { getChatterPlaybackRate } from "./chatterUtils";
 
-const loadAudioBuffer = async (
-  ctx: AudioContext,
-  url: string,
-): Promise<AudioBuffer> => {
-  const res = await fetch(url);
-  const arrayBuffer = await res.arrayBuffer();
-  return await ctx.decodeAudioData(arrayBuffer);
+// The reference recording is a pure 900 Hz tone, so it's generated directly.
+// Resampling a clip and cutting it off mid-wave adds clicks and overtones.
+const CHATTER_BASE_HZ = 900;
+
+// The game records 2000 samples at 2000 Hz, so a cry is 1 second at 1x speed
+const CHATOT_CRY_SECONDS = 1.0;
+
+// A full-scale sine distorts on many speakers
+const CHATTER_VOLUME = 0.4;
+
+// Fading in and out avoids a click at each start and stop
+const FADE_SECONDS = 0.01;
+
+type PlayingTone = {
+  oscillator: OscillatorNode;
+  gain: GainNode;
 };
 
-const resampleBuffer = async (
-  ctx: BaseAudioContext,
-  buffer: AudioBuffer,
-  rate: number,
-): Promise<AudioBuffer> => {
-  if (rate <= 0) {
-    throw new Error("rate must be > 0");
+const fadeOutTone = ({ oscillator, gain }: PlayingTone) => {
+  const now = oscillator.context.currentTime;
+  try {
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, FADE_SECONDS / 4);
+    oscillator.stop(now + FADE_SECONDS * 2);
+  } catch {
+    // ignore errors from a tone that already stopped
   }
-
-  const length = Math.max(1, Math.floor(buffer.length / rate));
-
-  const offline = new OfflineAudioContext(
-    buffer.numberOfChannels,
-    length,
-    ctx.sampleRate,
-  );
-
-  const src = offline.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = rate;
-
-  src.connect(offline.destination);
-  src.start();
-
-  return offline.startRendering();
-};
-
-const playBuffer = (
-  ctx: AudioContext,
-  buffer: AudioBuffer,
-  volume = 1.0,
-): AudioBufferSourceNode => {
-  const gain = ctx.createGain();
-  gain.gain.value = volume;
-
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = 1.0;
-
-  src.connect(gain);
-  gain.connect(ctx.destination);
-
-  src.start();
-
-  // Cap play time in seconds
-  src.stop(ctx.currentTime + 0.5);
-
-  return src;
 };
 
 const useChatterAudio = () => {
-  const cachedBufferRef = React.useRef<AudioBuffer | null>(null);
+  const playingRef = React.useRef<PlayingTone | null>(null);
 
-  const ensureBuffer = React.useCallback(async (ctx: AudioContext) => {
-    if (cachedBufferRef.current == null) {
-      cachedBufferRef.current = await loadAudioBuffer(ctx, Chatter900);
+  const stop = React.useCallback(() => {
+    if (playingRef.current != null) {
+      fadeOutTone(playingRef.current);
     }
-    return cachedBufferRef.current;
+    playingRef.current = null;
   }, []);
 
   const play = React.useCallback(
-    async (rate: number) => {
+    (rate: number) => {
+      // Each new tone replaces the previous one
+      stop();
       try {
         const ctx = getSharedAudioContext();
-        // The context may have just been created, so resume it before the
-        // awaits below end the user gesture that allows it
         resumeSharedAudioContext();
-        const base = await ensureBuffer(ctx);
-        const pitched = await resampleBuffer(ctx, base, rate);
-        playBuffer(ctx, pitched, 1.0);
+
+        // The game plays the whole recording faster, so it also ends sooner
+        const start = ctx.currentTime;
+        const end = start + CHATOT_CRY_SECONDS / rate;
+
+        const oscillator = ctx.createOscillator();
+        oscillator.type = "sine";
+        oscillator.frequency.value = CHATTER_BASE_HZ * rate;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(CHATTER_VOLUME, start + FADE_SECONDS);
+        gain.gain.setValueAtTime(CHATTER_VOLUME, end - FADE_SECONDS);
+        gain.gain.linearRampToValueAtTime(0, end);
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.addEventListener("ended", () => gain.disconnect());
+        oscillator.start(start);
+        oscillator.stop(end);
+
+        playingRef.current = { oscillator, gain };
       } catch {
         // ignore errors
       }
     },
-    [ensureBuffer],
+    [stop],
   );
+
+  React.useEffect(() => stop, [stop]);
 
   return { playChatter: play };
 };
@@ -268,16 +264,30 @@ export const ChatterFilterBase = ({
   seed,
   targetAdvance,
   minAdvance,
+  roamerAdvances = 0,
+  irwinAdvances = 0,
   submitTrackerId,
   mode,
 }: AdvanceFilterBaseProps) => {
   const [filter, setFilter] = React.useState<MiniPitch[]>([]);
+  const { playChatter } = useChatterAudio();
+  const cursorConfig: AdvanceCursorConfig = {
+    roamerAdvances,
+    irwinAdvances,
+    method: "chatot",
+  };
 
   React.useEffect(() => {
     setFilter([]);
   }, [seed, targetAdvance]);
 
-  const { hasResults, hasNoMatches, toolFormProps } = useAdvanceFilterResults({
+  const {
+    hasResults,
+    hasNoMatches,
+    toolFormProps,
+    onResultsKeyDown,
+    cursorAdvance,
+  } = useAdvanceFilterResults({
     mode,
     seed,
     targetAdvance,
@@ -287,6 +297,12 @@ export const ChatterFilterBase = ({
     findMatches: (results) =>
       findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
     mark: "Heard",
+    cursor: {
+      ...cursorConfig,
+      onSelect: (result) =>
+        playChatter(getChatterPlaybackRate(result.pitch_value)),
+      scroll: true,
+    },
   });
 
   return (
@@ -312,6 +328,16 @@ export const ChatterFilterBase = ({
       }
       getColumns={getColumns}
       submitTrackerId={submitTrackerId}
+      wrapResultTable={(table) => (
+        <AdvanceCursorTable
+          onKeyDown={onResultsKeyDown}
+          sources={getLegendSources(cursorConfig)}
+          scroll
+          cursorAdvance={cursorAdvance}
+        >
+          {table}
+        </AdvanceCursorTable>
+      )}
     >
       <AdvanceFilterFields mode={mode} targetAdvance={targetAdvance} />
     </ToolForm>

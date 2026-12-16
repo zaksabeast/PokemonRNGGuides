@@ -22,7 +22,7 @@ export const Gen4LcrngAdvanceFilter = () => {
       <HgssElmCallAdvanceFilterBase
         seed={seed}
         targetAdvance={targetAdvance}
-        minAdvance={roamerAdvances}
+        roamerAdvances={roamerAdvances}
         mode="embedded"
         submitTrackerId="gen4_lcrng_elm_call_filter_generate"
       />
@@ -33,9 +33,8 @@ export const Gen4LcrngAdvanceFilter = () => {
     <ChatterFilterBase
       seed={seed}
       targetAdvance={targetAdvance}
-      minAdvance={
-        roamerAdvances + getGen4ElmCallAdvances(setup, markers.elmCalls)
-      }
+      roamerAdvances={roamerAdvances}
+      irwinAdvances={getGen4ElmCallAdvances(setup, markers.elmCalls)}
       mode="embedded"
       submitTrackerId="gen4_lcrng_chatter_filter_generate"
     />

@@ -13,21 +13,30 @@ export type AdvanceFilterPageSettings = {
   pageSize: number;
 };
 
-export type AdvanceFilterBaseProps =
-  | {
-      seed: number | null;
-      targetAdvance: number | null;
-      minAdvance?: number;
-      submitTrackerId: string;
-      mode: "embedded";
-    }
-  | {
-      seed?: number | null;
-      targetAdvance?: number | null;
-      minAdvance?: number;
-      submitTrackerId: string;
-      mode: "standalone";
-    };
+type AdvanceFilterSourceProps = {
+  /** Advances used by roamers when the save loads */
+  roamerAdvances?: number;
+  /** Advances from the Pokégear calls the player entered */
+  irwinAdvances?: number;
+};
+
+export type AdvanceFilterBaseProps = AdvanceFilterSourceProps &
+  (
+    | {
+        seed: number | null;
+        targetAdvance: number | null;
+        minAdvance?: number;
+        submitTrackerId: string;
+        mode: "embedded";
+      }
+    | {
+        seed?: number | null;
+        targetAdvance?: number | null;
+        minAdvance?: number;
+        submitTrackerId: string;
+        mode: "standalone";
+      }
+  );
 
 export type AdvanceFilterMode = AdvanceFilterBaseProps["mode"];
 

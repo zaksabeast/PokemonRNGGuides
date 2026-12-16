@@ -13,6 +13,8 @@ pub struct HgssSeedTime4 {
     pub datetime: RngDateTime,
     pub delay: u32,
     pub roamers: HgssRoamerResult,
+    /// Calls the roamers use up when the save loads, so the player never hears them
+    pub skipped_elm_calls: Vec<ElmCall>,
     pub elm_calls: Vec<ElmCall>,
 }
 
@@ -20,6 +22,7 @@ impl HgssSeedTime4 {
     fn new(seedtime: SeedTime4, roamers: &HgssRoamers, elm_call_count: usize) -> Self {
         let roamers = hgss_roamer_result(seedtime.seed, roamers);
         Self {
+            skipped_elm_calls: elm_calls(seedtime.seed, 0, roamers.advances),
             elm_calls: elm_calls(seedtime.seed, roamers.advances, elm_call_count),
             roamers,
             seed: seedtime.seed,
@@ -73,6 +76,7 @@ mod test {
                     raikou: Some(JohtoRoamerRoute::Route42),
                     entei: None,
                     lati: Some(KantoRoamerRoute::Route1),
+                    player_previous_route: None,
                 },
             };
             let results = get_relative_hgss_seedtimes(opts);
@@ -87,6 +91,7 @@ mod test {
                         lati: Some(KantoRoamerRoute::Route21),
                         advances: 2,
                     },
+                    skipped_elm_calls: elm_calls!("PK"),
                     elm_calls: elm_calls!("KEK"),
                 },
                 HgssSeedTime4 {
@@ -99,6 +104,7 @@ mod test {
                         lati: Some(KantoRoamerRoute::Route17),
                         advances: 3,
                     },
+                    skipped_elm_calls: elm_calls!("KKP"),
                     elm_calls: elm_calls!("KEK"),
                 },
                 HgssSeedTime4 {
@@ -111,6 +117,7 @@ mod test {
                         lati: Some(KantoRoamerRoute::Route13),
                         advances: 2,
                     },
+                    skipped_elm_calls: elm_calls!("KP"),
                     elm_calls: elm_calls!("KPP"),
                 },
             ];

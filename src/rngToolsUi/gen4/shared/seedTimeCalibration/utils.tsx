@@ -6,6 +6,7 @@ import { Translations } from "~/translations";
 import { formatHex } from "~/utils/formatHex";
 import { getSecondOffset } from "~/utils/time";
 import { CalibrateTimerButton } from "../calibrateTimerButton";
+import { NextStepButton } from "./nextStepButton";
 
 export type CalibrationRow = {
   id: string;
@@ -60,13 +61,16 @@ export const getCalibrationColumns = (
     title: t["Calibrate"],
     dataIndex: "id",
     disableVerticalPadding: true,
-    render: (_, target) => (
-      <CalibrateTimerButton
-        hitDelay={target.delay}
-        trackerId="calibrate_gen4_seed"
-        lastStepOnClick={0}
-      />
-    ),
+    render: (_, target) =>
+      target.isTarget ? (
+        <NextStepButton trackerId="gen4_seed_calibration_next_step" />
+      ) : (
+        <CalibrateTimerButton
+          hitDelay={target.delay}
+          trackerId="calibrate_gen4_seed"
+          lastStepOnClick={0}
+        />
+      ),
   },
   ...getCalibrationResultColumns(t),
 ];

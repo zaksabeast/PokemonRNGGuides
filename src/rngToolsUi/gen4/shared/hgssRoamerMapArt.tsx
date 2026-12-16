@@ -323,12 +323,12 @@ const Svg = styled.svg({
     strokeLinejoin: "round",
   },
   "& .town": {
-    fill: "var(--ant-color-error-border)",
+    fill: "var(--ant-color-map-town)",
     stroke: "var(--ant-color-text-tertiary)",
     strokeWidth: 1.5,
   },
   "& .landmark": {
-    fill: "var(--ant-color-success-border)",
+    fill: "var(--ant-color-map-landmark)",
     stroke: "var(--ant-color-text-tertiary)",
     strokeWidth: 1.5,
   },

@@ -8,6 +8,11 @@ import { type ThemeMode } from "./themeMode";
 import { AliasToken } from "antd/es/theme/internal";
 
 export const metaTagThemeColor = "#0B7A9C";
+
+// Towns and landmarks on the HGSS roamer map, the same in light and dark mode
+const MAP_TOWN_COLOR = "#BA5260";
+const MAP_LANDMARK_COLOR = "#5FAD75";
+
 const lightModetokens: Partial<AliasToken> = {
   colorPrimary: "#0B7A9C",
   colorPrimaryHover: "#1592B8",
@@ -160,6 +165,8 @@ export const getTheme = ({
   const customTokens = {
     // Text and icons that sit on colorPrimary
     colorOnPrimary: isLightMode ? "#FFFFFF" : "#003546",
+    colorMapTown: MAP_TOWN_COLOR,
+    colorMapLandmark: MAP_LANDMARK_COLOR,
   };
 
   return {

@@ -12,6 +12,8 @@ type Tokens = Record<
   colorStateLayerHover: string;
   colorStateLayerPressed: string;
   colorOnPrimary: string;
+  colorMapTown: string;
+  colorMapLandmark: string;
 };
 
 type TypeStyle = {

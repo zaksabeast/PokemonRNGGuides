@@ -18,6 +18,7 @@ import {
   getAdvanceSource,
   getInitialCursorIndex,
   getMethodStartAdvance,
+  isSlowDownAdvance,
   getPageForIndex,
   getPredictedAdvance,
   moveCursorIndex,
@@ -33,6 +34,8 @@ type AdvanceRangeOpts = {
 type CursorOpts<T extends { advance: number }> = AdvanceCursorConfig & {
   /** Called when the player selects a row by clicking or with the keyboard */
   onSelect?: (result: AdvanceFilterResult<T>) => void;
+  /** Shows every row in one scrolling list instead of pages */
+  scroll?: boolean;
 };
 
 type Props<T extends { advance: number }> = {
@@ -99,6 +102,7 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
     });
 
   const hasCursor = cursor != null;
+  const isScrolling = cursor?.scroll === true;
   const predictedAdvance = cursor == null ? 0 : getPredictedAdvance(cursor);
   const firstMatchEnd = firstMatch?.end ?? null;
 
@@ -138,14 +142,14 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
 
   // Keep the cursor's page in view
   React.useEffect(() => {
-    if (!hasCursor || cursorIndex == null) {
+    if (!hasCursor || isScrolling || cursorIndex == null) {
       return;
     }
     setPageSettings((prev) => ({
       ...prev,
       currentPage: getPageForIndex(cursorIndex, prev.pageSize),
     }));
-  }, [cursorIndex, hasCursor]);
+  }, [cursorIndex, hasCursor, isScrolling]);
 
   const selectIndex = (index: number) => {
     const result = markedResults[index];
@@ -171,6 +175,10 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
             );
             const classNames = [
               source == null ? null : `advance-source-${source}`,
+              // Advances already used keep their source color
+              source == null && isSlowDownAdvance(record.advance, targetAdvance)
+                ? "advance-slow-down"
+                : null,
               record.advance === cursorAdvance ? "advance-cursor" : null,
             ];
             return classNames.filter((name) => name != null).join(" ");
@@ -212,14 +220,17 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
     resultCount: results.length,
     hasNoMatches: hasResults && filter.length > 0 && !hasMatch,
     onResultsKeyDown,
+    cursorAdvance,
     toolFormProps: {
-      pagination: {
-        current: pageSettings.currentPage,
-        pageSize: pageSettings.pageSize,
-        onChange: (currentPage: number, pageSize: number) => {
-          setPageSettings((prev) => ({ ...prev, currentPage, pageSize }));
-        },
-      },
+      pagination: isScrolling
+        ? (false as const)
+        : {
+            current: pageSettings.currentPage,
+            pageSize: pageSettings.pageSize,
+            onChange: (currentPage: number, pageSize: number) => {
+              setPageSettings((prev) => ({ ...prev, currentPage, pageSize }));
+            },
+          },
       results: markedResults,
       initialValues,
       values: initialValues,

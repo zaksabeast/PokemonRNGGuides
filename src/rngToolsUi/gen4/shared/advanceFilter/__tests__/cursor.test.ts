@@ -5,6 +5,7 @@ import {
   getInitialCursorIndex,
   getLegendSources,
   getPageForIndex,
+  isSlowDownAdvance,
   moveCursorIndex,
   type AdvanceCursorConfig,
 } from "../cursor";
@@ -166,5 +167,18 @@ describe("findMatchesFrom", () => {
       { start: 2, end: 2 },
       { start: 4, end: 4 },
     ]);
+  });
+});
+
+describe("isSlowDownAdvance", () => {
+  it("marks only the 3 advances before the target", () => {
+    const marked = [5, 6, 7, 8, 9, 10, 11].filter((advance) =>
+      isSlowDownAdvance(advance, 10),
+    );
+    expect(marked).toEqual([7, 8, 9]);
+  });
+
+  it("marks nothing without a target", () => {
+    expect(isSlowDownAdvance(9, null)).toBe(false);
   });
 });

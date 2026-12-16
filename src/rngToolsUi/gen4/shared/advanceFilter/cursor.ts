@@ -49,6 +49,18 @@ export const getAdvanceSource = (
   return null;
 };
 
+/** How many advances before the target are shaded to tell the player to slow down */
+export const SLOW_DOWN_ADVANCES = 3;
+
+/** Whether an advance is one of the few right before the target */
+export const isSlowDownAdvance = (
+  advance: number,
+  targetAdvance: number | null,
+): boolean =>
+  targetAdvance != null &&
+  advance < targetAdvance &&
+  advance >= targetAdvance - SLOW_DOWN_ADVANCES;
+
 /** The sources to show in the legend, in the order they use advances */
 export const getLegendSources = (
   config: AdvanceCursorConfig,

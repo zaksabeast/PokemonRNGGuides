@@ -281,23 +281,29 @@ export const ChatterFilterBase = ({
     setFilter([]);
   }, [seed, targetAdvance]);
 
-  const { hasResults, hasNoMatches, toolFormProps, onResultsKeyDown } =
-    useAdvanceFilterResults({
-      mode,
-      seed,
-      targetAdvance,
-      minAdvance,
-      generate: (opts) => rngTools.get_chatters(opts),
-      filter,
-      findMatches: (results) =>
-        findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
-      mark: "Heard",
-      cursor: {
-        ...cursorConfig,
-        onSelect: (result) =>
-          playChatter(getChatterPlaybackRate(result.pitch_value)),
-      },
-    });
+  const {
+    hasResults,
+    hasNoMatches,
+    toolFormProps,
+    onResultsKeyDown,
+    cursorAdvance,
+  } = useAdvanceFilterResults({
+    mode,
+    seed,
+    targetAdvance,
+    minAdvance,
+    generate: (opts) => rngTools.get_chatters(opts),
+    filter,
+    findMatches: (results) =>
+      findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
+    mark: "Heard",
+    cursor: {
+      ...cursorConfig,
+      onSelect: (result) =>
+        playChatter(getChatterPlaybackRate(result.pitch_value)),
+      scroll: true,
+    },
+  });
 
   return (
     <ToolForm<LooseAdvanceFilterFormState, Result>
@@ -326,6 +332,8 @@ export const ChatterFilterBase = ({
         <AdvanceCursorTable
           onKeyDown={onResultsKeyDown}
           sources={getLegendSources(cursorConfig)}
+          scroll
+          cursorAdvance={cursorAdvance}
         >
           {table}
         </AdvanceCursorTable>

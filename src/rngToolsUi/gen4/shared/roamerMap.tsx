@@ -68,12 +68,6 @@ export type RoamerMapTarget = "raikou" | "entei" | "lati";
 
 const TARGETS = ["raikou", "entei", "lati"] as const;
 
-const markerColors: Record<RoamerMapTarget, string> = {
-  raikou: "var(--ant-color-warning)",
-  entei: "var(--ant-color-error)",
-  lati: "var(--ant-color-info)",
-};
-
 const MapFrame = styled.div({
   position: "relative",
   width: "100%",
@@ -105,47 +99,38 @@ const Spot = styled.button({
   },
 });
 
-// Covers the route circle exactly. Two roamers on one route split it in half.
+// Centered on the route circle. Two roamers on one route split it in half.
 const Markers = styled.span({
   position: "absolute",
   inset: 0,
   display: "flex",
-  borderRadius: "50%",
-  overflow: "hidden",
   pointerEvents: "none",
 });
 
-const SpotMarker = styled.span<{ color: string }>(({ color }) => ({
+const SpotMarker = styled.span({
   flex: 1,
+  // Lets the icon overflow both sides evenly instead of widening this half
+  minWidth: 0,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  overflow: "hidden",
-  background: "var(--ant-color-bg-container)",
-  boxShadow: `inset 0 0 0 2px ${color}`,
-}));
+});
 
-// The icon sprite is sized in em, so scale it with the circle's width
+// The icon sprite is sized in em, so scale it with the circle's width.
+// Icons are about 1.4x the circle (twice its area), so they spill past it.
 const SpotIcon = styled(PokemonIcon)<{ $shared: boolean }>(({ $shared }) => ({
-  fontSize: $shared ? "70cqi" : "100cqi",
+  fontSize: $shared ? "99cqi" : "141cqi",
 }));
 
-const Marker = styled.span<{ color: string }>(({ color }) => ({
+const Marker = styled.span({
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
-  width: 24,
-  height: 24,
-  borderRadius: "50%",
-  background: "var(--ant-color-bg-container)",
-  border: `2px solid ${color}`,
-  color,
-  fontSize: 11,
-  fontWeight: 700,
-  lineHeight: 1,
-}));
+  width: 34,
+  height: 34,
+});
 
-const MARKER_ICON_SIZE = 22;
+const MARKER_ICON_SIZE = 31;
 
 const getRouteTargets = (
   roamers: HgssRoamers,
@@ -261,7 +246,7 @@ export const RoamerMapPicker = ({ latiSpecies, roamers, onChange }: Props) => {
               {targets.length > 0 && (
                 <Markers>
                   {targets.map((placed) => (
-                    <SpotMarker key={placed} color={markerColors[placed]}>
+                    <SpotMarker key={placed}>
                       <SpotIcon
                         species={targetSpecies[placed]}
                         $shared={targets.length > 1}
@@ -277,9 +262,7 @@ export const RoamerMapPicker = ({ latiSpecies, roamers, onChange }: Props) => {
       <Flex gap={12} wrap>
         {TARGETS.map((value) => (
           <Flex key={value} gap={4} align="center">
-            <Marker color={markerColors[value]}>
-              {renderMarkerContent(value)}
-            </Marker>
+            <Marker>{renderMarkerContent(value)}</Marker>
             <Typography.Text>{targetLabels[value]}</Typography.Text>
           </Flex>
         ))}

@@ -57,9 +57,11 @@ const GIVE_UP_LEVEL = RED_GYARADOS_CATCH_LEVEL + MAX_RARE_CANDIES;
 
 const Validator = z
   .object({
-    nature: z.enum(nature),
-    gender: z.enum(["Male", "Female"]),
-    characteristic: z.enum([...characteristics]),
+    nature: z.enum(nature, { error: "Select a nature" }),
+    gender: z.enum(["Male", "Female"], { error: "Select a gender" }),
+    characteristic: z.enum([...characteristics], {
+      error: "Select a characteristic",
+    }),
   })
   .extend(StatFieldsSchema.shape);
 
@@ -68,9 +70,6 @@ type GyaradosGender = FormState["gender"];
 
 // Nature, gender, and characteristic start empty so they're picked fresh for every Gyarados.
 const initialValues: Partial<FormState> = {
-  nature: "Adamant",
-  gender: "Male",
-  characteristic: "AlertToSounds",
   hpStat: 0,
   atkStat: 0,
   defStat: 0,

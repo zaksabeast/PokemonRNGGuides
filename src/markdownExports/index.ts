@@ -444,10 +444,6 @@ const tools = {
     () => import("~/rngToolsUi/gen4/chainedSid/sidFound"),
     (mod) => mod.ChainedShinySidFound,
   ),
-  ChainedShinySidTidSetup: lazyLoad(
-    () => import("~/rngToolsUi/gen4/chainedSid/tidSetup"),
-    (mod) => mod.ChainedShinySidTidSetup,
-  ),
   IvCalc: lazyLoad(
     () => import("~/rngToolsUi/ivCalc/ivCalc"),
     (mod) => mod.IvCalc,

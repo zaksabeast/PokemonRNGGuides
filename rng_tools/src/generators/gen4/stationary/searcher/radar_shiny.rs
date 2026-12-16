@@ -1,9 +1,10 @@
 use super::opts::Static4LeadInput;
 use crate::gen4::LeadAbility;
 use crate::gen4::game_logic::GameSpecificLogic;
+use crate::gen4::shiny_pid::shiny_pid_rev;
 use crate::gen4::stationary::searcher::base_state::BaseStatic4State;
+use crate::rng::Rng;
 use crate::rng::lcrng::Pokerng;
-use crate::rng::{GetRand, Rng};
 use crate::{Gender, Ivs, Nature, Species};
 
 fn shiny_pid_rev<R: Rng + GetRand<u16>>(rng: &mut R, tsv: u16) -> u32 {
@@ -17,7 +18,7 @@ fn shiny_pid_rev<R: Rng + GetRand<u16>>(rng: &mut R, tsv: u16) -> u32 {
     ((high as u32) << 16) | (low as u32)
 }
 
-pub fn get_shiny_methodjk_states<Game: GameSpecificLogic>(
+pub fn get_radar_shiny_states(
     lead: Static4LeadInput,
     species: Species,
     tid: u16,

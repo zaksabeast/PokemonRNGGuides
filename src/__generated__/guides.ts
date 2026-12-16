@@ -6981,7 +6981,7 @@ export const guides = {
       addedOn: "2026-12-11",
       translation: null,
       layout: "guide",
-      lastUpdated: "2026-12-12",
+      lastUpdated: "2026-12-16",
       type: "baseGuide",
       canonical: "/hgss-red-gyarados-sid/",
       file: "guides/Gen 4/HeartGold and SoulSilver/Red Gyarados SID.mdx",

@@ -26,7 +26,6 @@ import {
 } from "~/rngToolsUi/gen4/chainedSid/state";
 import {
   rngTools,
-  type Characteristic,
   type LevelStat,
   type Nature,
   type PossibleIvs,
@@ -46,23 +45,21 @@ import {
   Characteristic4Options,
 } from "~/rngToolsUi/gen4/gen4types";
 
-// The HGSS Red Gyarados is always a level 30 chained shiny.
 const SPECIES = "Gyarados";
-const CATCH_LEVEL = 30;
-// The chained shiny PID doesn't depend on the lowest 3 bits of the SID.
-const SID_STEP = 8;
+const RED_GYARADOS_CATCH_LEVEL = 30;
+const SIDS_PER_TSV = 8;
 // Each IV combination adds candidate PIDs. Past this, a Gyarados barely narrows the SID.
 const MAX_USEFUL_IV_COMBINATIONS = 2;
 // After 10 Rare Candies, adding the Gyarados as-is finds the SID about as fast as
 // leveling further (simulated: 5.1 catches on average vs 5.0 with up to 21 candies).
 const MAX_RARE_CANDIES = 10;
-const GIVE_UP_LEVEL = CATCH_LEVEL + MAX_RARE_CANDIES;
+const GIVE_UP_LEVEL = RED_GYARADOS_CATCH_LEVEL + MAX_RARE_CANDIES;
 
 const Validator = z
   .object({
     nature: z.enum(nature),
     gender: z.enum(["Male", "Female"]),
-    characteristic: z.enum(["None", ...characteristics]),
+    characteristic: z.enum([...characteristics]),
   })
   .extend(StatFieldsSchema.shape);
 
@@ -71,6 +68,9 @@ type GyaradosGender = FormState["gender"];
 
 // Nature, gender, and characteristic start empty so they're picked fresh for every Gyarados.
 const initialValues: Partial<FormState> = {
+  nature: "Adamant",
+  gender: "Male",
+  characteristic: "AlertToSounds",
   hpStat: 0,
   atkStat: 0,
   defStat: 0,
@@ -98,14 +98,14 @@ type Entry = {
 type ToolState = {
   current: CurrentGyarados | null;
   entries: Entry[];
-  tsvs: number[] | null;
+  tsvXorSids: number[] | null;
   errorMessage: string | null;
 };
 
 const initialState: ToolState = {
   current: null,
   entries: [],
-  tsvs: null,
+  tsvXorSids: null,
   errorMessage: null,
 };
 
@@ -122,7 +122,8 @@ const isReadyToAdd = (current: CurrentGyarados | null): boolean => {
   }
   const isPrecise =
     countIvCombinations(current.possibleIvs) <= MAX_USEFUL_IV_COMBINATIONS;
-  const lastLevel = current.levelStats.at(-1)?.level ?? CATCH_LEVEL;
+  const lastLevel =
+    current.levelStats.at(-1)?.level ?? RED_GYARADOS_CATCH_LEVEL;
   return isPrecise || lastLevel >= GIVE_UP_LEVEL;
 };
 
@@ -131,12 +132,12 @@ const formatIvs = (ivs: PossibleIvs, t: Translations) =>
 
 // One Rare Candy per stats entry after the level 30 catch.
 const nextLevel = (current: CurrentGyarados | null) =>
-  CATCH_LEVEL + (current?.levelStats.length ?? 0);
+  RED_GYARADOS_CATCH_LEVEL + (current?.levelStats.length ?? 0);
 
-// With a TID of 0, the "SIDs" the search returns are TSVs (TID XOR SID), so the
+// With a TID of 0, the "SIDs" the search returns are TSVXORSIDs (TID XOR SID), so the
 // TID is only needed once a single TSV is left.
-const findTsvs = async (entries: Entry[]): Promise<number[]> => {
-  const tsvs = await rngTools.gen4_chained_shiny_sids({
+const findTsvXorSids = async (entries: Entry[]): Promise<number[]> => {
+  const tsvXorSids = await rngTools.gen4_chained_shiny_sids({
     tid: 0,
     species: SPECIES,
     entries: entries.map((entry) => ({
@@ -145,7 +146,7 @@ const findTsvs = async (entries: Entry[]): Promise<number[]> => {
       gender: entry.gender,
     })),
   });
-  return Array.from(tsvs);
+  return Array.from(tsvXorSids);
 };
 
 const getEntryColumns = (t: Translations): ResultColumn<Entry>[] => [
@@ -182,7 +183,7 @@ const getLevelStatColumns = (t: Translations): ResultColumn<LevelStat>[] => [
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 
 /** Stat ranges at `level` that are still possible for the IVs already narrowed down. */
-const getPossibleStatRange = async (
+const getStatRangeForIvs = async (
   level: number,
   nature: Nature,
   possibleIvs: PossibleIvs,
@@ -241,11 +242,7 @@ const Fields = ({ level, current }: FieldsProps) => {
       // Once some levels are entered, only offer stats the remaining IVs allow.
       if (current != null && !hasImpossibleStat(current.possibleIvs)) {
         setMinMaxStats(
-          await getPossibleStatRange(
-            level,
-            current.nature,
-            current.possibleIvs,
-          ),
+          await getStatRangeForIvs(level, current.nature, current.possibleIvs),
         );
         return;
       }
@@ -282,10 +279,7 @@ const Fields = ({ level, current }: FieldsProps) => {
         <FormSelectField<FormState>
           name="characteristic"
           label={t["Characteristic"]}
-          options={[
-            { label: t["None"], value: "None" },
-            ...Characteristic4Options,
-          ]}
+          options={Characteristic4Options}
         />
       </FormSection>
       <FormSection title={`${t["Stats"]} (${t["Level"]} ${level})`}>
@@ -307,7 +301,8 @@ const CurrentGyaradosSummary = ({
 
   const combinations = countIvCombinations(current.possibleIvs);
   const isPrecise = combinations <= MAX_USEFUL_IV_COMBINATIONS;
-  const lastLevel = current.levelStats.at(-1)?.level ?? CATCH_LEVEL;
+  const lastLevel =
+    current.levelStats.at(-1)?.level ?? RED_GYARADOS_CATCH_LEVEL;
   const isDoneLeveling = !isPrecise && lastLevel >= GIVE_UP_LEVEL;
 
   return (
@@ -332,20 +327,20 @@ const CurrentGyaradosSummary = ({
   );
 };
 
-const toSid = (tsv: number, tid: number) => (tsv ^ tid) & ~(SID_STEP - 1);
+const toSid = (tsv: number, tid: number) => (tsv ^ tid) & ~(SIDS_PER_TSV - 1);
 
 const SidResult = ({
-  tsvs,
+  tsvXorSids: tsvXorSids,
   tid,
 }: {
-  tsvs: number[] | null;
+  tsvXorSids: number[] | null;
   tid: number | null;
 }) => {
-  if (tsvs == null) {
+  if (tsvXorSids == null) {
     return null;
   }
 
-  if (tsvs.length === 0) {
+  if (tsvXorSids.length === 0) {
     return (
       <Alert
         showIcon
@@ -356,24 +351,24 @@ const SidResult = ({
     );
   }
 
-  if (tsvs.length > 1) {
+  if (tsvXorSids.length > 1) {
     return (
       <Alert
         showIcon
         type="info"
-        title={`${tsvs.length} possibilities remain`}
+        title={`${tsvXorSids.length} possibilities remain`}
         description="Reset your game and add another Red Gyarados to narrow it down."
       />
     );
   }
 
-  const tsv = tsvs[0];
+  const tsv = tsvXorSids[0];
   return (
     <Flex vertical gap={16}>
       <Alert
         showIcon
         type="success"
-        title={`TSV found: ${tsv}`}
+        title={`TSV found: ${tsv >> 3}`}
         description="Enter your TID below to get your SID."
       />
       <ChainedShinySidTidSetup />
@@ -397,9 +392,9 @@ export const ChainedShinySid = () => {
 
   const setFoundSid = useSetAtom(chainedSidFoundAtom);
   React.useEffect(() => {
-    const tsv = state.tsvs?.length === 1 ? state.tsvs[0] : null;
+    const tsv = state.tsvXorSids?.length === 1 ? state.tsvXorSids[0] : null;
     setFoundSid(tsv == null || tid == null ? null : toSid(tsv, tid));
-  }, [state.tsvs, tid, setFoundSid]);
+  }, [state.tsvXorSids, tid, setFoundSid]);
 
   const setError = (errorMessage: string) =>
     setState((prev) => ({ ...prev, errorMessage }));
@@ -440,10 +435,7 @@ export const ChainedShinySid = () => {
       species: SPECIES,
       nature: opts.nature,
       level_stats: levelStats,
-      characteristic:
-        opts.characteristic === "None"
-          ? null
-          : (opts.characteristic as Characteristic),
+      characteristic: opts.characteristic,
       hidden_power: null,
     });
 
@@ -490,8 +482,13 @@ export const ChainedShinySid = () => {
         possibleIvs: current.possibleIvs,
       },
     ];
-    const tsvs = await findTsvs(entries);
-    setState({ current: null, entries, tsvs, errorMessage: null });
+    const tsvXorSids = await findTsvXorSids(entries);
+    setState({
+      current: null,
+      entries,
+      tsvXorSids: tsvXorSids,
+      errorMessage: null,
+    });
     startNextGyarados();
   };
 
@@ -550,7 +547,7 @@ export const ChainedShinySid = () => {
           rowKey="id"
         />
       </Flex>
-      <SidResult tsvs={state.tsvs} tid={tid} />
+      <SidResult tsvXorSids={state.tsvXorSids} tid={tid} />
     </Flex>
   );
 };

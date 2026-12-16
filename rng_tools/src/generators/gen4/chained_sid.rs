@@ -4,8 +4,8 @@
 //! Ported from PokéFinder's ChainedSIDCalc (GPL-3.0), by Admiral_Fish, bumba, and EzPzStreamz.
 //! https://github.com/Admiral-Fish/PokeFinder
 
+use super::shiny_pid::shiny_pid_rev;
 use crate::generators::utils::recover_poke_rng_iv;
-use crate::rng::Rng;
 use crate::rng::lcrng::Pokerng;
 use crate::{Gender, Ivs, Nature, PossibleIvs, Species};
 use itertools::iproduct;
@@ -13,12 +13,10 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 use wasm_bindgen::prelude::*;
 
-/// The chained shiny PID never depends on the lowest 3 bits of the SID,
-/// so SIDs can only be narrowed down to a multiple of 8.
-const SID_STEP: usize = 8;
-const SID_CANDIDATE_COUNT: usize = 0x10000 / SID_STEP;
+const SIDS_PER_TSV: usize = 8;
+const SID_CANDIDATE_COUNT: usize = 0x10000 / SIDS_PER_TSV;
 
-#[derive(Debug, Clone, PartialEq, Tsify, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Tsify, Serialize, Deserialize)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub struct ChainedSidEntry {
     /// Every IV value each stat could have, such as the output of the IV calculator.
@@ -27,7 +25,7 @@ pub struct ChainedSidEntry {
     pub gender: Gender,
 }
 
-#[derive(Debug, Clone, PartialEq, Tsify, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Tsify, Serialize, Deserialize)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub struct ChainedSidOpts {
     pub tid: u16,
@@ -35,32 +33,12 @@ pub struct ChainedSidOpts {
     pub entries: Vec<ChainedSidEntry>,
 }
 
-/// The parts of a chained shiny PID that don't depend on the SID.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct PartialChainedPid {
-    low: u16,
-    high_bits: u16,
+fn pid_with_zero_tsv(iv_seed: u32) -> u32 {
+    shiny_pid_rev(&mut Pokerng::new(iv_seed).reverse(), 0)
 }
 
-impl PartialChainedPid {
-    fn pid(&self, tid: u16, sid: u16) -> u32 {
-        let high = ((self.low ^ tid ^ sid) & 0xfff8) | self.high_bits;
-        ((high as u32) << 16) | (self.low as u32)
-    }
-}
-
-/// Walks backwards from the seed that generated the IVs to rebuild the PID.
-fn partial_pid_from_iv_seed(seed: u32) -> PartialChainedPid {
-    let mut rng = Pokerng::new(seed).reverse();
-
-    let mut low: u16 = 0;
-    for bit in (3..=15).rev() {
-        low |= (rng.rand::<u16>() & 1) << bit;
-    }
-    let high_bits = rng.rand::<u16>() & 7;
-    low |= rng.rand::<u16>() & 7;
-
-    PartialChainedPid { low, high_bits }
+fn apply_tsv(pid_with_zero_tsv: u32, tid: u16, sid: u16) -> u32 {
+    pid_with_zero_tsv ^ ((((tid ^ sid) & 0xfff8) as u32) << 16)
 }
 
 fn possible_iv_iter(ivs: &PossibleIvs) -> impl Iterator<Item = Ivs> + '_ {
@@ -75,13 +53,13 @@ fn possible_iv_iter(ivs: &PossibleIvs) -> impl Iterator<Item = Ivs> + '_ {
     .map(|(&hp, &atk, &def, &spa, &spd, &spe)| Ivs::new(hp, atk, def, spa, spd, spe))
 }
 
-fn entry_partial_pids(species: Species, entry: &ChainedSidEntry) -> Vec<PartialChainedPid> {
-    let mut pids: Vec<PartialChainedPid> = possible_iv_iter(&entry.ivs)
+fn entry_pids_with_zero_tsv(species: Species, entry: &ChainedSidEntry) -> Vec<u32> {
+    let mut pids: Vec<u32> = possible_iv_iter(&entry.ivs)
         .flat_map(|ivs| recover_poke_rng_iv(&ivs, false))
-        .map(partial_pid_from_iv_seed)
-        .filter(|pid| species.gender_from_pid(pid.low as u32) == entry.gender)
+        .map(pid_with_zero_tsv)
+        .filter(|pid| species.gender_from_pid(*pid) == entry.gender)
         .collect();
-    pids.sort_unstable_by_key(|pid| (pid.low, pid.high_bits));
+    pids.sort_unstable();
     pids.dedup();
     pids
 }
@@ -92,15 +70,17 @@ pub fn gen4_chained_shiny_sids(opts: ChainedSidOpts) -> Vec<u16> {
     let mut possible = vec![true; SID_CANDIDATE_COUNT];
 
     for entry in &opts.entries {
-        let pids = entry_partial_pids(opts.species, entry);
+        let pids = entry_pids_with_zero_tsv(opts.species, entry);
         let nature = entry.nature as u32;
 
         for (index, is_possible) in possible.iter_mut().enumerate() {
             if !*is_possible {
                 continue;
             }
-            let sid = (index * SID_STEP) as u16;
-            *is_possible = pids.iter().any(|pid| pid.pid(opts.tid, sid) % 25 == nature);
+            let sid = (index * SIDS_PER_TSV) as u16;
+            *is_possible = pids
+                .iter()
+                .any(|&pid| apply_tsv(pid, opts.tid, sid) % 25 == nature);
         }
     }
 
@@ -108,7 +88,7 @@ pub fn gen4_chained_shiny_sids(opts: ChainedSidOpts) -> Vec<u16> {
         .into_iter()
         .enumerate()
         .filter(|(_, is_possible)| *is_possible)
-        .map(|(index, _)| (index * SID_STEP) as u16)
+        .map(|(index, _)| (index * SIDS_PER_TSV) as u16)
         .collect()
 }
 
@@ -166,19 +146,19 @@ mod tests {
 
     #[test]
     fn each_entry_narrows_results() {
-        let entries = red_gyarados_entries();
-        let counts: Vec<usize> = (1..=entries.len())
-            .map(|count| {
-                gen4_chained_shiny_sids(ChainedSidOpts {
-                    tid: 12345,
-                    species: Species::Gyarados,
-                    entries: entries[..count].to_vec(),
-                })
-                .len()
+        let sid_counts = [1, 2, 3].map(|entry_count| {
+            gen4_chained_shiny_sids(ChainedSidOpts {
+                tid: 12345,
+                species: Species::Gyarados,
+                entries: red_gyarados_entries()
+                    .into_iter()
+                    .take(entry_count)
+                    .collect(),
             })
-            .collect();
-        assert!(counts.windows(2).all(|pair| pair[0] > pair[1]));
-        assert!(counts[0] < SID_CANDIDATE_COUNT);
+            .len()
+        });
+
+        assert_eq!(sid_counts, [637, 35, 1]);
     }
 
     #[test]

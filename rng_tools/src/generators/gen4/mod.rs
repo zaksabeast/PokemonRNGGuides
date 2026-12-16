@@ -10,6 +10,7 @@ mod id;
 mod lottery;
 mod pokeradar;
 pub mod seed_time;
+mod shiny_pid;
 mod stationary;
 mod step_calculator;
 mod swarm;

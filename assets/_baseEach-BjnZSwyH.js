@@ -1,0 +1,1 @@
+import{t as e}from"./_baseForOwn-BmSqHdkI.js";import{s as t}from"./_cacheHas-D3-QG1PZ.js";function n(e,n){return function(r,i){if(r==null)return r;if(!t(r))return e(r,i);for(var a=r.length,o=n?a:-1,s=Object(r);(n?o--:++o<a)&&i(s[o],o,s)!==!1;);return r}}var r=n(e);export{r as t};

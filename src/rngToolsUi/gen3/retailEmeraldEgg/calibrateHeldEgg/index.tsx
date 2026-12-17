@@ -13,14 +13,22 @@ import {
 } from "~/components/form";
 import { CalibrateTimerButton } from "~/components/calibrateTimerButton";
 import {
+  DEFAULT_MAX_LOAD_SECONDS,
   HeldEggState,
   initialCalibrationState,
   useHeldEggCalibrationState,
   useHeldEggState,
   useRegisteredTrainers,
+  useRtcBattery,
 } from "../state";
 import { pokeNavTrainers } from "../constants";
-import { rngTools, Gen3HeldEgg, PokeNavTrainer, Species } from "~/rngTools";
+import {
+  rngTools,
+  Gen3HeldEgg,
+  PokeNavTrainer,
+  RtcBattery,
+  Species,
+} from "~/rngTools";
 import { sortBy, uniqueId } from "lodash-es";
 import { getPkmFilterInitialValues } from "~/components/form/pokemon/pkmFilterFields";
 import { toOptions } from "~/utils/options";
@@ -234,6 +242,8 @@ const calcNoEggs = async ({
   target,
   state,
   registeredTrainers,
+  battery,
+  maxLoadSeconds,
 }: {
   filters: FormState;
   maxAdvances: number;
@@ -241,14 +251,16 @@ const calcNoEggs = async ({
   target: Gen3HeldEgg;
   state: HeldEggState;
   registeredTrainers: PokeNavTrainer[];
+  battery: RtcBattery;
+  maxLoadSeconds: number;
 }) => {
   const calibration = filters.calibration ?? target.calibration;
   const callResults = await rngTools.generate_no_egg_match_calls({
     has_roamer: target.has_roamer,
     calibration,
     has_lightning_rod: state.eggSettings.has_lightning_rod,
-    battery: state.eggSettings.battery,
-    max_load_seconds: state.eggSettings.max_load_seconds,
+    battery,
+    max_load_seconds: maxLoadSeconds,
     max_advances: maxAdvances,
     registered_trainers: registeredTrainers,
     seed: state.seed,
@@ -266,9 +278,15 @@ const calcNoEggs = async ({
 
 type InnerProps = {
   registeredTrainers: PokeNavTrainer[];
+  battery: RtcBattery;
+  maxLoadSeconds: number;
 };
 
-const InnerCalibrateHeldEgg = ({ registeredTrainers }: InnerProps) => {
+const InnerCalibrateHeldEgg = ({
+  registeredTrainers,
+  battery,
+  maxLoadSeconds,
+}: InnerProps) => {
   const [state] = useHeldEggState();
   const t = useActiveRouteTranslations();
   const { translatedTrainers, locale: trainerLocale } =
@@ -300,6 +318,8 @@ const InnerCalibrateHeldEgg = ({ registeredTrainers }: InnerProps) => {
     const eggResults = hasEgg
       ? await rngTools.emerald_egg_held_states({
           ...state.eggSettings,
+          battery,
+          max_load_seconds: maxLoadSeconds,
           has_roamer: target.has_roamer,
           // preset
           tid: 0,
@@ -328,6 +348,8 @@ const InnerCalibrateHeldEgg = ({ registeredTrainers }: InnerProps) => {
           target,
           state,
           registeredTrainers,
+          battery,
+          maxLoadSeconds,
         });
 
     const offsetResults = eggResults.map((result) => ({
@@ -400,12 +422,20 @@ export const CalibrateHeldEgg = () => {
   const [lockedState] = useRegisteredTrainers();
   const { hydrated, client } = useHydrate(lockedState);
 
-  if (!hydrated) {
+  const [lockedBattery] = useRtcBattery();
+  const { hydrated: isBatteryHydrated, client: batteryClient } =
+    useHydrate(lockedBattery);
+
+  if (!hydrated || !isBatteryHydrated) {
     return <Skeleton />;
   }
 
   return (
-    <InnerCalibrateHeldEgg registeredTrainers={client.registeredTrainers} />
+    <InnerCalibrateHeldEgg
+      registeredTrainers={client.registeredTrainers}
+      battery={batteryClient.battery}
+      maxLoadSeconds={batteryClient.maxLoadSeconds ?? DEFAULT_MAX_LOAD_SECONDS}
+    />
   );
 };
 

@@ -327,6 +327,7 @@ const InnerRetailEmeraldHeldEgg = ({
 export const RetailEmeraldHeldEgg = () => {
   const [lockedState] = useRegisteredTrainers();
   const { hydrated, client } = useHydrate(lockedState);
+
   const [lockedBattery] = useRtcBattery();
   const { hydrated: isBatteryHydrated, client: batteryClient } =
     useHydrate(lockedBattery);

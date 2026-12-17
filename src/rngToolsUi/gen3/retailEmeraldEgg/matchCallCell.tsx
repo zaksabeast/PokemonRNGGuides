@@ -21,12 +21,12 @@ export const MatchCallCell = ({
 
   return match(timing)
     .with("Possible", () => trainerName)
-    .with("Blocked", () => (
-      <Flex gap={8} align="center" wrap="wrap">
-        {trainerName}
-        <Tag color="Info">{t["No call (timer)"]}</Tag>
-      </Flex>
-    ))
+    .with("Blocked", () => <Tag color="Info">{t["No call (timer)"]}</Tag>)
+    .with(
+      "Uncertain",
+      () => matchCall === "None",
+      () => trainerName,
+    )
     .with("Uncertain", () => (
       <Flex gap={8} align="center" wrap="wrap">
         {trainerName}

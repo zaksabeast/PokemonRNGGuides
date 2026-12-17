@@ -17,6 +17,7 @@ import {
   useRtcBattery,
   RegisteredPokeNavTrainers,
   rtcBatteries,
+  DEFAULT_MAX_LOAD_SECONDS,
 } from "./state";
 import { pokeNavTrainers } from "./constants";
 import { EmeraldLang, RtcBattery } from "~/rngTools";
@@ -62,6 +63,7 @@ export const PokeNavInput = () => {
   const [lockedState, setRegisteredTrainers] = useRegisteredTrainers();
   const { hydrated, client } = useHydrate(lockedState);
   const [, setGameLanguage] = usePokeNavGameLanguage();
+
   const [lockedBattery, setBattery] = useRtcBattery();
   const { hydrated: isBatteryHydrated, client: batteryClient } =
     useHydrate(lockedBattery);
@@ -83,6 +85,19 @@ export const PokeNavInput = () => {
   if (!hydrated || !isBatteryHydrated) {
     return <Skeleton />;
   }
+
+  const handleMaxLoadSecondsBlur = () => {
+    if (batteryClient.maxLoadSeconds != null) {
+      return;
+    }
+
+    setBattery(
+      hydrationLock({
+        ...batteryClient,
+        maxLoadSeconds: DEFAULT_MAX_LOAD_SECONDS,
+      }),
+    );
+  };
 
   return (
     <FormCard>
@@ -126,6 +141,7 @@ export const PokeNavInput = () => {
         onChange={(maxLoadSeconds) =>
           setBattery(hydrationLock({ ...batteryClient, maxLoadSeconds }))
         }
+        onBlur={handleMaxLoadSecondsBlur}
       />
       <Flex gap={12} wrap="wrap">
         <PrimaryButton

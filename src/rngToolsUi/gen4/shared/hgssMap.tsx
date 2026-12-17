@@ -18,7 +18,6 @@ type FeatureTemplate = {
   points: Point[];
 };
 
-// L'ordine conta: i luoghi speciali vanno per ultimi, così restano sopra città e route.
 const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
     name: "cianwoodCity",
@@ -1004,14 +1003,12 @@ const CITIES_AND_ROUTES: FeatureTemplate[] = [
   },
 ] as const;
 
-// Le route sulla mappa sono bianche: stesso MapGlow, ma tinto di rossastro.
 const RouteTint = styled.div({
   width: "100%",
   height: "100%",
   filter: "brightness(0.5) sepia(1) saturate(10) hue-rotate(-45deg)",
 });
 
-// Punta del marker sul pallino della torre.
 const CHATOT_LOCATIONS: Point[] = [
   { x: 32.0, y: 40.8 }, // Sprout Tower
   { x: 25.4, y: 27.2 }, // Bell Tower
@@ -1050,11 +1047,7 @@ type HgssMapProps = {
   chatot?: boolean;
 };
 
-export const HgssMap = ({
-  features = [],
-  capture,
-  chatot,
-}: HgssMapProps) => {
+export const HgssMap = ({ features = [], capture, chatot }: HgssMapProps) => {
   const citiesAndRoutes = CITIES_AND_ROUTES.map(
     ({ name, points, label }): MapFeature => ({
       type: "polygon",

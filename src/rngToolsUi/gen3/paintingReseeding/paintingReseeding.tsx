@@ -50,6 +50,7 @@ export const PaintingReseedingTimers = ({
   setConsoleType: setConsoleTypeProp,
   calibration,
   setCalibration,
+  displayInstructions = true,
 }: {
   frame_before_painting: number;
   existingBattleVideoAdv: number;
@@ -57,6 +58,7 @@ export const PaintingReseedingTimers = ({
   setConsoleType: (consoleType: Gen3Console) => void;
   calibration: number;
   setCalibration: (calibration: number) => void;
+  displayInstructions?: boolean;
 }) => {
   const [consoleType, setConsoleType] = React.useState<Gen3Console>(
     consoleTypeProp ?? "GBA",
@@ -86,7 +88,7 @@ export const PaintingReseedingTimers = ({
   return (
     <>
       <h2>Step 2: Interact with the painting and create the Battle Video</h2>
-      <Instructions_0_createBattleVideo />
+      {displayInstructions && <Instructions_0_createBattleVideo />}
 
       <FormCard>
         <FormSection>
@@ -135,7 +137,7 @@ export const PaintingReseedingTimers = ({
       />
 
       <h2>Step 3: Validate that the painting frame was hit</h2>
-      <Instructions_1_validateFrame />
+      {displayInstructions && <Instructions_1_validateFrame />}
       <EmbeddedRunTimer
         milliseconds={millisecondsValidateFrame}
         labels={labelsValidateFrame}
@@ -155,7 +157,7 @@ type Props = AllOrNone<{
   targetAction: Wild3Action;
   clearAll?: () => void;
   specifiedBuffer?: number;
-}>;
+}> & { displayInstructions?: boolean };
 
 export const EmeraldPaintingReseeding = ({
   targetPaintingAdvs: targetPaintingAdvsProp,
@@ -163,6 +165,7 @@ export const EmeraldPaintingReseeding = ({
   targetAction,
   clearAll,
   specifiedBuffer,
+  displayInstructions = true,
 }: Props) => {
   const [targetPaintingAdvs, setTargetPaintingAdvs] = useState<{
     before: number;
@@ -202,11 +205,15 @@ export const EmeraldPaintingReseeding = ({
 
   const inputForm = () => (
     <>
-      <h2>Step 1: Selecting the target painting frame and advance</h2>
-      <div>
-        Fill the fields, press Generate and select the row with the smallest
-        time to create Battle Video.
-      </div>
+      {displayInstructions && (
+        <>
+          <h2>Step 1: Selecting the target painting frame and advance</h2>
+          <div>
+            Fill the fields, press Generate and select the row with the smallest
+            time to create Battle Video.
+          </div>
+        </>
+      )}
       <EmeraldSeedToAdvances
         onSelected={(paintingAdvs) => {
           setTargetPaintingAdvs(paintingAdvs);
@@ -264,16 +271,6 @@ export const EmeraldPaintingReseeding = ({
               No need to create Battle Video, because the number of advances is
               very small.
             </div>
-            {setBattleVideoAdv != null && (
-              <Button
-                trackerId="wild3_battle_video_skip"
-                onClick={() => {
-                  setBattleVideoAdv(null, null);
-                }}
-              >
-                Go to next step (no Battle Video created)
-              </Button>
-            )}
           </Flex>
         );
       }
@@ -293,6 +290,7 @@ export const EmeraldPaintingReseeding = ({
               action: targetAction,
             }}
             setBattleVideoAdv={setBattleVideoAdv}
+            showSkipButton={false}
           />
         </>
       );
@@ -330,6 +328,7 @@ export const EmeraldPaintingReseeding = ({
           calibration={calibrationForPainting}
           setCalibration={setCalibrationForPainting}
           setConsoleType={setConsoleType}
+          displayInstructions={displayInstructions}
         />
 
         <Wild3CalibCaughtMonForPainting
@@ -337,7 +336,7 @@ export const EmeraldPaintingReseeding = ({
           setLatestHitAdv={setLatestHitAdv}
         />
 
-        <Instructions_2_validateFrame />
+        {displayInstructions && <Instructions_2_validateFrame />}
 
         {battleVideoAdvAfterPaintingConfirmed == null && (
           <Flex>
@@ -372,6 +371,7 @@ export const EmeraldPaintingReseeding = ({
             action: targetAction,
           }}
           setBattleVideoAdv={setBattleVideoAdv}
+          showSkipButton={false}
         />
       </>
     );
@@ -387,6 +387,15 @@ export const EmeraldPaintingReseeding = ({
   return (
     <Flex vertical gap={20}>
       {targetPaintingAdvsProp == null ? inputForm() : infoFromPrevStep()}
+
+      {targetPaintingAdvs?.before === 0 && setBattleVideoAdv != null && (
+        <Button
+          trackerId="wild3_battle_video_skip_early"
+          onClick={() => setBattleVideoAdv(null, null)}
+        >
+          Skip Battle Video
+        </Button>
+      )}
 
       {content()}
     </Flex>

@@ -14,6 +14,8 @@ export type PokemonIconCell = readonly [sheet: PokemonIconSheet, index: number];
 
 export const pokemonIconColumns = 16;
 
+export const pokemonIconCellPixels = 64;
+
 const gen1: PokemonIconSheet = { url: gen1Url, rows: 10 };
 const gen2: PokemonIconSheet = { url: gen2Url, rows: 8 };
 const gen3: PokemonIconSheet = { url: gen3Url, rows: 9 };

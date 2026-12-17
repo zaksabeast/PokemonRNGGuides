@@ -1,0 +1,83 @@
+FB090373	883	9	28	None	0: Shellos (West)	24	2B97D038	No	Adamant	0: Sticky Hold	30	30	30	20	22	27	Flying	59	♀	Sturdy body
+B20B0330	816	11	22	None	0: Shellos (West)	24	1484A672	No	Relaxed	0: Sticky Hold	30	30	30	20	31	28	Steel	54	♀	Somewhat vain
+81160328	808	22	18	None	0: Shellos (West)	24	7CD87467	No	Lax	1: Storm Drain	30	30	30	21	27	31	Ice	59	♀	Alert to sounds
+AE00034B	843	0	13	None	5: Shellos (West)	25	176A3190	No	Sassy	0: Sticky Hold	30	30	30	21	30	26	Ground	59	♂	Strong willed
+160D0377	887	13	14	None	0: Shellos (West)	24	FE600F6C	No	Bashful	0: Sticky Hold	30	30	30	23	28	26	Ground	49	♀	Sturdy body
+6F100363	867	16	25	None	0: Shellos (West)	24	CFE6F52E	No	Impish	0: Sticky Hold	30	30	30	24	31	21	Water	54	♀	Somewhat vain
+CC06037A	890	6	16	None	9: Shellos (West)	26	721D64B1	No	Calm	1: Storm Drain	30	30	30	27	25	27	Ice	49	♂	Loves to eat
+4C06037A	890	6	10	None	0: Shellos (West)	24	F21DE4B1	No	Hasty	1: Storm Drain	30	30	30	27	25	27	Ice	49	♂	Proud of its power
+BB080364	868	8	8	None	0: Shellos (West)	24	4B0F4CC4	No	Quiet	0: Sticky Hold	30	30	30	29	31	24	Electric	54	♂	Somewhat vain
+6D09032F	815	9	21	None	0: Shellos (West)	24	AD7F336D	No	Bold	1: Storm Drain	30	30	30	31	25	20	Electric	44	♀	Mischievous
+7A14032E	814	20	5	None	0: Shellos (West)	24	9BF808AA	No	Lonely	0: Sticky Hold	30	30	31	20	24	24	Fighting	34	♂	Capable of taking hits
+C70D0330	816	13	8	None	5: Shellos (West)	25	173DE5F6	No	Lax	0: Sticky Hold	30	30	31	21	29	20	Psychic	34	♂	Capable of taking hits
+30080378	888	8	0	None	0: Shellos (West)	24	63F812F4	No	Naive	0: Sticky Hold	30	30	31	22	30	20	Fighting	64	♂	Capable of taking hits
+8108037B	891	8	18	None	0: Shellos (West)	24	1AFF9738	No	Impish	0: Sticky Hold	30	30	31	23	28	31	Ghost	49	♀	Capable of taking hits
+2C080338	824	8	7	None	0: Shellos (West)	24	7159B487	No	Brave	1: Storm Drain	30	30	31	25	22	31	Ghost	59	♂	Capable of taking hits
+55030329	809	3	0	None	9: Shellos (West)	26	3D84A530	No	Mild	0: Sticky Hold	30	30	31	25	29	27	Dragon	39	♀	Capable of taking hits
+990D035F	863	13	21	None	5: Shellos (West)	25	6F622B36	No	Mild	0: Sticky Hold	30	30	31	26	21	24	Fire	44	♀	Capable of taking hits
+190D035F	863	13	23	None	5: Shellos (West)	25	EF62AB36	No	Relaxed	0: Sticky Hold	30	30	31	26	21	24	Fire	44	♀	Capable of taking hits
+FC100364	868	16	6	None	0: Shellos (West)	24	E077ECCE	No	Modest	0: Sticky Hold	30	30	31	26	29	21	Grass	44	♂	Capable of taking hits
+D903035F	863	3	5	None	0: Shellos (West)	24	35637300	No	Brave	0: Sticky Hold	30	30	31	27	28	22	Rock	49	♀	Capable of taking hits
+3F0D0366	870	13	25	None	0: Shellos (West)	24	9469D897	No	Calm	1: Storm Drain	30	31	30	21	23	26	Electric	59	♂	Likes to thrash about
+F7050376	886	5	7	None	0: Shellos (West)	24	6D54877C	No	Brave	0: Sticky Hold	30	31	30	21	31	31	Ice	59	♀	Alert to sounds
+F1000347	839	0	17	None	0: Shellos (West)	24	228FC01B	No	Gentle	1: Storm Drain	30	31	30	22	20	30	Fighting	49	♀	Likes to thrash about
+61020338	824	2	28	None	5: Shellos (West)	25	30B596AD	No	Relaxed	1: Storm Drain	30	31	30	22	27	28	Fire	64	♂	Likes to thrash about
+DF010336	822	1	3	None	5: Shellos (West)	25	E29BF995	No	Naive	1: Storm Drain	30	31	30	22	28	25	Poison	44	♂	Likes to thrash about
+84030377	887	3	3	None	0: Shellos (West)	24	42379FD8	No	Docile	0: Sticky Hold	30	31	30	22	31	28	Fire	64	♂	Somewhat vain
+C9130357	855	19	10	None	0: Shellos (West)	24	C2A3D7AE	No	Hasty	0: Sticky Hold	30	31	30	26	31	28	Fire	64	♂	Somewhat vain
+DA070371	881	7	9	None	0: Shellos (West)	24	6132AAC9	No	Careful	1: Storm Drain	30	31	30	29	22	25	Ghost	54	♂	Likes to thrash about
+D011036C	876	17	19	None	0: Shellos (West)	24	CAB0BD56	No	Jolly	0: Sticky Hold	30	31	30	30	25	31	Grass	49	♀	Alert to sounds
+C8040365	869	4	23	None	0: Shellos (West)	24	54E9B5ED	No	Bold	1: Storm Drain	30	31	30	30	31	29	Grass	64	♂	Somewhat vain
+B1050376	886	5	30	None	9: Shellos (West)	26	B08191E5	No	Lax	1: Storm Drain	30	31	31	20	28	31	Ground	39	♂	Likes to thrash about
+3F010368	872	1	0	None	0: Shellos (West)	24	C560CDAA	No	Impish	0: Sticky Hold	30	31	31	20	29	31	Grass	39	♂	Capable of taking hits
+3C09036C	876	9	10	None	5: Shellos (West)	25	3E9D8B93	No	Hardy	1: Storm Drain	30	31	31	21	26	30	Bug	59	♂	Likes to thrash about
+870B0373	883	11	10	None	0: Shellos (West)	24	BCA68242	No	Bold	0: Sticky Hold	30	31	31	22	25	23	Grass	49	♀	Likes to thrash about
+470E0337	823	14	0	None	9: Shellos (West)	26	A1038467	No	Naughty	1: Storm Drain	30	31	31	23	21	21	Dragon	44	♀	Likes to thrash about
+B415033C	828	21	27	None	5: Shellos (West)	25	91928874	No	Impish	0: Sticky Hold	30	31	31	23	24	24	Bug	44	♀	Likes to thrash about
+BA0B034C	844	11	22	None	0: Shellos (West)	24	2AF7BB6A	No	Quiet	0: Sticky Hold	30	31	31	23	29	28	Psychic	44	♀	Likes to thrash about
+B40F0381	897	15	7	None	0: Shellos (West)	24	81D2DD18	No	Quirky	0: Sticky Hold	30	31	31	23	30	31	Steel	70	♀	Capable of taking hits
+340F0381	897	15	21	None	0: Shellos (West)	24	01D25D18	No	Impish	0: Sticky Hold	30	31	31	23	30	31	Steel	70	♀	Likes to thrash about
+340F0381	897	15	15	None	0: Shellos (West)	24	01D25D18	No	Impish	0: Sticky Hold	30	31	31	23	30	31	Steel	70	♀	Likes to thrash about
+080D0343	835	13	15	None	5: Shellos (West)	25	092C14B0	No	Quirky	0: Sticky Hold	30	31	31	25	25	29	Dragon	34	♂	Likes to thrash about
+55060359	857	6	9	None	0: Shellos (West)	24	47CAC7FF	No	Relaxed	1: Storm Drain	30	31	31	25	28	30	Bug	39	♂	Likes to thrash about
+28080371	881	8	16	None	0: Shellos (West)	24	BC0B673C	No	Relaxed	0: Sticky Hold	30	31	31	27	23	21	Dragon	64	♀	Capable of taking hits
+7512034B	843	18	16	None	0: Shellos (West)	24	D6EFD854	No	Impish	0: Sticky Hold	30	31	31	30	20	21	Ground	44	♀	Likes to thrash about
+CF0C0352	850	12	6	None	9: Shellos (West)	26	28307C83	No	Bashful	1: Storm Drain	30	31	31	31	25	26	Psychic	49	♂	Likes to thrash about
+67100371	881	16	21	None	0: Shellos (West)	24	A9BBFF75	No	Impish	1: Storm Drain	31	30	30	20	28	30	Fighting	39	♀	Often dozes off
+1E140333	819	20	17	None	5: Shellos (West)	25	373EDFEC	No	Hasty	0: Sticky Hold	31	30	30	21	23	25	Ice	54	♂	Often dozes off
+1E140333	819	20	15	None	9: Shellos (West)	26	373EDFEC	No	Hasty	0: Sticky Hold	31	30	30	21	23	25	Ice	54	♂	Often dozes off
+080C0372	882	12	23	None	0: Shellos (West)	24	285D0F5A	No	Bashful	0: Sticky Hold	31	30	30	21	30	27	Bug	59	♀	Often dozes off
+890B032D	813	11	24	None	9: Shellos (West)	26	A4F7FFDE	No	Bashful	0: Sticky Hold	31	30	30	22	24	26	Fighting	49	♂	Often dozes off
+8506037D	893	6	19	None	0: Shellos (West)	24	2055F203	No	Brave	1: Storm Drain	31	30	30	25	25	24	Electric	34	♀	Often dozes off
+57160326	806	22	8	None	11: Shellos (West)	26	DF84E1A6	No	Hasty	0: Sticky Hold	31	30	30	26	22	29	Poison	64	♂	Often dozes off
+9000036C	876	0	15	None	11: Shellos (West)	26	8D74F8BD	No	Lax	1: Storm Drain	31	30	30	26	23	21	Water	64	♂	Often dozes off
+0D0F0329	809	15	11	None	5: Shellos (West)	25	6C55B5F2	No	Mild	0: Sticky Hold	31	30	30	27	30	30	Rock	70	♂	Often dozes off
+C1090373	883	9	13	None	0: Shellos (West)	24	D4ED457B	No	Hasty	1: Storm Drain	31	30	30	28	24	24	Fighting	34	♀	Often dozes off
+BB05033C	828	5	11	None	0: Shellos (West)	24	B5C3D75A	No	Gentle	0: Sticky Hold	31	30	30	30	31	26	Steel	70	♀	Often dozes off
+A00D0325	805	13	13	None	0: Shellos (West)	24	5AC39B8B	No	Naughty	1: Storm Drain	31	30	31	21	31	31	Dragon	59	♂	Alert to sounds
+95170340	832	23	3	None	0: Shellos (West)	24	E9900EA2	No	Impish	0: Sticky Hold	31	30	31	26	27	22	Fire	70	♂	Often dozes off
+BE0C0384	900	12	16	None	9: Shellos (West)	26	F26BA811	No	Quirky	1: Storm Drain	31	30	31	28	25	23	Grass	39	♀	Often dozes off
+B705037E	894	5	16	None	0: Shellos (West)	24	93F84667	No	Adamant	1: Storm Drain	31	30	31	28	29	23	Grass	39	♀	Capable of taking hits
+F70E0377	887	14	4	None	5: Shellos (West)	25	20A739EA	No	Hardy	0: Sticky Hold	31	30	31	29	22	28	Bug	54	♂	Often dozes off
+BD130338	824	19	20	None	5: Shellos (West)	25	2A469949	No	Impish	1: Storm Drain	31	30	31	29	25	23	Dragon	39	♀	Often dozes off
+0508037C	892	8	20	None	0: Shellos (West)	24	63324B34	No	Hasty	0: Sticky Hold	31	30	31	29	26	30	Bug	59	♀	Often dozes off
+E30E0329	809	14	2	None	0: Shellos (West)	24	6FB735B2	No	Timid	0: Sticky Hold	31	30	31	30	28	22	Flying	49	♂	Often dozes off
+630E0329	809	14	26	None	5: Shellos (West)	25	EFB7B5B2	No	Lonely	0: Sticky Hold	31	30	31	30	28	22	Flying	49	♂	Often dozes off
+B30D0375	885	13	6	None	9: Shellos (West)	26	AA127EBA	No	Timid	0: Sticky Hold	31	30	31	31	24	28	Bug	44	♂	Capable of taking hits
+43150324	804	21	2	None	5: Shellos (West)	25	71BBD28C	No	Modest	0: Sticky Hold	31	31	30	20	21	22	Fire	39	♂	Often dozes off
+C3150324	804	21	0	None	0: Shellos (West)	24	F1BB528C	No	Calm	0: Sticky Hold	31	31	30	20	21	22	Fire	39	♂	Often dozes off
+470D0322	802	13	5	None	0: Shellos (West)	24	B5B57AF4	No	Jolly	0: Sticky Hold	31	31	30	21	20	23	Ghost	39	♂	Often dozes off
+13130359	857	19	0	None	0: Shellos (West)	24	1148AC93	No	Bashful	1: Storm Drain	31	31	30	24	27	27	Grass	59	♂	Often dozes off
+91070349	841	7	17	None	0: Shellos (West)	24	9B784846	No	Brave	0: Sticky Hold	31	31	30	25	24	26	Rock	39	♀	Often dozes off
+91070349	841	7	1	None	0: Shellos (West)	24	9B784846	No	Brave	0: Sticky Hold	31	31	30	25	24	26	Rock	39	♀	Often dozes off
+6213033D	829	19	7	None	5: Shellos (West)	25	45373FD0	No	Calm	0: Sticky Hold	31	31	30	25	26	27	Ghost	59	♂	Often dozes off
+9F16036F	879	22	2	None	0: Shellos (West)	24	C5BE8E4F	No	Careful	1: Storm Drain	31	31	30	26	21	26	Fire	49	♀	Often dozes off
+980E0328	808	14	10	None	0: Shellos (West)	24	91F26CCD	No	Timid	1: Storm Drain	31	31	30	26	27	27	Grass	70	♂	Likes to thrash about
+2C0E0365	869	14	6	None	9: Shellos (West)	26	BF9E4252	No	Sassy	0: Sticky Hold	31	31	30	26	30	28	Fighting	64	♀	Often dozes off
+400E0356	854	14	0	None	9: Shellos (West)	26	4C91F768	No	Sassy	0: Sticky Hold	31	31	30	27	21	24	Psychic	44	♀	Often dozes off
+D6030348	840	3	24	None	0: Shellos (West)	24	53C95F2A	No	Lonely	0: Sticky Hold	31	31	30	30	23	31	Grass	70	♀	Often dozes off
+40070322	802	7	13	None	5: Shellos (West)	25	5A0B8BF0	No	Timid	0: Sticky Hold	31	31	30	30	29	25	Grass	44	♂	Often dozes off
+FF11032D	813	17	14	None	9: Shellos (West)	26	8EF89527	No	Impish	1: Storm Drain	31	31	30	31	21	27	Dragon	49	♀	Often dozes off
+41080340	832	8	12	None	0: Shellos (West)	24	94F50059	No	Brave	1: Storm Drain	31	31	30	31	29	30	Psychic	49	♀	Often dozes off
+8717037B	891	23	11	None	5: Shellos (West)	25	EA1736E1	No	Gentle	1: Storm Drain	31	31	31	26	31	23	Electric	70	♂	Somewhat vain
+510A0373	883	10	2	None	0: Shellos (West)	24	F96EAD1F	No	Jolly	1: Storm Drain	31	31	31	30	23	26	Water	70	♀	Often dozes off

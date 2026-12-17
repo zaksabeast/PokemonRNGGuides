@@ -96,16 +96,20 @@ export const Static3TargetSetupSearcher = ({
   const [tidForAceSid, setTidForAceSid] = React.useState<AceSidConfig | null>(
     null,
   );
+  const [showHiddenPower, setShowHiddenPower] = React.useState(false);
   const initialValues = getInitialValues(game);
 
   const pidPathColumns = getTargetResultColumns(
     game,
     false,
     tidForAceSid?.shiny ?? null,
+    showHiddenPower,
   );
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const pidPathResults = await searchStatic3Target(game, values);
+
+    setShowHiddenPower(values.filter_hidden_power.active);
 
     if (values.filter_shiny !== "Any" && values.usingAceForSid) {
       setTidForAceSid({

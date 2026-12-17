@@ -129,6 +129,63 @@ fn test_generate_wild3_cycle_method_5() {
 }
 
 #[test]
+fn test_generate_wild3_cycle_method_5_retail() {
+    let options = Wild3GeneratorOptions {
+        methods: vec![Gen3Method::Wild5],
+        consider_mgba_cycle_timing: false,
+        cycle_opts: Wild3GeneratorCycleOpts::Searching {
+            min_max_initial_cycle: (30_000, 70_000),
+            generate_even_if_impossible: false,
+            consider_rng_manipulated_lead_pid: true,
+        },
+        ..Default::default()
+    };
+
+    let result = generate_wild3(
+        Pokerng::with_advances(0, 4894),
+        &options,
+        &Wild3MapGameData::default(),
+    )
+    .mon_results;
+    let expected_result = vec![
+        Wild3GeneratorMonResult {
+            encounter_idx: Wild3EncounterIndex::Slot(EncounterSlot::Slot5),
+            pid: 1946911046,
+            ivs: Ivs::new(4, 29, 8, 25, 7, 14),
+            method: Gen3Method::Wild5,
+            cycle_range: Some(CycleRange::new(126606, 80, 20312)),
+            ..Default::default()
+        },
+        Wild3GeneratorMonResult {
+            encounter_idx: Wild3EncounterIndex::Slot(EncounterSlot::Slot5),
+            pid: 26625321,
+            ivs: Ivs::new(21, 2, 31, 1, 18, 19),
+            method: Gen3Method::Wild5,
+            cycle_range: Some(CycleRange::new(146918, 80, 7049)),
+            ..Default::default()
+        },
+        Wild3GeneratorMonResult {
+            encounter_idx: Wild3EncounterIndex::Slot(EncounterSlot::Slot5),
+            pid: 2210948146,
+            ivs: Ivs::new(13, 0, 19, 1, 12, 6),
+            method: Gen3Method::Wild5,
+            cycle_range: Some(CycleRange::new(154047, 80, 3057)),
+            ..Default::default()
+        },
+        Wild3GeneratorMonResult {
+            encounter_idx: Wild3EncounterIndex::Slot(EncounterSlot::Slot5),
+            pid: 2335347696,
+            ivs: Ivs::new(13, 12, 19, 0, 1, 29),
+            method: Gen3Method::Wild5,
+            cycle_range: Some(CycleRange::new(157104, 80, 7022)),
+            ..Default::default()
+        },
+    ];
+
+    assert_eq!(result, expected_result);
+}
+
+#[test]
 fn test_generate_wild3_cycle_methods_1_2_4() {
     let options = Wild3GeneratorOptions {
         methods: vec![Gen3Method::Wild1, Gen3Method::Wild2, Gen3Method::Wild4],

@@ -19,12 +19,12 @@ import {
 import { getWild3EmeraldGameData } from "./data/wild3GameData";
 import { gen3Leads, wild3Actions, isFishingAction } from "./utils";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import type { TargetSetup } from "./wild3TargetSetupInput";
 import { doesRockSmashSetupRequireWhiteFlute } from "./searchWild3Target";
 import {
-  getWild3InitialCycleDistribution,
+  getWild3InitialCycleDistributionForSetup,
   getDefaultWild3AudioInfluences,
-  type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
 
 export const simplifiedLeads = gen3Leads.filter(
@@ -106,6 +106,19 @@ export const getSimplifiedInitialValues = (): FormState => ({
   leadKeys: [...simplifiedLeadKeys],
 });
 
+const VERY_COMMON_POKEMONS: Species[] = [
+  "Wailmer",
+  "Zubat",
+  "Magikarp",
+  "Tentacool",
+  "Golbat",
+  "Wingull",
+  "Shuppet",
+  "Geodude",
+  "Pelipper",
+  "Graveler",
+] as const satisfies Species[];
+
 export const buildSimplifiedSearchOptions = (
   values: FormState,
 ): Wild3SearcherOptions => ({
@@ -114,7 +127,8 @@ export const buildSimplifiedSearchOptions = (
   sid: trainerIdSchema.parse(values.sid),
   initial_advances: 1000,
   max_advances: 10_000_000,
-  max_result_count: 100,
+  // Improve the performance for very common Pokemons
+  max_result_count: VERY_COMMON_POKEMONS.includes(values.species) ? 10 : 100,
   filter: pkmFilterFieldsToRustInput({
     ...getPkmFilterInitialValues(),
     filter_shiny: "AnyShiny",
@@ -147,19 +161,17 @@ export const buildSimplifiedSearchOptions = (
       consider_bike: false,
       consider_rng_manipulated_lead_pid: false,
       generate_even_if_impossible: false,
+      consider_mgba_cycle_timing: false,
     },
   },
   painting_opts: null,
   using_white_flute: true,
   considered_safari_pokeblocks: "None",
-  feebas_cycles: [0],
 });
 
 export type SelectedWildSetup = {
   targetSetup: TargetSetup;
   probability: number;
-  audioInfluences: Wild3AudioInfluences;
-  leadCycleSpeed: number;
 };
 
 type Candidate = SelectedWildSetup & { leadOrder: number };
@@ -196,24 +208,24 @@ export const searchSimplifiedWild = async (
       map.map_id,
       res.action,
     );
-    const distribution = getWild3InitialCycleDistribution(
-      map,
-      res.action,
-      audioInfluences,
-    );
-    if (distribution == null) {
+    const { initial_cycle_distr } = getWild3InitialCycleDistributionForSetup({
+      map: map.map_id,
+      action: res.action,
+      ...audioInfluences,
+      feebasCycles: null,
+      feebasVblankCount: null,
+    });
+    if (initial_cycle_distr == null) {
       continue;
     }
 
     const cycleData = await rngTools.calculate_cycle_data_for_specific_lead_spd(
       res.cycle_data_by_lead.post_cycle_range,
       leadCycleSpeed,
-      distribution,
+      initial_cycle_distr,
     );
     candidates.push({
       probability: cycleData.method_probability,
-      leadCycleSpeed,
-      audioInfluences,
       leadOrder: simplifiedLeads.findIndex(
         (lead) => JSON.stringify(lead) === JSON.stringify(res.lead),
       ),
@@ -222,7 +234,8 @@ export const searchSimplifiedWild = async (
         action: res.action,
         lead: res.lead,
         feebasState: res.feebas_state,
-        feebasCycles: res.feebas_cycles,
+        feebasVblankCount: null,
+        feebasCycle: null,
         roamerState: res.roamer_state,
         massOutbreakState: res.mass_outbreak_state,
         targetPaintingAdvs: { before: 0, after: res.advance },
@@ -232,6 +245,12 @@ export const searchSimplifiedWild = async (
           doesRockSmashSetupRequireWhiteFlute(res.seed, map.rock_smash_rate),
         safariPokeblock: null,
         aceSid: null,
+        cycleOptions: {
+          ...defaultWild3CycleOptions,
+          useAdvancedCycleOptions: true,
+          audioInfluences,
+          leadCycleSpeed,
+        },
       },
     });
   }

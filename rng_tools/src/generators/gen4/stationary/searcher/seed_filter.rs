@@ -1,4 +1,5 @@
-use super::opts::SearchStatic4Opts;
+use super::opts::{EncounterSlotLevel, SearchStatic4Opts};
+use crate::gen4::TimeOfDay;
 use crate::gen4::seed_time::SeedTime4Searcher;
 use crate::gen4::seed_time::roamers::{HgssRoamers, hgss_roamer_result};
 use crate::gen4::stationary::searcher::base_state::{BaseStatic4State, Static4State};
@@ -15,6 +16,7 @@ pub struct SeedFilters {
     pub max_delay: u32,
     pub force_second: Option<u32>,
     pub roamers: Option<HgssRoamers>,
+    pub encounter_slots: Vec<EncounterSlotLevel>,
 }
 
 impl SeedFilters {
@@ -38,7 +40,11 @@ impl SeedFilters {
             let mut seed = rng.seed();
 
             for advance in min_advance..=max_advance {
-                if let Some(seed_time) = seed_time_lookup.find(seed) {
+                let seed_time = seed_time_lookup
+                    .find(seed)
+                    .filter(|found| self.has_slot_at(state.encounter_slot, found.datetime.hour));
+
+                if let Some(seed_time) = seed_time {
                     let roamer_advances = self.roamer_advances(seed_time.seed);
                     let found_state = state.add_seedtime(advance, seed_time, roamer_advances);
                     results.push(found_state);
@@ -49,6 +55,14 @@ impl SeedFilters {
         }
 
         results
+    }
+
+    fn has_slot_at(&self, encounter_slot: u8, hour: u32) -> bool {
+        let time_of_day = TimeOfDay::from_hour(hour);
+
+        self.encounter_slots
+            .iter()
+            .any(|slot| slot.encounter_slot == encounter_slot && slot.is_at(time_of_day))
     }
 
     fn roamer_advances(&self, seed: u32) -> usize {
@@ -69,6 +83,7 @@ impl From<&SearchStatic4Opts> for SeedFilters {
             max_delay: opts.max_delay,
             force_second: opts.force_second,
             roamers: opts.roamers,
+            encounter_slots: opts.encounter_slots.clone(),
         }
     }
 }

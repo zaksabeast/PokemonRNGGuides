@@ -9,6 +9,7 @@ import type {
   Species,
   Static4Method,
 } from "~/rngTools";
+import type { Location } from "~/rngToolsUi/gen4/encounters/wild/locations";
 import type { MinMaxStats } from "~/types";
 import type { Gen4GameVersion } from "~/types/games";
 import { gen4SetupAtom, type Gen4Setup } from "./setup";
@@ -26,6 +27,7 @@ export type Static4Target = {
   level: number;
   species: Species;
   form?: number;
+  location?: Location;
   advanceOffset: number;
   minMaxStats: MinMaxStats;
   isFixedGender: boolean;
@@ -49,11 +51,12 @@ export type Gen4Target = {
   lcrngAdvance: number | null;
   mtAdvance: number | null;
   roamerAdvances: number;
-  coinFlipCount: number;
+  consumedMtAdvanceCount: number;
+  friendshipCheckerPartySize: number | null;
   details: Gen4TargetDetails | null;
 };
 
-type Gen4TargetInput = Pick<Gen4Target, "seedTime"> &
+export type Gen4TargetInput = Pick<Gen4Target, "seedTime"> &
   Partial<Omit<Gen4Target, "id" | "searchedFor" | "seedTime">>;
 
 const getGen4SearchKey = (setup: Gen4Setup): Gen4SearchKey => ({
@@ -68,7 +71,8 @@ const createGen4Target = (
   lcrngAdvance: null,
   mtAdvance: null,
   roamerAdvances: 0,
-  coinFlipCount: 0,
+  consumedMtAdvanceCount: 0,
+  friendshipCheckerPartySize: null,
   details: null,
   ...input,
   id: uniqueId(),
@@ -101,7 +105,7 @@ export const selectGen4AdvanceAtom = atom(
       return;
     }
 
-    set(targetAtom, { ...target, ...advance, id: uniqueId() });
+    set(targetAtom, { ...target, ...advance });
   },
 );
 

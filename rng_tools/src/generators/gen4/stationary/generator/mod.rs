@@ -63,6 +63,9 @@ fn generate_static4_state(opts: &Gen4StaticOpts, rng: &mut Pokerng) -> Gen4Stati
         Static4Method::HgssK => {
             generate_static4::<HgssLogic, SetLevel, NormalMethodJK, StaticEncounter>(rng, opts)
         }
+        Static4Method::ShinyHgssK => {
+            generate_static4::<HgssLogic, SetLevel, ShinyMethodJK, StaticEncounter>(rng, opts)
+        }
         Static4Method::Honey => {
             generate_static4::<DpptLogic, HoneyLevel, NormalMethodJK, StaticEncounter>(rng, opts)
         }
@@ -685,6 +688,143 @@ mod test {
                 CHATOT_AND_ELM,
                 "test_data/methodk/cute_charm_genderless.txt"
             );
+            assert_list_eq!(results, expected);
+        }
+    }
+
+    mod method_shiny_k {
+        use super::*;
+        use crate::ivs;
+
+        #[test]
+        fn no_lead() {
+            let opts = Gen4StaticOpts {
+                tid: 12345,
+                sid: 54321,
+                initial_advances: 0,
+                max_advances: 3,
+                offset: 0,
+                filter: PkmFilter::new_allow_all(),
+                filter_level: None,
+                filter_characteristic: None,
+                method: Static4Method::ShinyHgssK,
+                species: Species::Gyarados,
+                lead: LeadAbility::None,
+                seed: 0x55555555,
+                encounter_min_level: 30,
+                encounter_max_level: 30,
+            };
+            let results = generate_static4_states(&opts);
+            let expected = [
+                Gen4StaticPokemon {
+                    advance: 0,
+                    pid: 226879883,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::Second,
+                    gender: Gender::Male,
+                    ivs: ivs!(10 / 9 / 0 / 15 / 4 / 26),
+                    nature: Nature::Impish,
+                    characteristic: Characteristic::AlertToSounds,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+                Gen4StaticPokemon {
+                    advance: 1,
+                    pid: 2429121733,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::Second,
+                    gender: Gender::Male,
+                    ivs: ivs!(26 / 15 / 4 / 21 / 16 / 22),
+                    nature: Nature::Impish,
+                    characteristic: Characteristic::TakesPlentyOfSiestas,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+                Gen4StaticPokemon {
+                    advance: 2,
+                    pid: 3731765857,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::Second,
+                    gender: Gender::Female,
+                    ivs: ivs!(22 / 21 / 16 / 21 / 6 / 25),
+                    nature: Nature::Relaxed,
+                    characteristic: Characteristic::LikesToRun,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+                Gen4StaticPokemon {
+                    advance: 3,
+                    pid: 4181466422,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::First,
+                    gender: Gender::Female,
+                    ivs: ivs!(25 / 21 / 6 / 26 / 21 / 2),
+                    nature: Nature::Sassy,
+                    characteristic: Characteristic::Mischievous,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+            ];
+            assert_list_eq!(results, expected);
+        }
+
+        #[test]
+        fn cute_charm_female() {
+            let opts = Gen4StaticOpts {
+                tid: 12345,
+                sid: 54321,
+                initial_advances: 5,
+                max_advances: 2,
+                offset: 0,
+                filter: PkmFilter::new_allow_all(),
+                filter_level: None,
+                filter_characteristic: None,
+                method: Static4Method::ShinyHgssK,
+                species: Species::Gyarados,
+                lead: LeadAbility::CutecharmF,
+                seed: 0x55555555,
+                encounter_min_level: 30,
+                encounter_max_level: 30,
+            };
+            let results = generate_static4_states(&opts);
+            let expected = [
+                Gen4StaticPokemon {
+                    advance: 5,
+                    pid: 1202299811,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::Second,
+                    gender: Gender::Male,
+                    ivs: ivs!(28 / 9 / 10 / 21 / 14 / 21),
+                    nature: Nature::Hasty,
+                    characteristic: Characteristic::ScattersThingsOften,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+                Gen4StaticPokemon {
+                    advance: 6,
+                    pid: 3050983889,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::Second,
+                    gender: Gender::Male,
+                    ivs: ivs!(21 / 21 / 14 / 2 / 27 / 13),
+                    nature: Nature::Naive,
+                    characteristic: Characteristic::StronglyDefiant,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+                Gen4StaticPokemon {
+                    advance: 7,
+                    pid: 1289791722,
+                    shiny: ShinyType::StarShiny,
+                    ability: AbilityType::First,
+                    gender: Gender::Male,
+                    ivs: ivs!(13 / 2 / 27 / 17 / 1 / 4),
+                    nature: Nature::Sassy,
+                    characteristic: Characteristic::HighlyPersistent,
+                    level: 30,
+                    encounter_slot: 0,
+                },
+            ];
             assert_list_eq!(results, expected);
         }
     }

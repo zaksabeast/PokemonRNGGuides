@@ -1,6 +1,7 @@
 mod calc_level;
 mod chatter;
 mod egg;
+mod friendship_checker;
 mod game;
 mod game_logic;
 mod honey_tree;
@@ -11,9 +12,11 @@ pub mod seed_time;
 mod stationary;
 mod step_calculator;
 mod swarm;
+mod time_of_day;
 mod voltorb_flip;
 
 pub use egg::*;
+pub use friendship_checker::*;
 pub use game::*;
 pub use honey_tree::*;
 pub use id::*;
@@ -21,4 +24,5 @@ pub use lottery::*;
 pub use pokeradar::*;
 pub use stationary::*;
 pub use swarm::*;
+pub use time_of_day::*;
 pub use voltorb_flip::*;

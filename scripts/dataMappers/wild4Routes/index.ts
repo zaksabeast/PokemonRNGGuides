@@ -69,10 +69,10 @@ type Encounter = {
 
 const mapSpecies = (forms: (number | undefined)[], species: string): string => {
   return match({ species, shellosForm: forms[0], gastrodonForm: forms[1] })
-    .with({ species: "Shellos", shellosForm: 1 }, () => "Shellos_East")
-    .with({ species: "Shellos" }, () => "Shellos_West")
-    .with({ species: "Gastrodon", gastrodonForm: 1 }, () => "Gastrodon_East")
-    .with({ species: "Gastrodon" }, () => "Gastrodon_West")
+    .with({ species: "Shellos", shellosForm: 0 }, () => "Shellos_West")
+    .with({ species: "Shellos" }, () => "Shellos_East")
+    .with({ species: "Gastrodon", gastrodonForm: 0 }, () => "Gastrodon_West")
+    .with({ species: "Gastrodon" }, () => "Gastrodon_East")
     .with({ species: "Nidoran♂" }, () => "NidoranM")
     .with({ species: "Nidoran♀" }, () => "NidoranF")
     .with({ species: "Farfetch’d" }, () => "FarfetchD")

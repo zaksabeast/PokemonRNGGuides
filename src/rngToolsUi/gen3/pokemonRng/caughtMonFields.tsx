@@ -8,6 +8,7 @@ import {
   NatureField,
   OutlinedButton,
   StatRadioFields,
+  SwitchField,
 } from "~/components/form";
 import { getGenderFilterOptions } from "~/types";
 import { Species } from "~/rngTools";
@@ -28,6 +29,8 @@ type CaughtMonFieldsProps = {
   rareCandy: number;
   setRareCandyCount: (count: number) => void;
   children?: React.ReactNode;
+  showAdvancedFields?: boolean;
+  setShowAdvancedFields?: (show: boolean) => void;
 };
 
 export const CaughtMonFields = ({
@@ -36,6 +39,8 @@ export const CaughtMonFields = ({
   rareCandy,
   setRareCandyCount,
   children,
+  showAdvancedFields = true,
+  setShowAdvancedFields,
 }: CaughtMonFieldsProps) => {
   const genderOptions = getGenderFilterOptions(species, false).flatMap(
     (option) =>
@@ -48,47 +53,58 @@ export const CaughtMonFields = ({
     <>
       <FormSection title="Caught Pokémon">
         {children}
-        <FormRadioField<FormState>
-          name="gender"
-          label="Gender"
-          cellSize="word"
-          options={genderOptions}
-        />
+        {(setShowAdvancedFields == null || genderOptions.length > 1) && (
+          <FormRadioField<FormState>
+            name="gender"
+            label="Gender"
+            cellSize="word"
+            options={[{ label: "Any", value: null }, ...genderOptions]}
+          />
+        )}
         <AbilityFilterField<FormState>
           name="ability"
           species={species}
-          permitAny={false}
+          permitAny
           displayHiddenAbility={false}
           mergeFirstSecondIfSameAbility
         />
         <NatureField<FormState> name="nature" />
+        {setShowAdvancedFields != null && (
+          <SwitchField
+            label="Display advanced distinguishing fields"
+            value={showAdvancedFields}
+            onChange={setShowAdvancedFields}
+          />
+        )}
       </FormSection>
 
       <FormSection title="Stats">
         <StatRadioFields<FormState> minMaxStats={minMaxStats} />
-        <RareCandyRow>
-          <FormNumberField<FormState>
-            name="rareCandy"
-            label="Rare Candy"
-            numType="decimal"
-          />
-          <OutlinedButton
-            trackerId="calib_set_rare_candy_to_1"
-            onClick={() => {
-              setRareCandyCount(1);
-            }}
-          >
-            =1
-          </OutlinedButton>
-          <OutlinedButton
-            trackerId="calib_add_rare_candy"
-            onClick={() => {
-              setRareCandyCount(Math.min(rareCandy + 1, 99));
-            }}
-          >
-            +1
-          </OutlinedButton>
-        </RareCandyRow>
+        {showAdvancedFields && (
+          <RareCandyRow>
+            <FormNumberField<FormState>
+              name="rareCandy"
+              label="Rare Candy"
+              numType="decimal"
+            />
+            <OutlinedButton
+              trackerId="calib_set_rare_candy_to_1"
+              onClick={() => {
+                setRareCandyCount(1);
+              }}
+            >
+              =1
+            </OutlinedButton>
+            <OutlinedButton
+              trackerId="calib_add_rare_candy"
+              onClick={() => {
+                setRareCandyCount(Math.min(rareCandy + 1, 99));
+              }}
+            >
+              +1
+            </OutlinedButton>
+          </RareCandyRow>
+        )}
       </FormSection>
     </>
   );

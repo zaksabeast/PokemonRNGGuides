@@ -9,8 +9,6 @@ use crate::{Ivs, Nature};
 pub fn get_method1_states(
     _lead: Static4LeadInput,
     species: Species,
-    min_level: u8,
-    _max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
@@ -29,7 +27,6 @@ pub fn get_method1_states(
         origin_seed,
         species,
         nature,
-        min_level,
         pid,
         tid,
         sid,

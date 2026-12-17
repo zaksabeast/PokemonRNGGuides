@@ -1,20 +1,14 @@
 use crate::gen4::LeadAbility;
-use crate::gen4::calc_level::LevelCalculator;
 use crate::gen4::game_logic::GameSpecificLogic;
-use crate::gen4::stationary::generator::encounter_strategy::EncounterStrategy;
+use crate::gen4::stationary::generator::encounter_strategy::ReversedEncounterStrategy;
 use crate::gen4::stationary::searcher::base_state::BaseStatic4State;
 use crate::rng::Rng;
-use crate::rng::lcrng::{Pokerng, PokerngR};
+use crate::rng::lcrng::Pokerng;
 use crate::{Ivs, Nature, Species};
 
-struct MethodJKNoPidLeadStateIterator<
-    Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
-    Encounter: EncounterStrategy,
-> {
+struct MethodJKNoPidLeadStateIterator<Game: GameSpecificLogic, Encounter: ReversedEncounterStrategy>
+{
     species: Species,
-    min_level: u8,
-    max_level: u8,
     pressure: bool,
     tid: u16,
     sid: u16,
@@ -30,24 +24,13 @@ struct MethodJKNoPidLeadStateIterator<
     finished: bool,
 
     _phantom_game: std::marker::PhantomData<Game>,
-    _phantom_level: std::marker::PhantomData<LevelCalc>,
     _phantom_encounter: std::marker::PhantomData<Encounter>,
 }
 
-impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: EncounterStrategy>
-    MethodJKNoPidLeadStateIterator<Game, LevelCalc, Encounter>
+impl<Game: GameSpecificLogic, Encounter: ReversedEncounterStrategy>
+    MethodJKNoPidLeadStateIterator<Game, Encounter>
 {
-    #[allow(clippy::too_many_arguments)]
-    fn new(
-        species: Species,
-        min_level: u8,
-        max_level: u8,
-        tid: u16,
-        sid: u16,
-        ivs: Ivs,
-        seed: u32,
-        pressure: bool,
-    ) -> Self {
+    fn new(species: Species, tid: u16, sid: u16, ivs: Ivs, seed: u32, pressure: bool) -> Self {
         let mut rng = Pokerng::new(seed).reverse();
 
         let pidh = rng.rand::<u16>() as u32;
@@ -73,19 +56,16 @@ impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: E
             full_seed,
             next_rng,
             next_rng_2,
-            min_level,
-            max_level,
             pressure,
             finished: false,
             _phantom_game: std::marker::PhantomData,
-            _phantom_level: std::marker::PhantomData,
             _phantom_encounter: std::marker::PhantomData,
         }
     }
 }
 
-impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: EncounterStrategy>
-    Iterator for MethodJKNoPidLeadStateIterator<Game, LevelCalc, Encounter>
+impl<Game: GameSpecificLogic, Encounter: ReversedEncounterStrategy> Iterator
+    for MethodJKNoPidLeadStateIterator<Game, Encounter>
 {
     type Item = BaseStatic4State;
 
@@ -97,14 +77,8 @@ impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: E
 
             if Game::max(self.next_rng, 25) == self.nature_rand {
                 let mut seed_rng = Pokerng::new(self.full_seed).reverse();
-                let level = LevelCalc::calc_level(
-                    &mut seed_rng,
-                    self.min_level,
-                    self.max_level,
-                    self.pressure,
-                );
-
-                let encounter_slot = Encounter::generate_encounter_slot_reverse(&mut seed_rng);
+                let encounter_slot =
+                    Encounter::generate_encounter_slot_reverse(&mut seed_rng, self.pressure);
 
                 let origin_seed = seed_rng.rand::<u32>();
 
@@ -112,7 +86,6 @@ impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: E
                     origin_seed,
                     self.species,
                     self.nature,
-                    level,
                     self.pid,
                     self.tid,
                     self.sid,
@@ -150,22 +123,13 @@ impl<Game: GameSpecificLogic, LevelCalc: LevelCalculator<PokerngR>, Encounter: E
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-pub fn get_methodjk_no_lead_state<
-    Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
-    Encounter: EncounterStrategy,
->(
+pub fn get_methodjk_no_lead_state<Game: GameSpecificLogic, Encounter: ReversedEncounterStrategy>(
     species: Species,
-    min_level: u8,
-    max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
     seed: u32,
     pressure: bool,
 ) -> impl Iterator<Item = BaseStatic4State> {
-    MethodJKNoPidLeadStateIterator::<Game, LevelCalc, Encounter>::new(
-        species, min_level, max_level, tid, sid, ivs, seed, pressure,
-    )
+    MethodJKNoPidLeadStateIterator::<Game, Encounter>::new(species, tid, sid, ivs, seed, pressure)
 }

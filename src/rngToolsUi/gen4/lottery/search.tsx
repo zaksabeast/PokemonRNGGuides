@@ -1,3 +1,4 @@
+import React from "react";
 import {
   type SearchLottery4Opts,
   type SearchLottery4Res,
@@ -19,7 +20,17 @@ import { uniqueId } from "lodash-es";
 import { chunkRange } from "~/utils/chunkRange";
 import { RustOption } from "~/types/utils";
 import { useAtomValue, useSetAtom } from "jotai";
-import { gen4SetupAtom } from "../shared/state/setup";
+import { match } from "ts-pattern";
+import {
+  gen4SeedPoketchAppAtom,
+  gen4SetupAtom,
+  type Gen4SeedPoketchApp,
+} from "../shared/state/setup";
+import { getMtAdvancesUsedByOpens } from "../shared/friendshipChecker/progress";
+import {
+  partyFieldsSchema,
+  partySizeOptions,
+} from "../shared/friendshipChecker/partyForm";
 import { selectGen4TargetAtom } from "../shared/state/target";
 import { useCurrentStep } from "~/components/stepper/state";
 import { formatHex } from "~/utils/formatHex";
@@ -38,6 +49,7 @@ const Validator = z.object({
   tid: z.number().int().min(0).max(65535),
   min_mt_advance: z.number(),
   max_mt_advance: z.number(),
+  party_size: partyFieldsSchema.shape.partySize,
   prize_filter: z
     .enum([
       "MasterBall",
@@ -59,12 +71,71 @@ const initialValues: FormState = {
   tid: 0,
   min_mt_advance: 20,
   max_mt_advance: 30,
+  party_size: 1,
   prize_filter: null,
+};
+
+type MtAdvanceRange = Pick<FormState, "min_mt_advance" | "max_mt_advance">;
+
+const getMtAdvanceRange = (
+  seedPoketchApp: Gen4SeedPoketchApp,
+  { min_mt_advance, max_mt_advance, party_size }: FormState,
+): MtAdvanceRange => {
+  return match(seedPoketchApp)
+    .with("coinFlip", () => ({ min_mt_advance, max_mt_advance }))
+    .with("friendshipChecker", () => {
+      const mtAdvance = getMtAdvancesUsedByOpens(party_size);
+
+      return { min_mt_advance: mtAdvance, max_mt_advance: mtAdvance };
+    })
+    .exhaustive();
+};
+
+const getFriendshipCheckerPartySize = (
+  seedPoketchApp: Gen4SeedPoketchApp,
+  { party_size }: FormState,
+): number | null => {
+  return match(seedPoketchApp)
+    .with("coinFlip", () => null)
+    .with("friendshipChecker", () => party_size)
+    .exhaustive();
+};
+
+const MtAdvanceFields = () => {
+  const t = useActiveRouteTranslations();
+
+  return (
+    <FieldRow>
+      <FormNumberField<FormState>
+        name="min_mt_advance"
+        label={t["Min Advance"]}
+        numType="decimal"
+      />
+      <FormNumberField<FormState>
+        name="max_mt_advance"
+        label={t["Max Advance"]}
+        numType="decimal"
+      />
+    </FieldRow>
+  );
+};
+
+const PartySizeField = () => {
+  const t = useActiveRouteTranslations();
+
+  return (
+    <FormSelectField<FormState>
+      name="party_size"
+      label={t["Party size (no Eggs)"]}
+      options={partySizeOptions}
+    />
+  );
 };
 
 const Fields = () => {
   const t = useActiveRouteTranslations();
   const { game } = useAtomValue(gen4SetupAtom);
+  const seedPoketchApp = useAtomValue(gen4SeedPoketchAppAtom);
   const isDp = game === "Diamond" || game === "Pearl";
 
   return (
@@ -109,18 +180,10 @@ const Fields = () => {
             numType="decimal"
           />
         </FieldRow>
-        <FieldRow>
-          <FormNumberField<FormState>
-            name="min_mt_advance"
-            label={t["Min Advance"]}
-            numType="decimal"
-          />
-          <FormNumberField<FormState>
-            name="max_mt_advance"
-            label={t["Max Advance"]}
-            numType="decimal"
-          />
-        </FieldRow>
+        {match(seedPoketchApp)
+          .with("coinFlip", () => <MtAdvanceFields />)
+          .with("friendshipChecker", () => <PartySizeField />)
+          .exhaustive()}
       </FormSection>
     </>
   );
@@ -139,6 +202,12 @@ export const Lottery4Searcher = () => {
   const [, setCurrentStep] = useCurrentStep();
   const selectTarget = useSetAtom(selectGen4TargetAtom);
   const { game } = useAtomValue(gen4SetupAtom);
+  const seedPoketchApp = useAtomValue(gen4SeedPoketchAppAtom);
+
+  const [searchedPartySize, setSearchedPartySize] = React.useState<
+    number | null
+  >(null);
+
   const {
     run: searchLottery4,
     data: results,
@@ -162,6 +231,7 @@ export const Lottery4Searcher = () => {
             selectTarget({
               seedTime: target.seed_time,
               mtAdvance: target.mt_advance,
+              friendshipCheckerPartySize: searchedPartySize,
             });
             setCurrentStep((step) => step + 1);
           }}
@@ -196,10 +266,14 @@ export const Lottery4Searcher = () => {
   ];
 
   const onSubmit: ToolFormSubmit<FormState> = async (opts) => {
+    setSearchedPartySize(getFriendshipCheckerPartySize(seedPoketchApp, opts));
+
+    const mtAdvanceRange = getMtAdvanceRange(seedPoketchApp, opts);
     const chunked = chunkRange([opts.min_delay, opts.max_delay], 100);
     const chunksOpts = chunked.map(
       ([min_delay, max_delay]): RustOption<SearchLottery4Opts> => ({
         ...opts,
+        ...mtAdvanceRange,
         game,
         force_seconds: null,
         min_delay,

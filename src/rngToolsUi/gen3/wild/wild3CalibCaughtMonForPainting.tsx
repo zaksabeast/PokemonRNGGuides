@@ -6,6 +6,7 @@ import { formatLargeInteger } from "~/utils/formatLargeInteger";
 import { createAllStats0 } from "~/types";
 import { Nature, rngTools, Species } from "~/rngTools";
 import type { TargetSetup } from "./wild3TargetSetupInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import clamp from "lodash-es/clamp";
 import { Tooltip } from "antd";
 import { getGen3IvRating } from "../ivRater";
@@ -48,7 +49,9 @@ const createTargetSetupAtVictoryRoad = (targetPaintingAdvs: {
     requiresWhiteFlute: false, // Unused
     safariPokeblock: null,
     aceSid: null, // Unused
-    feebasCycles: 0, // Unused
+    feebasVblankCount: null,
+    feebasCycle: null,
+    cycleOptions: { ...defaultWild3CycleOptions, leadCycleSpeed: 0 },
   };
 };
 
@@ -61,6 +64,7 @@ const searchCaughtMon = async (values: FormState, targetSetup: TargetSetup) => {
   const opts = await createWild3SearcherOptions(
     values,
     targetSetup,
+    null,
     leadCycleSpeed,
     defaultAudioInfluences,
   );
@@ -123,6 +127,7 @@ const searchCaughtMon = async (values: FormState, targetSetup: TargetSetup) => {
             adv_after_painting: targetSetup.targetPaintingAdvs.after,
           },
           method: result.method,
+          feebas_vblank_count: result.feebas_vblank_count,
           score,
           probabilityHitMethodsAtAdvance,
           distanceFromTargetAfter,

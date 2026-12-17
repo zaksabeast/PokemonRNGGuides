@@ -44,8 +44,13 @@ const StyledH3 = styled(Title)(({ theme }) => ({
   },
 }));
 
-const H3 = (props: Omit<React.ComponentProps<typeof StyledH3>, "level">) => (
-  <StyledH3 {...props} level={3} />
+type H3Props = Omit<React.ComponentProps<typeof StyledH3>, "level"> & {
+  level?: 2 | 3;
+};
+
+/** Renders at heading level 3 unless `level` keeps the page outline from skipping a level. */
+const H3 = ({ level = 3, ...props }: H3Props) => (
+  <StyledH3 {...props} level={level} />
 );
 
 const Body = styled(Text)(({ theme }) => ({
@@ -100,6 +105,13 @@ const Label = styled(Text)(({ theme }) => ({
   },
 }));
 
+const PrimaryLabel = styled(Text)(({ theme }) => ({
+  "&&": {
+    ...theme.typography.titleSmall,
+    color: theme.token.colorPrimary,
+  },
+}));
+
 type TypographyComponent = typeof _Typography & {
   Title: typeof Title;
   Text: typeof Text;
@@ -112,6 +124,7 @@ type TypographyComponent = typeof _Typography & {
   ItemTitle: typeof ItemTitle;
   Meta: typeof Meta;
   Label: typeof Label;
+  PrimaryLabel: typeof PrimaryLabel;
 };
 
 export const Typography = _Typography as TypographyComponent;
@@ -126,3 +139,4 @@ Typography.SectionHeading = SectionHeading;
 Typography.ItemTitle = ItemTitle;
 Typography.Meta = Meta;
 Typography.Label = Label;
+Typography.PrimaryLabel = PrimaryLabel;

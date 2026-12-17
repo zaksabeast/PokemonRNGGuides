@@ -82,7 +82,7 @@ const playBuffer = (
   src.start();
 
   // Cap play time in seconds
-  src.stop(ctx.currentTime + 0.5);
+  src.stop(ctx.currentTime + 2.0);
 
   return src;
 };
@@ -258,6 +258,7 @@ const ChatterFilterButtons = ({
         value={pitches.join("")}
         placeholder="LMH"
         onChange={(value) => setPitches(value.split("").filter(isMiniPitch))}
+        onClear={() => setPitches([])}
       />
     </FormSection>
   );

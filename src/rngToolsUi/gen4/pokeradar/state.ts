@@ -1,8 +1,14 @@
 import { atom } from "jotai";
-import type { BattleResult, LeadAbility, Species } from "~/rngTools";
+import type {
+  BattleResult,
+  EncounterSlotLevel,
+  LeadAbility,
+  Species,
+} from "~/rngTools";
 
 export type SelectedShinyPatch = {
   seed: number;
+  hour: number;
   advance: number;
   spreadAdvance: number;
   chainCount: number;
@@ -12,7 +18,7 @@ export type SelectedShinyPatch = {
   lead: LeadAbility;
   species: Species;
   level: number;
-  encounterSlots: number[];
+  encounterSlots: EncounterSlotLevel[];
 };
 
 export const selectedShinyPatchAtom = atom<SelectedShinyPatch | null>(null);

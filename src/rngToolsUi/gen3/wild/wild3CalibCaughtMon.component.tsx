@@ -1,9 +1,9 @@
-import { getGen3SpeciesOptions } from "~/components/form/pokemon/speciesOptions";
+import { getGen3Species } from "~/components/form/pokemon/speciesOptions";
+import { FormSpeciesField } from "~/components/form/pokemon/speciesField";
 import React from "react";
 import {
   FormRadioField,
   FormSection,
-  FormSelectField,
   ToolForm,
   type ToolFormSubmit,
 } from "~/components/form";
@@ -11,7 +11,6 @@ import { defaultMinMaxStats, MinMaxStats } from "~/types/stat";
 import { toOptions } from "~/utils/options";
 import { Gen3Method, Nature, rngTools, Species } from "~/rngTools";
 import type { TargetSetup } from "./wild3TargetSetupInput";
-import type { Wild3AudioInfluences } from "./wild3AudioInfluences";
 import { getStatRange } from "~/types/statRange";
 import uniq from "lodash-es/uniq";
 import clamp from "lodash-es/clamp";
@@ -36,8 +35,12 @@ import { gen3Methods } from "~/types";
 export const Fields = ({
   targetSetup,
   onRareCandyChange,
+  showAdvancedFields,
+  setShowAdvancedFields,
 }: {
   targetSetup: TargetSetup;
+  showAdvancedFields?: boolean;
+  setShowAdvancedFields?: (show: boolean) => void;
   onRareCandyChange: (
     species: Species,
     lvl: number,
@@ -96,10 +99,10 @@ export const Fields = ({
 
   // A select, since a map can have more species than fit a radio's single row
   const speciesField = (
-    <FormSelectField<FormState>
+    <FormSpeciesField<FormState>
       name="wildSpecies"
       label="Species"
-      options={getGen3SpeciesOptions().byFilteredName(speciesList)}
+      species={getGen3Species().byFilteredName(speciesList)}
     />
   );
 
@@ -118,6 +121,8 @@ export const Fields = ({
   return (
     <>
       <CaughtMonFields
+        showAdvancedFields={showAdvancedFields}
+        setShowAdvancedFields={setShowAdvancedFields}
         species={selectedSpecies}
         minMaxStats={minMaxStats}
         rareCandy={rareCandy}
@@ -137,17 +142,13 @@ export const Fields = ({
   );
 };
 
-const searchCaughtMon = async (
-  values: FormState,
-  targetSetup: TargetSetup,
-  leadCycleSpeed: number,
-  audioInfluences: Wild3AudioInfluences,
-) => {
+const searchCaughtMon = async (values: FormState, targetSetup: TargetSetup) => {
   const opts = await createWild3SearcherOptions(
     values,
     targetSetup,
-    leadCycleSpeed,
-    audioInfluences,
+    targetSetup.feebasCycle,
+    targetSetup.cycleOptions.leadCycleSpeed,
+    targetSetup.cycleOptions.audioInfluences,
   );
   if (opts == null) {
     return [];
@@ -201,7 +202,6 @@ const searchCaughtMon = async (
 
 type Props = {
   targetSetup: TargetSetup;
-  audioInfluences: Wild3AudioInfluences;
   setLatestHitAdv?: (
     hitAdv: {
       frame_before_painting: number;
@@ -209,29 +209,25 @@ type Props = {
     },
     hitMethod: Gen3Method,
   ) => void;
-  leadCycleSpeed: number;
 };
 
 export const Wild3CalibCaughtMon = ({
   targetSetup,
-  audioInfluences,
-  leadCycleSpeed,
   setLatestHitAdv,
 }: Props) => {
+  const wildInitialValues: FormState = {
+    ...initialValues,
+    gender: null,
+    ability: null,
+  };
   const [lastRareCandyValue, setLastRareCandyValue] = React.useState(1);
   const [results, setResults] = React.useState<CaughtMonResult[]>([]);
+  const [showAdvancedFields, setShowAdvancedFields] = React.useState(false);
   const { targetMethod, targetPaintingAdvs } = targetSetup;
   const usingPaintingReseeding = targetSetup.targetPaintingAdvs.before > 0;
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
-    setResults(
-      await searchCaughtMon(
-        values,
-        targetSetup,
-        leadCycleSpeed,
-        audioInfluences,
-      ),
-    );
+    setResults(await searchCaughtMon(values, targetSetup));
   };
 
   const onRemove = (values: CaughtMonResult) => {
@@ -256,6 +252,7 @@ export const Wild3CalibCaughtMon = ({
     lastRareCandyValue,
     onRemove,
     onUpdateCalib,
+    showAdvancedFields,
   );
 
   const onRareCandyChange = async (
@@ -279,14 +276,19 @@ export const Wild3CalibCaughtMon = ({
       formContainerId="generate-wild3-caught"
       columns={columns}
       results={results}
-      initialValues={initialValues}
+      initialValues={wildInitialValues}
       validationSchema={validator}
       onSubmit={onSubmit}
       submitTrackerId="generate_wild3_caught"
       submitButtonLabel="Find caught Pokémon"
       rowKey="uid"
     >
-      <Fields targetSetup={targetSetup} onRareCandyChange={onRareCandyChange} />
+      <Fields
+        targetSetup={targetSetup}
+        onRareCandyChange={onRareCandyChange}
+        showAdvancedFields={showAdvancedFields}
+        setShowAdvancedFields={setShowAdvancedFields}
+      />
     </ToolForm>
   );
 };

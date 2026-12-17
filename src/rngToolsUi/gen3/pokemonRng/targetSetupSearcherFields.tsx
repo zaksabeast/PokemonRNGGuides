@@ -137,11 +137,11 @@ export const PaintingSetupFilterFields = ({
   );
 };
 
-const tidSidNotApplicableTooltip = (title: string) => ({
-  title,
+const tidSidNotApplicableTooltip = {
+  title: "TID/SID",
   description:
     "The only impact of TID/SID is shininess and the target Pokemon is not shiny.",
-});
+};
 
 type TidSidSetupFilterFieldsProps = {
   game: Static3Game;
@@ -159,15 +159,9 @@ export const TidSidSetupFilterFields = ({
       <FormSummary
         rows={[
           {
-            label: "TID",
+            label: "TID/SID",
             value: "N/A",
-            tooltip: tidSidNotApplicableTooltip("TID"),
-          },
-          {
-            label: "SID",
-            value: "N/A",
-            tooltip: tidSidNotApplicableTooltip("SID"),
-            show: !usingAceForSid,
+            tooltip: tidSidNotApplicableTooltip,
           },
         ]}
       />

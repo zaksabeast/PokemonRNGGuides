@@ -75,10 +75,14 @@ export const PokeRadar4ChainStarter: React.FC<PokeRadar4ChainStarterProps> = ({
   } | null>(null);
   const results = generated?.target === target ? generated.results : [];
 
+  const slotsKey = target?.encounterSlots
+    .map((slot) => slot.encounter_slot)
+    .join(",");
+
   const targetKey =
     target == null
       ? "none"
-      : `${target.seed}-${target.species}-${target.encounterSlots.join(",")}-${target.advance}`;
+      : `${target.seed}-${target.species}-${slotsKey}-${target.advance}`;
 
   const canGenerate = target != null;
 
@@ -89,6 +93,7 @@ export const PokeRadar4ChainStarter: React.FC<PokeRadar4ChainStarterProps> = ({
 
     const {
       seed,
+      hour,
       tid,
       sid,
       lead,
@@ -114,8 +119,13 @@ export const PokeRadar4ChainStarter: React.FC<PokeRadar4ChainStarterProps> = ({
       filter_characteristic: null,
     });
 
+    const timeOfDay = await rngTools.get_time_of_day(hour);
+    const activeSlots = encounterSlots
+      .filter((slot) => slot.time_of_day === timeOfDay)
+      .map((slot) => slot.encounter_slot);
+
     const mappedResults = pkmList
-      .filter((pkm) => encounterSlots.includes(pkm.encounter_slot))
+      .filter((pkm) => activeSlots.includes(pkm.encounter_slot))
       .map(
         (pkm): Result => ({
           id: `${pkm.advance}`,

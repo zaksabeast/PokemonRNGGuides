@@ -5,7 +5,7 @@ import {
   Wild3SearcherResultMon,
   Wild3SearcherCycleData,
 } from "~/rngTools";
-import { Flex, Icon, Link, ResultColumn } from "~/components";
+import { Flex, Icon, ResultColumn } from "~/components";
 import { ToolForm, type ToolFormSubmit } from "~/components/form";
 import { formatProbability } from "~/utils/formatProbability";
 import React from "react";
@@ -28,19 +28,17 @@ import { Wild3SetupFilter } from "./wild3SetupFilter.component";
 import { Wild3ResultSetupInfos } from "./wild3ResultSetupInfos";
 import { TargetSetup } from "./wild3TargetSetupInput";
 import { Pokeblock, wild3SafariPokeblockSearchOpt } from "~/types/pokeblock";
-import { Wild3LeadCycleSpeedSelectorWithBtn } from "./wild3LeadCycleSpeedSelector";
-import {
-  defaultAudioInfluences,
-  type Wild3AudioInfluences,
-} from "./wild3AudioInfluences";
+import { type Wild3AudioInfluences } from "./wild3AudioInfluences";
 import {
   targetSetupSearcherSchema,
   getTargetSetupSearcherInitialValues,
   getTargetResultColumns,
 } from "../pokemonRng/targetSetupSearcher";
-import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
+import { getLevelRangeForSpecies } from "./wild3TargetMon";
+import { getWild3EmeraldGameData } from "./data/wild3GameData";
+import { likelihoodLabel } from "../pokemonRng/labels";
 
-const Validator = z
+export const Validator = z
   .object({
     maps: z.array(z.string()).min(1),
     recommendedSetups: z.boolean(),
@@ -76,7 +74,46 @@ const Validator = z
       message: "Select at least one Feebas fishing spot.",
       path: ["feebasCycles"],
     },
-  );
+  )
+  .superRefine(({ species, filter_min_lvl, filter_max_lvl }, context) => {
+    const setups =
+      getWild3EmeraldGameData().mapSetupsBySpecies.get(species) ?? [];
+    const levelRange = getLevelRangeForSpecies(species, setups);
+
+    if (
+      levelRange != null &&
+      filter_min_lvl != null &&
+      filter_min_lvl > levelRange.max
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["filter_min_lvl"],
+        message: `Min level can't be greater than ${levelRange.max}.`,
+      });
+    }
+    if (
+      levelRange != null &&
+      filter_max_lvl != null &&
+      filter_max_lvl < levelRange.min
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["filter_max_lvl"],
+        message: `Max level can't be smaller than ${levelRange.min}.`,
+      });
+    }
+    if (
+      filter_min_lvl != null &&
+      filter_max_lvl != null &&
+      filter_min_lvl > filter_max_lvl
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["filter_max_lvl"],
+        message: "Max level can't be smaller than the min level.",
+      });
+    }
+  });
 
 export type FormState = z.infer<typeof Validator>;
 
@@ -130,6 +167,9 @@ const getInitialValues = (): FormState => {
 
 const getPidPathColumns = (
   aceShiny: ShinyType | null,
+  showHiddenPower: boolean,
+  showPidSpeed: boolean,
+  showLevels: boolean,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -139,17 +179,7 @@ const getPidPathColumns = (
         `${resultSetupInfos.length} setup${resultSetupInfos.length > 1 ? "s" : ""}`,
     },
     {
-      title: "Likelihood",
-      tooltip: (
-        <>
-          Likelihood that you will obtain the target Pokemon if you hit the
-          target advance. (Likelihood that the triggered{" "}
-          <Link newTab href="/gba-methods/">
-            method
-          </Link>{" "}
-          at the target advance is the right one).
-        </>
-      ),
+      ...likelihoodLabel(),
       dataIndex: "resultSetupInfos",
       key: "best_likelihood",
       render: (resultSetupInfos) => {
@@ -177,20 +207,34 @@ const getPidPathColumns = (
         );
       },
     },
-    ...getTargetResultColumns("emerald", true, aceShiny),
+    ...getTargetResultColumns(
+      "emerald",
+      true,
+      aceShiny,
+      showHiddenPower,
+      showPidSpeed,
+      false,
+    ),
+    {
+      title: "Levels",
+      show: showLevels,
+      dataIndex: "resultSetupInfos",
+      key: "levels",
+      render: (resultSetupInfos) =>
+        [...new Set(resultSetupInfos.map(({ lvl }) => lvl))]
+          .sort((lhs, rhs) => lhs - rhs)
+          .join(", "),
+    },
+    { title: "Method", dataIndex: "method" },
   ];
 };
 
 type Props = {
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
-  setLeadCycleSpeed: (leadCycleSpeed: number) => void;
-  setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
 };
 
 export const Wild3TargetSetupSearcher = ({
   setTargetSetup: setTargetSetupProp,
-  setLeadCycleSpeed: setLeadCycleSpeedProp,
-  setAudioInfluences: setAudioInfluencesProp,
 }: Props) => {
   const [pidPathResults, setPidPathResults] = React.useState<PidPathResult[]>(
     [],
@@ -205,14 +249,19 @@ export const Wild3TargetSetupSearcher = ({
     null,
   );
 
-  const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
-    null,
-  );
+  const [showPidSpeed, setShowPidSpeed] = React.useState(false);
+  const [showHiddenPower, setShowHiddenPower] = React.useState(false);
+  const [showLevels, setShowLevels] = React.useState(false);
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const pidPathResults = await searchWild3Target(values);
 
     setRngManipulatedLeadPid(values.rngManipulatedLeadPid);
+    setShowPidSpeed(values.filter_pid_speed.active);
+    setShowHiddenPower(values.filter_hidden_power.active);
+    setShowLevels(
+      values.filter_min_lvl != null || values.filter_max_lvl != null,
+    );
 
     if (values.filter_shiny !== "Any" && values.usingAceForSid) {
       setTidForAceSid({
@@ -235,29 +284,12 @@ export const Wild3TargetSetupSearcher = ({
 
   const initialValues = getInitialValues();
 
-  const pidPathColumns = getPidPathColumns(tidForAceSid?.shiny ?? null);
-
-  const [leadCycleSpeed, setLeadCycleSpeed] = React.useState<number | null>(0);
-
-  const [audioInfluences, setAudioInfluences] =
-    React.useState<Wild3AudioInfluences>(defaultAudioInfluences);
-
-  const setTargetSetupBoth = (targetSetup: TargetSetup | null) => {
-    setTargetSetup(targetSetup);
-    setTargetSetupProp?.(targetSetup);
-
-    setLeadCycleSpeed(AVERAGE_LEAD_CYCLE_SPEED);
-  };
-
-  const setLeadCycleSpeedBoth = (spd: number) => {
-    setLeadCycleSpeed(spd);
-    setLeadCycleSpeedProp?.(spd);
-  };
-
-  const setAudioInfluencesBoth = (audioInfluences: Wild3AudioInfluences) => {
-    setAudioInfluences(audioInfluences);
-    setAudioInfluencesProp?.(audioInfluences);
-  };
+  const pidPathColumns = getPidPathColumns(
+    tidForAceSid?.shiny ?? null,
+    showHiddenPower,
+    showPidSpeed,
+    showLevels,
+  );
 
   return (
     <>
@@ -277,23 +309,12 @@ export const Wild3TargetSetupSearcher = ({
 
       {selectedPidPathResult != null && (
         <Wild3ResultSetupInfos
+          key={selectedPidPathResult.uid}
           selectedPidPathResult={selectedPidPathResult}
           rngManipulatedLeadPid={rngManipulatedLeadPid}
+          showLevels={showLevels}
           tidForAceSid={tidForAceSid}
-          setTargetSetup={setTargetSetupBoth}
-          setAudioInfluences={setAudioInfluencesBoth}
-        />
-      )}
-
-      {targetSetup != null && (
-        <Wild3LeadCycleSpeedSelectorWithBtn
-          targetSetup={targetSetup}
-          audioInfluences={audioInfluences}
-          setAudioInfluences={setAudioInfluencesBoth}
-          permitEnablingDebugOptions={false}
-          setLeadCycleSpeed={setLeadCycleSpeedBoth}
-          leadCycleSpeed={leadCycleSpeed}
-          initialDisplayLeadCycleSpdButton={!rngManipulatedLeadPid}
+          setTargetSetup={setTargetSetupProp}
         />
       )}
     </>

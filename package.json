@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "bun run scripts/dev-server",
+    "start:network": "bun run scripts/dev-server --host",
     "dev": "bun run build:rng_tools && bun run start",
     "format": "bun run format:ts && bun run format:rust",
     "format:ts": "bun prettier . --write --list-different",
@@ -29,11 +30,11 @@
     "lint:ts:types": "bun tsgo -b",
     "lint:ts:links": "find guides -name \\*.mdx -print0 | xargs -0 -n1 bun run markdown-link-check -c markdown-link-check.config.json -q",
     "lint:rust": "bun run lint:rust:format && bun run lint:rust:code",
-    "lint:rust:code": "cargo +1.97.1 clippy --manifest-path rng_tools/Cargo.toml",
+    "lint:rust:code": "cargo +1.100.0 clippy --manifest-path rng_tools/Cargo.toml",
     "lint:rust:format": "bun run scripts/format-rust --check",
     "preview": "vite preview",
     "test:guides": "bunx --bun vitest run",
-    "test:rust": "cargo +1.97.1 test --manifest-path rng_tools/Cargo.toml --quiet",
+    "test:rust": "cargo +1.100.0 test --manifest-path rng_tools/Cargo.toml --quiet",
     "check": "bun run build:guides && bun run format && bun run lint && bun run test:rust"
   },
   "dependencies": {
@@ -98,7 +99,7 @@
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.57.2",
     "unist-util-visit": "^5.1.0",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vite-plugin-wasm": "^3.4.1",
     "vitest": "5.0.4"
   }

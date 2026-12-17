@@ -7,7 +7,7 @@ declare module "react" {
       "lite-youtube": React.DetailedHTMLProps<
         React.HTMLAttributes<HTMLElement>,
         HTMLElement
-      > & { videoid: string };
+      > & { videoid: string; playlabel?: string };
     }
   }
 }

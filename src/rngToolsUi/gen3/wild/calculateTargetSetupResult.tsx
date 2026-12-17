@@ -20,63 +20,59 @@ import { emeraldWildGameData } from "./wild3CalibCaughtMon";
 import { nature_from_pid } from "~/types";
 import { formatProbability } from "~/utils/formatProbability";
 import { formatHex } from "~/utils/formatHex";
-import { Flex, PokemonName } from "~/components";
+import { Flex, Icon, PokemonName, Typography } from "~/components";
 
 import {
-  getWild3InitialCycleDistribution,
+  getWild3InitialCycleDistributionForSetup,
   normalizeWild3AudioInfluences,
-  type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
+
+const COMMON_LEAD_CYCLE_SPEEDS = [608, 868] as const;
 
 const getProbabilityInfo = async (
   res: Wild3GeneratorMonResult,
-  lead_cycle_speed: number | null,
+  lead_cycle_speed: number,
   distribution: Wild3InitialCycleDistribution,
+  useCommonRange: boolean,
 ) => {
-  if (lead_cycle_speed == null || res.cycle_range == null) {
+  const cycleRange = res.cycle_range;
+  if (cycleRange == null) {
     return null;
   }
 
-  const info = await rngTools.calculate_cycle_data_for_specific_lead_spd(
-    res.cycle_range,
-    lead_cycle_speed,
-    distribution,
+  const lead_cycle_speeds =
+    useCommonRange && lead_cycle_speed !== 0
+      ? COMMON_LEAD_CYCLE_SPEEDS
+      : [lead_cycle_speed];
+  const probabilities = await Promise.all(
+    lead_cycle_speeds.map(async (speed) => {
+      const info = await rngTools.calculate_cycle_data_for_specific_lead_spd(
+        cycleRange,
+        speed,
+        distribution,
+      );
+
+      return info.method_probability;
+    }),
   );
-
-  const ideal_lead_spd = await rngTools.calculate_ideal_lead_pid_cycle_count(
-    res.cycle_range,
-    distribution,
-  );
-
-  const ideal_info = await rngTools.calculate_cycle_data_for_specific_lead_spd(
-    res.cycle_range,
-    ideal_lead_spd,
-    distribution,
-  );
-
-  const leadDesc =
-    lead_cycle_speed === AVERAGE_LEAD_CYCLE_SPEED
-      ? "with average lead cycle speed"
-      : lead_cycle_speed === 0
-        ? "with Egg lead"
-        : `with lead cycle speed ${lead_cycle_speed}`;
-
-  const showIdealInfo =
-    info.method_probability < 0.99 && lead_cycle_speed !== ideal_lead_spd;
+  const lower = formatProbability(Math.min(...probabilities));
+  const upper = formatProbability(Math.max(...probabilities));
+  const likelihood = lower === upper ? lower : `${lower}–${upper}`;
 
   return (
     <Flex mt={10} vertical>
       <div>
-        {`${formatProbability(info.method_probability)} likelihood to hit
-      method ${res.method} ${leadDesc}.`}
+        {likelihood === "0%" && (
+          <Typography.Text type="warning">
+            <Icon
+              name="WarningOutline"
+              aria-label="Warning: zero likelihood"
+              marginRight={4}
+            />
+          </Typography.Text>
+        )}
+        {likelihood} likelihood to hit method {res.method}.
       </div>
-      {showIdealInfo && (
-        <div>
-          Note: Ideal lead cycle speed to hit the target Pokémon is{" "}
-          {ideal_lead_spd}. ({formatProbability(ideal_info.method_probability)}{" "}
-          likelihood)
-        </div>
-      )}
     </Flex>
   );
 };
@@ -112,29 +108,43 @@ export const getAbilityDisplayStrFromAbType = async (
   return "";
 };
 
-export const calculateTargetSetupResult = async (
-  targetSetup: TargetSetup,
-  lead_cycle_speed: number | null,
-  audioInfluences: Wild3AudioInfluences,
+export const calculateTargetSetupResult = async ({
+  targetSetup,
   showProbabilityInfo = true,
-) => {
+}: {
+  targetSetup: TargetSetup;
+  showProbabilityInfo?: boolean;
+}) => {
   const map_data = emeraldWildGameData.maps_data.find(
     (map) => map.map_id === targetSetup.map,
   );
+
+  if (map_data == null) {
+    return { content: null, hasEncounter: false };
+  }
+
+  const { cycleOptions, feebasCycle } = targetSetup;
+  const { audioInfluences, useAdvancedCycleOptions, considerMgbaCycleTiming } =
+    cycleOptions;
+  const leadCycleSpeed = useAdvancedCycleOptions
+    ? cycleOptions.leadCycleSpeed
+    : null;
+  const useCommonRange = !useAdvancedCycleOptions;
   const validatedAudioInfluences = normalizeWild3AudioInfluences(
     targetSetup.map,
     targetSetup.action,
     audioInfluences,
   );
-  const distribution =
-    map_data == null
-      ? undefined
-      : getWild3InitialCycleDistribution(
-          map_data,
-          targetSetup.action,
-          validatedAudioInfluences,
-        );
-  if (map_data == null || distribution == null) {
+  const { initial_cycle_opts, initial_cycle_distr } =
+    getWild3InitialCycleDistributionForSetup({
+      map: targetSetup.map,
+      action: targetSetup.action,
+      ...validatedAudioInfluences,
+      feebasCycles: feebasCycle,
+      feebasVblankCount: targetSetup.feebasVblankCount,
+    });
+
+  if (initial_cycle_opts == null) {
     return { content: null, hasEncounter: false };
   }
 
@@ -154,20 +164,20 @@ export const calculateTargetSetupResult = async (
     roamer_state: targetSetup.roamerState,
     mass_outbreak_state: targetSetup.massOutbreakState,
     feebas_state: targetSetup.feebasState,
-    feebas_cycles: targetSetup.feebasCycles,
+    feebas_vblank_count: targetSetup.feebasVblankCount,
     cycle_opts:
-      lead_cycle_speed == null
+      leadCycleSpeed == null
         ? {
             Searching: {
-              min_max_initial_cycle: [distribution.min, distribution.max],
+              ...initial_cycle_opts,
               generate_even_if_impossible: true,
               consider_rng_manipulated_lead_pid: true,
             },
           }
         : {
             LikelihoodForLead: {
-              min_max_initial_cycle: [distribution.min, distribution.max],
-              lead_cycle_spd: lead_cycle_speed,
+              ...initial_cycle_opts,
+              lead_cycle_spd: leadCycleSpeed,
             },
           },
     safari_pokeblock:
@@ -176,6 +186,7 @@ export const calculateTargetSetupResult = async (
             Specific: targetSetup.safariPokeblock,
           }
         : null,
+    consider_mgba_cycle_timing: considerMgbaCycleTiming,
   };
 
   const genRes = await rngTools.generate_wild3_wasm(
@@ -190,6 +201,18 @@ export const calculateTargetSetupResult = async (
       return {
         content: (
           <div>No Pokémon encounter when using Rock Smash with that setup.</div>
+        ),
+        hasEncounter: false,
+      };
+    }
+    if (targetSetup.feebasState === "OnFeebasTile") {
+      return {
+        content: (
+          <div>
+            {targetSetup.feebasVblankCount == null
+              ? "The target Pokémon is not Feebas, but that setup results in a Feebas."
+              : "The target Pokémon is Feebas, but that setup doesn't result in a Feebas."}
+          </div>
         ),
         hasEncounter: false,
       };
@@ -223,7 +246,13 @@ export const calculateTargetSetupResult = async (
   const { ivs } = res;
 
   const probabilityInfo = showProbabilityInfo
-    ? await getProbabilityInfo(res, lead_cycle_speed, distribution)
+    ? await getProbabilityInfo(
+        res,
+        leadCycleSpeed ??
+          (targetSetup.lead === "Egg" ? 0 : AVERAGE_LEAD_CYCLE_SPEED),
+        initial_cycle_distr,
+        useCommonRange,
+      )
     : null;
   const abilityStr = await getAbilityDisplayStr(species, res.pid);
 

@@ -11,6 +11,9 @@ type RouteDefs = typeof _RouteDefs;
 
 const port = process.env.PORT || 5173;
 
+const shouldExposeToNetwork = process.argv.includes("--host");
+const listenHost = shouldExposeToNetwork ? "0.0.0.0" : "localhost";
+
 const server = http.createServer();
 
 const { createServer } = await import("vite");
@@ -101,6 +104,10 @@ server.on("error", (err) => {
   console.error(`Failed to start server on port ${port}: ${err.message}`);
   process.exit(1);
 });
-server.listen(port, () => {
+server.listen(port, listenHost, () => {
   console.log(`Server started at http://localhost:${port}`);
+
+  if (shouldExposeToNetwork) {
+    console.log(`Exposed to the network on port ${port}`);
+  }
 });

@@ -4,6 +4,7 @@ import { useScreenViewed } from "~/hooks/useScreenViewed";
 import { useActiveRoute } from "~/hooks/useActiveRoute";
 import { settings } from "~/settings";
 import { useMaxWidthEnabled } from "~/state/contentMaxWidth";
+import { useNavDrawerCollapsed } from "~/state/navDrawer";
 import styled from "@emotion/styled";
 import { styledPropGuard } from "~/utils/styled";
 
@@ -18,7 +19,13 @@ export const SIDE_MARGIN = 18;
 const CONTENT_MAX_WIDTH = 800;
 const CONTENT_PADDING_X = 32;
 
-const ContentLayout = styled.div(({ theme }) => ({
+const NAV_DRAWER_WIDTH = 286;
+const NAV_DRAWER_TRANSITION = "200ms ease";
+
+const ContentLayout = styled(
+  "div",
+  styledPropGuard,
+)<{ $navDrawerCollapsed: boolean }>(({ theme, $navDrawerCollapsed }) => ({
   ...theme.pageContainer,
   display: "flex",
   flexDirection: "column",
@@ -34,7 +41,8 @@ const ContentLayout = styled.div(({ theme }) => ({
 
   backgroundColor: theme.token.colorBgContainer,
   [theme.mediaQueries.up("desktop")]: {
-    borderTopLeftRadius: 16,
+    borderTopLeftRadius: $navDrawerCollapsed ? 0 : 16,
+    transition: `border-top-left-radius ${NAV_DRAWER_TRANSITION}`,
   },
 }));
 
@@ -46,19 +54,30 @@ const Main = styled.main(({ theme }) => ({
   backgroundColor: theme.token.colorBgContainer,
 }));
 
-const DesktopNavDrawerContainer = styled.div(({ theme }) => ({
+const DesktopNavDrawerContainer = styled(
+  "div",
+  styledPropGuard,
+)<{ $navDrawerCollapsed: boolean }>(({ theme, $navDrawerCollapsed }) => ({
   display: "none",
   flexDirection: "column",
+  alignItems: "flex-end",
   position: "sticky",
   top: theme.token.layoutHeaderHeight,
   alignSelf: "flex-start",
   height: `calc(100dvh - ${theme.token.layoutHeaderHeight})`,
   width: "100%",
   marginTop: theme.token.layoutHeaderHeight,
-  maxWidth: 286,
+  maxWidth: $navDrawerCollapsed ? 0 : NAV_DRAWER_WIDTH,
+  overflow: "hidden",
+  // Keeps the collapsed drawer's links out of the tab order
+  visibility: $navDrawerCollapsed ? "hidden" : "visible",
+  transition: `max-width ${NAV_DRAWER_TRANSITION}, visibility ${NAV_DRAWER_TRANSITION}`,
   backgroundColor: theme.token.colorBgLayout,
   [theme.mediaQueries.up("desktop")]: {
     display: "flex",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transition: "none",
   },
 }));
 
@@ -120,6 +139,7 @@ export const MainLayout = ({
 }: Props) => {
   const route = useActiveRoute();
   const [maxWidthEnabled, setMaxWidthEnabled] = useMaxWidthEnabled();
+  const [navDrawerCollapsed] = useNavDrawerCollapsed();
   useScreenViewed(trackerName ?? route);
 
   React.useEffect(() => {
@@ -131,12 +151,19 @@ export const MainLayout = ({
       <Header />
 
       <BodyContainer>
-        <DesktopNavDrawerContainer>
-          <Flex flex={1} vertical p={8} overflowY="auto">
+        <DesktopNavDrawerContainer $navDrawerCollapsed={navDrawerCollapsed}>
+          <Flex
+            flex={1}
+            vertical
+            p={8}
+            width={NAV_DRAWER_WIDTH}
+            boxSizing="border-box"
+            overflowY="auto"
+          >
             <DesktopDrawer />
           </Flex>
         </DesktopNavDrawerContainer>
-        <ContentLayout>
+        <ContentLayout $navDrawerCollapsed={navDrawerCollapsed}>
           <ContentContainer
             $useMaxWidth={maxWidthEnabled}
             $fullWidth={fullWidth}

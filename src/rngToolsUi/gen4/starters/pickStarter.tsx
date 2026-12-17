@@ -24,7 +24,7 @@ import {
   FlattenIvs,
   getIvColumns,
 } from "~/rngToolsUi/shared/ivColumns";
-import { toOptions } from "~/utils/options";
+import { FormSpeciesField } from "~/components/form/pokemon/speciesField";
 import { useCurrentStep } from "~/components/stepper/state";
 import { match } from "ts-pattern";
 import { dpptStarters, hgssStarters, allStarters } from "./state";
@@ -201,10 +201,10 @@ const Fields = ({ game, t }: FieldsProps) => {
             numType="decimal"
           />
         </FieldRow>
-        <FormSelectField<FormState>
+        <FormSpeciesField<FormState>
           name="species"
           label={t["Species"]}
-          options={toOptions(starters)}
+          species={starters}
         />
       </FormSection>
 
@@ -299,8 +299,7 @@ export const PickStarter4 = () => {
       month: monthToRustFilter(opts.month),
       min_advance: advance,
       max_advance: advance,
-      encounter_max_level: 5,
-      encounter_min_level: 5,
+      encounter_slots: [{ encounter_slot: 0, level: 5, time_of_day: null }],
       force_second: opts.force_second,
       filter: pkmFilterFieldsToRustInput(opts),
       lead: "None",

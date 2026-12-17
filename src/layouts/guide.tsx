@@ -21,9 +21,9 @@ const SmallScreenFab = styled(FloatButton)(({ theme }) => ({
   },
 }));
 
-const DiscordButtonContainer = styled(Flex)(({ theme }) => ({
+const GuideHeaderButtons = styled(Flex)(({ theme }) => ({
   gap: 10,
-  flexDirection: "column",
+  flexDirection: "column-reverse",
   width: "fit-content",
   [theme.mediaQueries.up("smallTablet")]: {
     flexDirection: "row",
@@ -46,12 +46,14 @@ export const GuideLayout = ({ guideMeta, children }: Props) => {
         </Flex>
 
         {guideMeta.lastUpdated != null && (
-          <Typography.Text type="secondary">{`Last updated: ${guideMeta.lastUpdated} UTC`}</Typography.Text>
+          <Typography.Text type="secondary">{`Updated ${guideMeta.lastUpdated} UTC`}</Typography.Text>
         )}
-      </Flex>
 
-      <Flex vertical gap={10}>
-        <DiscordButtonContainer>
+        <GuideHeaderButtons>
+          {guideMeta.translations != null && (
+            <LanguageButton {...guideMeta.translations} />
+          )}
+
           <Flex>
             <Button
               trackerId="get_help_on_discord"
@@ -63,18 +65,7 @@ export const GuideLayout = ({ guideMeta, children }: Props) => {
               Hunt and Trade on PokemonRNG
             </Button>
           </Flex>
-          <Flex>
-            <Button
-              trackerId="join_lazy_discord"
-              icon={<Icon name="Discord" />}
-              type="primary"
-              size="middle"
-              href="https://discord.gg/rvY3SwJHMk"
-            >
-              LazyHunters
-            </Button>
-          </Flex>
-        </DiscordButtonContainer>
+        </GuideHeaderButtons>
       </Flex>
 
       {guideMeta.isRoughDraft && (
@@ -84,10 +75,6 @@ export const GuideLayout = ({ guideMeta, children }: Props) => {
           title="This is a rough draft!"
           description="Everything on this page is a work in progress!"
         />
-      )}
-
-      {guideMeta.translations != null && (
-        <LanguageButton {...guideMeta.translations} />
       )}
 
       {children}

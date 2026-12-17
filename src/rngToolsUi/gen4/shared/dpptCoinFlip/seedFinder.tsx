@@ -45,7 +45,7 @@ export const DpptCoinFlipSeedFinder = () => {
       getColumns={(t) => [
         ...getSeedTimeSearchColumns(t, {
           trackerId: "coin_flip_select_seed",
-          coinFlipCount: markers.coinFlips.length,
+          consumedMtAdvanceCount: markers.coinFlips.length,
         }),
         {
           title: t["Coin Flips"],

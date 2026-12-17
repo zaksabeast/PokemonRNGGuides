@@ -1,23 +1,15 @@
 use crate::gen4::LeadAbility;
-use crate::gen4::calc_level::LevelCalculator;
 use crate::gen4::game_logic::GameSpecificLogic;
-use crate::gen4::stationary::generator::encounter_strategy::EncounterStrategy;
+use crate::gen4::stationary::generator::encounter_strategy::ReversedEncounterStrategy;
 use crate::gen4::stationary::searcher::base_state::BaseStatic4State;
 use crate::gen4::stationary::searcher::opts::Static4LeadInput;
 use crate::rng::Rng;
-use crate::rng::lcrng::{Pokerng, PokerngR};
+use crate::rng::lcrng::Pokerng;
 use crate::{Ivs, Nature, Species};
 
-#[allow(clippy::too_many_arguments)]
-pub fn get_methodjk_cutecharm<
-    Game: GameSpecificLogic,
-    LevelCalc: LevelCalculator<PokerngR>,
-    Encounter: EncounterStrategy,
->(
+pub fn get_methodjk_cutecharm<Game: GameSpecificLogic, Encounter: ReversedEncounterStrategy>(
     lead: Static4LeadInput,
     species: Species,
-    min_level: u8,
-    max_level: u8,
     tid: u16,
     sid: u16,
     ivs: Ivs,
@@ -39,9 +31,7 @@ pub fn get_methodjk_cutecharm<
         return vec![];
     }
 
-    let level = LevelCalc::calc_level(&mut rng, min_level, max_level, false);
-
-    let encounter_slot = Encounter::generate_encounter_slot_reverse(&mut rng);
+    let encounter_slot = Encounter::generate_encounter_slot_reverse(&mut rng, false);
 
     let pid = buffer + nature_rand as u32;
     let origin_seed = rng.clone().rand::<u32>();
@@ -55,7 +45,6 @@ pub fn get_methodjk_cutecharm<
         origin_seed,
         species,
         nature,
-        level,
         pid,
         tid,
         sid,

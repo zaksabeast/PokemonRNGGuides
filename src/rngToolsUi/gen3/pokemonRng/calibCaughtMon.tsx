@@ -26,7 +26,7 @@ import { targetAdvanceAfterPaintingTitle } from "./labels";
 export const validator = z
   .object({
     nature: z.enum(nature),
-    gender: z.enum(gender),
+    gender: z.enum(gender).nullable(),
     ability: z.enum(ability12).nullable(),
     generate_even_if_impossible: z.boolean(),
     rareCandy: z.number().min(0).max(99),
@@ -64,6 +64,7 @@ export type CaughtMonResult = {
     adv_after_painting: number;
   };
   method: Gen3Method | Gen3StaticMethod;
+  feebas_vblank_count: number | null | undefined;
   score: number;
   probabilityHitMethodsAtAdvance: number;
   distanceFromTargetAfter: number;
@@ -120,7 +121,7 @@ export const confidenceRatingColumn: ResultColumn<CaughtMonResult> = {
       .with(P.number.between(2000, 10000), () => "Low")
       .otherwise(() => "Very Low");
 
-    const { method } = values;
+    const { method, feebas_vblank_count } = values;
     const prob = formatProbability(values.probabilityHitMethodsAtAdvance);
 
     const ratingTxt =
@@ -132,7 +133,12 @@ export const confidenceRatingColumn: ResultColumn<CaughtMonResult> = {
       values.distanceFromTargetBefore + values.distanceFromTargetAfter,
     );
 
-    const title = `Distance from target: ${dist} advances. Method ${method} (${prob} likelihood)`;
+    const feebasInfo =
+      feebas_vblank_count == null
+        ? ""
+        : `, x${feebas_vblank_count} VBlanks during Feebas tile check`;
+
+    const title = `Distance from target: ${dist} advances. Method ${method}${feebasInfo} (${prob} likelihood)`;
     return <Tooltip title={title}>{ratingTxt}</Tooltip>;
   },
 };
@@ -244,6 +250,7 @@ export const createColumns = (
   lastRareCandyValue: number,
   onRemove: (onRemove: CaughtMonResult) => void,
   onUpdateCalib?: (selected: CaughtMonResult) => void,
+  showAdvancedFields = true,
 ): ResultColumn<CaughtMonResult>[] => {
   return [
     {
@@ -301,6 +308,7 @@ export const createColumns = (
     {
       title: "Remove",
       dataIndex: "advance",
+      show: showAdvancedFields,
       render: (_, values) => {
         return (
           <Button
@@ -316,7 +324,7 @@ export const createColumns = (
         );
       },
     },
-    ...ivInfoColumns(lastRareCandyValue),
+    ...(showAdvancedFields ? ivInfoColumns(lastRareCandyValue) : []),
   ];
 };
 
@@ -339,6 +347,8 @@ export const createUiResultBase = (
       adv_after_painting: targetPaintingAdvs.after,
     },
     method: result.method,
+    feebas_vblank_count:
+      "feebas_vblank_count" in result ? result.feebas_vblank_count : null,
     uid: nextUid++,
     ...getGen3IvRating(result.ivs),
     statsWithRareCandy: {

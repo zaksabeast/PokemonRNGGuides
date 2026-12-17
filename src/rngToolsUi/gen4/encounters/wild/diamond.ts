@@ -5707,7 +5707,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 20,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 20,
         },
         {
@@ -5719,7 +5719,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 20,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 21,
         },
         {
@@ -5731,7 +5731,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 22,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 22,
         },
         {
@@ -5739,7 +5739,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 22,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 22,
         },
         {
@@ -5747,21 +5747,21 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 22,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 22,
         },
       ],
     },
     swarm: ["Absol", "Absol"],
     day: ["Buizel", "Wingull"],
-    night: ["Buizel", "Shellos_West"],
+    night: ["Buizel", "Shellos_East"],
     radar: ["Swellow", "Swellow", "Swellow", "Swellow"],
     dualSlots: {
-      Emerald: ["Floatzel", "Shellos_West"],
-      FireRed: ["Floatzel", "Shellos_West"],
-      LeafGreen: ["Floatzel", "Shellos_West"],
-      Ruby: ["Floatzel", "Shellos_West"],
-      Sapphire: ["Floatzel", "Shellos_West"],
+      Emerald: ["Floatzel", "Shellos_East"],
+      FireRed: ["Floatzel", "Shellos_East"],
+      LeafGreen: ["Floatzel", "Shellos_East"],
+      Ruby: ["Floatzel", "Shellos_East"],
+      Sapphire: ["Floatzel", "Shellos_East"],
     },
   },
   "Route 214": {
@@ -6176,7 +6176,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 40,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 40,
         },
         {
@@ -6200,7 +6200,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 42,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 41,
         },
         {
@@ -6208,7 +6208,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 42,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 42,
         },
         {
@@ -6216,21 +6216,21 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 42,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 42,
         },
       ],
     },
     swarm: ["Skitty", "Skitty"],
     day: ["Chatot", "Chatot"],
-    night: ["Floatzel", "Gastrodon_West"],
+    night: ["Floatzel", "Gastrodon_East"],
     radar: ["Flaaffy", "Flaaffy", "Flaaffy", "Flaaffy"],
     dualSlots: {
-      Emerald: ["MrMime", "Gastrodon_West"],
-      FireRed: ["MrMime", "Gastrodon_West"],
-      LeafGreen: ["MrMime", "Gastrodon_West"],
-      Ruby: ["MrMime", "Gastrodon_West"],
-      Sapphire: ["MrMime", "Gastrodon_West"],
+      Emerald: ["MrMime", "Gastrodon_East"],
+      FireRed: ["MrMime", "Gastrodon_East"],
+      LeafGreen: ["MrMime", "Gastrodon_East"],
+      Ruby: ["MrMime", "Gastrodon_East"],
+      Sapphire: ["MrMime", "Gastrodon_East"],
     },
   },
   "Route 224": {
@@ -6243,7 +6243,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 53,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 53,
         },
         {
@@ -6279,7 +6279,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 23,
         },
         {
-          species: "Shellos_West",
+          species: "Shellos_East",
           level: 23,
         },
         {
@@ -6290,7 +6290,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
     },
     swarm: ["Natu", "Natu"],
     day: ["Chatot", "Chatot"],
-    night: ["Floatzel", "Gastrodon_West"],
+    night: ["Floatzel", "Gastrodon_East"],
     radar: ["Dusclops", "Dusclops", "Duskull", "Duskull"],
     dualSlots: {
       Emerald: ["Shuckle", "Shuckle"],
@@ -6669,7 +6669,7 @@ export const diamondEncounters: Record<Location, WildEncounter> = {
           level: 51,
         },
         {
-          species: "Gastrodon_West",
+          species: "Gastrodon_East",
           level: 51,
         },
         {

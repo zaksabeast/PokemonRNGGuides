@@ -93,8 +93,29 @@ const CommonDpptEncounters = {
   },
 } as const satisfies Record<string, Encounter>;
 
+const DiamondPearlEventEncounters = {
+  "darkrai-40": {
+    species: "Darkrai",
+    minLevel: 40,
+    maxLevel: 40,
+    isFixedGender: true,
+    method: "DpptJ",
+  },
+  "shaymin-land-30": {
+    species: "Shaymin_Land",
+    form: 0,
+    minLevel: 30,
+    maxLevel: 30,
+    isFixedGender: true,
+    method: "DpptJ",
+  },
+} as const satisfies Record<string, Encounter>;
+
 const DiamondEncounters = {
   ...CommonDpptEncounters,
+
+  // Events
+  ...DiamondPearlEventEncounters,
 
   // Gifts
   "eevee-5": {
@@ -163,6 +184,9 @@ const DiamondEncounters = {
 
 const PearlEncounters = {
   ...CommonDpptEncounters,
+
+  // Events
+  ...DiamondPearlEventEncounters,
 
   // Gifts
   "eevee-5": {
@@ -511,21 +535,21 @@ const CommonHgSsEncounters = {
     minLevel: 21,
     maxLevel: 21,
     isFixedGender: false,
-    method: "One",
+    method: "HgssK",
   },
   "koffing-21": {
     species: "Koffing",
     minLevel: 21,
     maxLevel: 21,
     isFixedGender: false,
-    method: "One",
+    method: "HgssK",
   },
   "gyarados-30": {
     species: "Gyarados",
     minLevel: 30,
     maxLevel: 30,
     isFixedGender: false,
-    method: "One",
+    method: "ShinyHgssK",
   },
   "lapras-20": {
     species: "Lapras",

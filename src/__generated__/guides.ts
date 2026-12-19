@@ -6961,6 +6961,49 @@ export const guides = {
       return file.default;
     }),
   },
+  "/hgss-map/": {
+    meta: {
+      id: "/hgss-map/",
+      categories: ["HeartGold and SoulSilver"],
+      section: "supporting_info",
+      guideVariants: null,
+      guideKey: "false-Interactive Johto and Kanto Map",
+      isNew: true,
+      title: "Interactive Johto and Kanto Map",
+      navDrawerTitle: "Interactive Johto and Kanto Map",
+      description:
+        "Interactive Johto and Kanto maps for HeartGold and SoulSilver featuring touch-friendly navigation, highlighted areas, toggle-able markers, and more.",
+      slug: "/hgss-map/",
+      isRoughDraft: false,
+      orderPriority: 20,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-19",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-19",
+      type: "baseGuide",
+      canonical: "/hgss-map/",
+      file: "guides/Gen 4/HeartGold and SoulSilver/Johto Kanto Map.mdx",
+      translations: null,
+      guideGroupId:
+        "en:false-Interactive Johto and Kanto Map:HeartGold and SoulSilver",
+      guideVariantLinks: null,
+      displayAttributes: ["web_tool"],
+    },
+    Guide: React.lazy(
+      () =>
+        import(
+          "~/../guides/Gen 4/HeartGold and SoulSilver/Johto Kanto Map.mdx"
+        ),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 4/HeartGold and SoulSilver/Johto Kanto Map.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
   "/hgss-rng-advance/": {
     meta: {
       id: "/hgss-rng-advance/",
@@ -20630,6 +20673,7 @@ export const guideSlugs = [
   "/hgss-3ds-rng/",
   "/hgss-cute-charm/",
   "/hgss-initial-seed/",
+  "/hgss-map/",
   "/hgss-rng-advance/",
   "/hgss-save-preparation/",
   "/hgss-tid-sid/",

@@ -584,6 +584,10 @@ const tools = {
     () => import("~/rngToolsUi/gen4/pokeradar/patchGrid"),
     (mod) => mod.PokeRadar4PatchGrid,
   ),
+  StandaloneHgssMap: lazyLoad(
+    () => import("~/rngToolsUi/gen4/standaloneHgssMap"),
+    (mod) => mod.StandaloneHgssMap,
+  ),
 };
 
 export const markdownComponents = {

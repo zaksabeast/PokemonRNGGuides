@@ -436,6 +436,14 @@ const tools = {
     () => import("~/rngToolsUi/gen5/calibrationResults/calibrationResults"),
     (mod) => mod.Gen5CalibrationResults,
   ),
+  ChainedShinySid: lazyLoad(
+    () => import("~/rngToolsUi/gen4/chainedSid/chainedSid"),
+    (mod) => mod.ChainedShinySid,
+  ),
+  ChainedShinySidFound: lazyLoad(
+    () => import("~/rngToolsUi/gen4/chainedSid/sidFound"),
+    (mod) => mod.ChainedShinySidFound,
+  ),
   IvCalc: lazyLoad(
     () => import("~/rngToolsUi/ivCalc/ivCalc"),
     (mod) => mod.IvCalc,

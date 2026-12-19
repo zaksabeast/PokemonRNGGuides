@@ -1,0 +1,80 @@
+---
+title: "Find Your SID with the Red Gyarados in HeartGold and SoulSilver"
+navDrawerTitle: "Red Gyarados SID Derivation"
+description: "Learn how to find your Secret ID (SID) in HeartGold and SoulSilver using the shiny Red Gyarados at the Lake of Rage."
+slug: "hgss-red-gyarados-sid"
+category: "HeartGold and SoulSilver"
+section: "rng_technique"
+variant:
+  - "retail"
+  - "cfw-emu"
+addedOn: "2026-12-11"
+---
+
+You need your SID to RNG shiny Pokémon, but the game never shows it. The Red Gyarados at the Lake of Rage is always shiny, so its stats, nature, and gender tell you something about your SID. Catch it a few times, resetting in between, and the tool on this page narrows your SID down to one result.
+
+> [!IMPORTANT]
+> This only works if you haven't caught the Red Gyarados yet. If you defeated it, it will respawn after you defeat the Elite Four.
+
+## Tools
+
+- Your TID.
+- 10 Rare Candies.
+
+> [!TIP]
+> Most Gyarados need about 4 Rare Candies, and this tool never needs more than 10 each time you catch one. Your Rare Candies come back when you reset, so the same 10 work for every Gyarados.
+
+<Stepper titles={["Set up", "Catch Gyarados"]}>
+
+<Step step={0}>
+
+## Set up
+
+1. Go to the Lake of Rage and surf up to the Red Gyarados.
+2. Save your game right in front of it.
+3. Continue to the next step.
+
+> [!WARNING]
+> Don't save again after this point until you've found your SID. You need to reset back to this save several times.
+
+</Step>
+
+<Step step={1}>
+
+## Catch Gyarados
+
+1. Talk to the Red Gyarados to start the battle.
+2. Catch it.
+3. In the tool below, select the Gyarados' nature, gender, and characteristic.
+4. Select its level 30 stats and click "Add Stats".
+5. If the tool says the IVs aren't exact enough, use one Rare Candy, select the new stats, and click "Add Stats" again. Repeat until the tool tells you to add the Gyarados.
+6. Click "Add Gyarados to SID Search".
+7. Reset your game without saving, and repeat these steps with the new Red Gyarados until the tool shows "TSV found".
+8. Enter your TID to get your SID.
+
+<ChainedShinySid />
+
+> [!NOTE]
+> Keep this page open. The tool remembers every Gyarados you've added until you click "Reset" or leave the page.
+
+Each reset gives a different Red Gyarados. It usually takes about 5 of them to find your SID.
+
+<ChainedShinySidFound>
+
+> [!NOTE]
+> The SID this tool gives you lets you filter/predict shiny pokemon. If you need to distinguish between star and square shinies, you should RNG manipulate your TID/SID or observe it by reading your save data in a save editor.
+
+Write down your SID and keep it with your TID. You'll need both for every shiny RNG.
+
+Congrats! You now know your SID!
+
+</ChainedShinySidFound>
+
+</Step>
+
+</Stepper>
+
+## Credits
+
+- Admiral_Fish, bumba, and EzPzStreamz for PokéFinder's chained shiny SID calculator, which the tool on this page is ported from.
+- tdubb for porting this tool and writing the guide

@@ -1,4 +1,5 @@
 mod calc_level;
+mod chained_sid;
 mod chatter;
 mod egg;
 mod friendship_checker;
@@ -9,12 +10,14 @@ mod id;
 mod lottery;
 mod pokeradar;
 pub mod seed_time;
+mod shiny_pid;
 mod stationary;
 mod step_calculator;
 mod swarm;
 mod time_of_day;
 mod voltorb_flip;
 
+pub use chained_sid::*;
 pub use egg::*;
 pub use friendship_checker::*;
 pub use game::*;

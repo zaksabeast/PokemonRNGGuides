@@ -1,22 +1,14 @@
 import JohtoKanto from "~/assets/johtoKanto.webp";
 import {
-  PixelImage,
   InteractableMap,
   MapTooltip,
   MapGlow,
-  MapKeepScale,
-  MapMarker,
   type MapFeature,
   type MapCaptureConfig,
   type Point,
 } from "~/components";
 import styled from "@emotion/styled";
-
-type FeatureTemplate = {
-  name: string;
-  label: string;
-  points: Point[];
-};
+import { getChatotFeature, type FeatureTemplate } from "./mapFeatures";
 
 const MIN_MAP_WIDTH = 660;
 
@@ -1016,32 +1008,6 @@ const CHATOT_LOCATIONS: Point[] = [
   { x: 25.4, y: 27.2 }, // Bell Tower
   { x: 23.1, y: 27.2 }, // Burned Tower
 ];
-
-const getChatotFeature = (point: Point): MapFeature => ({
-  type: "point",
-  point,
-  node: (
-    <MapKeepScale>
-      <MapMarker trackerId={`chatot-${point.x}-${point.y}`} p={4}>
-        <SpriteContainer>
-          <Sprite name="Chatot" />
-        </SpriteContainer>
-      </MapMarker>
-    </MapKeepScale>
-  ),
-});
-
-const SpriteContainer = styled.div({
-  width: 22,
-  height: 22,
-  overflow: "hidden",
-});
-
-const Sprite = styled(PixelImage)({
-  position: "relative",
-  top: -8,
-  left: -10,
-});
 
 type HgssMapProps = {
   features?: MapFeature[];

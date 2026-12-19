@@ -1,7 +1,6 @@
 import Sinnoh from "~/assets/sinnoh.webp";
 import {
   Typography,
-  PixelImage,
   Icon,
   InteractableMap,
   MapTooltip,
@@ -12,14 +11,9 @@ import {
   type MapFeature,
   type MapCaptureConfig,
 } from "~/components";
-import styled from "@emotion/styled";
 import { type HoneyTreeLocation } from "~/rngTools";
-
-type FeatureTemplate = {
-  name: string;
-  label: string;
-  points: Point[];
-};
+import { getChatotFeature, type FeatureTemplate } from "./mapFeatures";
+import { MapSprite } from "./mapSprite";
 
 const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
@@ -736,32 +730,6 @@ const CHATOT_LOCATIONS: (Point & { games: ("dp" | "pt")[] })[] = [
   },
 ];
 
-const getChatotFeature = (point: Point): MapFeature => ({
-  type: "point",
-  point,
-  node: (
-    <MapKeepScale>
-      <MapMarker trackerId={`chatot-${point.x}-${point.y}`} p={4}>
-        <SpriteContainer>
-          <Sprite name="Chatot" />
-        </SpriteContainer>
-      </MapMarker>
-    </MapKeepScale>
-  ),
-});
-
-const SpriteContainer = styled.div({
-  width: 22,
-  height: 22,
-  overflow: "hidden",
-});
-
-const Sprite = styled(PixelImage)({
-  position: "relative",
-  top: -8,
-  left: -10,
-});
-
 type HoneyTreeMarkerProps = {
   isRecommended: boolean;
   isMunchlax: boolean;
@@ -784,11 +752,7 @@ const HoneyTreeMarker = ({
       onClick={onClick ?? undefined}
     >
       <Icon name="TreeLine" color="Warning" size={20} />
-      {isMunchlax && (
-        <SpriteContainer>
-          <Sprite name="Munchlax" />
-        </SpriteContainer>
-      )}
+      {isMunchlax && <MapSprite name="Munchlax" />}
       {isRecommended && (
         <Typography.Text whiteSpace="nowrap" color="Success">
           Recommended

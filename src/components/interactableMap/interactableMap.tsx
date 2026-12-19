@@ -25,12 +25,14 @@ export type InteractableMapProps = SharedMapProps & {
   debug?: boolean;
   capture?: MapCaptureConfig;
   maxViewportHeight?: number;
+  minMapWidth?: number;
 };
 
 export const InteractableMap = ({
   debug = false,
   capture,
   maxViewportHeight,
+  minMapWidth,
   ...props
 }: InteractableMapProps) => {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -128,7 +130,7 @@ export const InteractableMap = ({
                 height: "100%",
                 maxHeight: maxViewportHeight,
               }}
-              contentStyle={{ width: "100%" }}
+              contentStyle={{ width: "100%", minWidth: minMapWidth }}
             >
               <BaseMap {...props} capture={captureProps} />
             </TransformComponent>

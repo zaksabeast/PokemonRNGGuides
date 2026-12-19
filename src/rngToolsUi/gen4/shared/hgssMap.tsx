@@ -18,6 +18,8 @@ type FeatureTemplate = {
   points: Point[];
 };
 
+const MIN_MAP_WIDTH = 660;
+
 const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
     name: "cianwoodCity",
@@ -1072,6 +1074,7 @@ export const HgssMap = ({ features = [], capture, chatot }: HgssMapProps) => {
     <InteractableMap
       src={JohtoKanto}
       alt="Johto and Kanto Map"
+      minMapWidth={MIN_MAP_WIDTH}
       capture={capture}
       features={[...citiesAndRoutes, ...chatotFeatures, ...features]}
     />

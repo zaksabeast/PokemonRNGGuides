@@ -12,6 +12,7 @@ type Tokens = Record<
   colorStateLayerHover: string;
   colorStateLayerPressed: string;
   colorOnPrimary: string;
+  colorImageHighlight: string;
 };
 
 type TypeStyle = {

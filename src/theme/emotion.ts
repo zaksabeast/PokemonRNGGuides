@@ -131,6 +131,7 @@ export const emotionTheme: Theme = {
     colorStateLayerPressed: "rgb(from var(--ant-color-text) r g b / 0.12)",
 
     colorOnPrimary: "var(--ant-color-on-primary)",
+    colorImageHighlight: "var(--ant-color-image-highlight)",
   },
   typography: {
     titleMedium: {

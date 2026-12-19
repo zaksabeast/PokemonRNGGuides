@@ -12,7 +12,7 @@ export const MapGlow = styled.div(({ theme }) => ({
   display: "grid",
   width: "100%",
   height: "100%",
-  backgroundColor: theme.token.colorBgMask,
+  backgroundColor: theme.token.colorImageHighlight,
   opacity: 0,
   transition: "opacity 0.2s ease-in-out",
   "&:hover": {

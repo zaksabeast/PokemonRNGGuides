@@ -6,5 +6,6 @@ export const MapKeepScale = styled(
   KeepScale,
   styledPropGuard,
 )<{ $transformOrigin?: string }>(({ $transformOrigin }) => ({
+  display: "flex",
   transformOrigin: $transformOrigin ?? "bottom center",
 }));

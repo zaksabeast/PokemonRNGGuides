@@ -84,7 +84,7 @@ const MountPoint = styled.div<{ $point: Point }>(({ $point }) => ({
   position: "absolute",
   left: `${$point.x}%`,
   top: `${$point.y}%`,
-  transform: "translate(-50%, -50%)",
+  transform: "translate(-50%, -100%)",
   width: 0,
   display: "flex",
   justifyContent: "center",

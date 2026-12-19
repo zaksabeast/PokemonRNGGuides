@@ -1,6 +1,8 @@
 import { Button, ButtonProps } from "../button";
 import styled from "@emotion/styled";
 
+const MARKER_TIP_HEIGHT = 8;
+
 const TextButton = (props: ButtonProps) => {
   return <Button type="text" height="unset" {...props} />;
 };
@@ -8,6 +10,7 @@ const TextButton = (props: ButtonProps) => {
 export const MapMarker = styled(TextButton)<{ onClick?: () => void }>(
   ({ theme, onClick }) => ({
     "&&&": {
+      marginBottom: MARKER_TIP_HEIGHT,
       cursor: onClick != null ? "pointer" : "default",
       backgroundColor: theme.token.colorWhite,
       transition: "filter 0.3s ease-in-out",
@@ -23,7 +26,7 @@ export const MapMarker = styled(TextButton)<{ onClick?: () => void }>(
     "::after": {
       content: '""',
       position: "absolute",
-      bottom: -8,
+      bottom: -MARKER_TIP_HEIGHT,
       left: "50%",
       transform: "translateX(-50%)",
       width: 10,

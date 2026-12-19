@@ -999,9 +999,9 @@ const CITIES_AND_ROUTES: FeatureTemplate[] = [
 ] as const;
 
 const CHATOT_LOCATIONS: Point[] = [
-  { x: 32.0, y: 40.8 }, // Sprout Tower
-  { x: 25.4, y: 27.2 }, // Bell Tower
-  { x: 23.1, y: 27.2 }, // Burned Tower
+  { x: 32.0, y: 45.4 }, // Sprout Tower
+  { x: 25.4, y: 31.8 }, // Bell Tower
+  { x: 23.1, y: 31.8 }, // Burned Tower
 ];
 
 type HgssMapProps = {

@@ -6,17 +6,17 @@ const fadeInOut = keyframes({
   "50%": { opacity: 1 },
 });
 
-export const MapGlow = styled.div({
+export const MapGlow = styled.div(({ theme }) => ({
   position: "absolute",
   inset: 0,
   display: "grid",
   width: "100%",
   height: "100%",
-  backgroundColor: "rgba(255, 255, 255, 0.5)",
+  backgroundColor: theme.token.colorBgMask,
   opacity: 0,
   transition: "opacity 0.2s ease-in-out",
   "&:hover": {
     opacity: 1,
     animation: `${fadeInOut} 2s ease-in-out infinite`,
   },
-});
+}));

@@ -3,8 +3,6 @@ import {
   Typography,
   Icon,
   InteractableMap,
-  MapTooltip,
-  MapGlow,
   MapKeepScale,
   MapMarker,
   type Point,
@@ -12,7 +10,11 @@ import {
   type MapCaptureConfig,
 } from "~/components";
 import { type HoneyTreeLocation } from "~/rngTools";
-import { getChatotFeature, type FeatureTemplate } from "./mapFeatures";
+import {
+  getAreaFeature,
+  getChatotFeature,
+  type FeatureTemplate,
+} from "./mapFeatures";
 import { MapSprite } from "./mapSprite";
 
 const CITIES_AND_ROUTES: FeatureTemplate[] = [
@@ -813,17 +815,7 @@ export const SinnohMap = ({
     return showDp || showPt;
   }).map(getChatotFeature);
 
-  const citiesAndRoutes = CITIES_AND_ROUTES.map(
-    ({ points, label }): MapFeature => ({
-      type: "polygon",
-      points,
-      node: (
-        <MapTooltip title={label}>
-          <MapGlow />
-        </MapTooltip>
-      ),
-    }),
-  );
+  const citiesAndRoutes = CITIES_AND_ROUTES.map(getAreaFeature);
 
   return (
     <InteractableMap

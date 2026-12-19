@@ -1,14 +1,15 @@
 import JohtoKanto from "~/assets/johtoKanto.webp";
 import {
   InteractableMap,
-  MapTooltip,
-  MapGlow,
   type MapFeature,
   type MapCaptureConfig,
   type Point,
 } from "~/components";
-import styled from "@emotion/styled";
-import { getChatotFeature, type FeatureTemplate } from "./mapFeatures";
+import {
+  getAreaFeature,
+  getChatotFeature,
+  type FeatureTemplate,
+} from "./mapFeatures";
 
 const MIN_MAP_WIDTH = 660;
 
@@ -997,12 +998,6 @@ const CITIES_AND_ROUTES: FeatureTemplate[] = [
   },
 ] as const;
 
-const RouteTint = styled.div({
-  width: "100%",
-  height: "100%",
-  filter: "brightness(0.5) sepia(1) saturate(10) hue-rotate(-45deg)",
-});
-
 const CHATOT_LOCATIONS: Point[] = [
   { x: 32.0, y: 40.8 }, // Sprout Tower
   { x: 25.4, y: 27.2 }, // Bell Tower
@@ -1016,24 +1011,7 @@ type HgssMapProps = {
 };
 
 export const HgssMap = ({ features = [], capture, chatot }: HgssMapProps) => {
-  const citiesAndRoutes = CITIES_AND_ROUTES.map(
-    ({ name, points, label }): MapFeature => ({
-      type: "polygon",
-      points,
-      node: (
-        <MapTooltip title={label}>
-          {name.startsWith("route") ? (
-            <RouteTint>
-              <MapGlow />
-            </RouteTint>
-          ) : (
-            <MapGlow />
-          )}
-        </MapTooltip>
-      ),
-    }),
-  );
-
+  const citiesAndRoutes = CITIES_AND_ROUTES.map(getAreaFeature);
   const chatotFeatures = chatot ? CHATOT_LOCATIONS.map(getChatotFeature) : [];
 
   return (

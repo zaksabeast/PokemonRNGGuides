@@ -1,6 +1,8 @@
 import {
+  MapGlow,
   MapKeepScale,
   MapMarker,
+  MapTooltip,
   type MapFeature,
   type Point,
 } from "~/components";
@@ -11,6 +13,19 @@ export type FeatureTemplate = {
   label: string;
   points: Point[];
 };
+
+export const getAreaFeature = ({
+  label,
+  points,
+}: FeatureTemplate): MapFeature => ({
+  type: "polygon",
+  points,
+  node: (
+    <MapTooltip title={label}>
+      <MapGlow />
+    </MapTooltip>
+  ),
+});
 
 export const getChatotFeature = (point: Point): MapFeature => ({
   type: "point",

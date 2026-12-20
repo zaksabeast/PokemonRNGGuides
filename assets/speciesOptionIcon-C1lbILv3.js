@@ -1,0 +1,1 @@
+import{t as e}from"./compiler-runtime-Ctl7r-wH.js";import{t}from"./pokemonIcon-DGPHob1x.js";import{t as n}from"./jsx-runtime-LKYXHABd.js";var r=e(),i=n(),a=24,o=e=>{let n=(0,r.c)(2),{species:o}=e,s;return n[0]===o?s=n[1]:(s=(0,i.jsx)(t,{species:o,size:a}),n[0]=o,n[1]=s),s};export{o as t};

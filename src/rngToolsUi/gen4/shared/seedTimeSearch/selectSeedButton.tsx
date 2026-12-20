@@ -6,7 +6,7 @@ import { selectGen4SeedKeepingMarkersAtom } from "../state/markers";
 
 export type SelectGen4SeedOpts = {
   trackerId: string;
-  coinFlipCount?: number;
+  consumedMtAdvanceCount?: number;
 };
 
 type Props = SelectGen4SeedOpts & {

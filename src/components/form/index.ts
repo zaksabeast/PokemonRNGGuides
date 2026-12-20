@@ -2,7 +2,13 @@ export { FieldFrame, type LabeledFieldProps } from "./base/field";
 export { useFieldIds } from "./base/hooks";
 export { type InfoTooltipContent } from "./base/infoTooltip";
 export { FormSummary, type SummaryRow } from "./base/summary";
-export { FormBody, FormCard, FormSection, FieldRow } from "./base/layout";
+export {
+  FormBody,
+  FormCard,
+  FormSection,
+  FormStepCard,
+  FieldRow,
+} from "./base/layout";
 export {
   TextField,
   FormTextField,
@@ -45,8 +51,14 @@ export {
   type TimeFieldProps,
 } from "./base/timeField";
 export { SwitchGroup } from "./base/switchGroup";
-export { PrimaryButton, OutlinedButton } from "./base/actionButtons";
+export {
+  PrimaryButton,
+  OutlinedButton,
+  TonalIconButton,
+  ChipButton,
+} from "./base/actionButtons";
 export { ToolForm, type ToolFormSubmit } from "./base/toolForm";
+export { StepForm, StepFormActions } from "./base/stepForm";
 
 export { StatGrid, type StatGridProps } from "./pokemon/statGrid";
 export { IvFields, NullableIvFields, IvRangeFields } from "./pokemon/ivFields";

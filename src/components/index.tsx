@@ -22,7 +22,6 @@ export {
 } from "./resultTable";
 export { IpsMerger } from "./ipsMerger";
 export { Countdown } from "./countdown";
-export { YouTubeVideo } from "./youtubeVideo";
 export { ShowIf } from "./showIf";
 export { ShowIfQuery } from "./showIfQuery";
 export { LanguageButton } from "./languageButton";
@@ -50,7 +49,7 @@ export {
   MediaTableRow,
   MediaTableCell,
 } from "./mediaTable";
-export { YouTubeTable } from "./youtubeTable";
+export { YouTubeTable } from "./youtubeTable/youtubeTable";
 export { EqualColumnTable } from "./equalColumnTable";
 export { CopyToClipboardButton } from "./copyToClipboardButton";
 export { LinkButton } from "./linkButton";

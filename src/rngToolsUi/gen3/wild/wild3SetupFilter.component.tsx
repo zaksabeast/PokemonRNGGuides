@@ -197,9 +197,9 @@ export const Wild3SetupFilter = () => {
         />
         <FormSwitchField<FormState>
           name="rngManipulatedLeadPid"
-          label="RNG-manipulated lead PID"
+          label="Using RNG-manipulated lead PID?"
           tooltip={{
-            title: "RNG-manipulated lead PID",
+            title: "Using RNG-manipulated lead PID?",
             description: (
               <>
                 For advanced users.

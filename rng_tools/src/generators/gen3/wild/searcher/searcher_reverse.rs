@@ -387,6 +387,7 @@ fn create_result(
             .cycle_opts
             .generator_cycle_opts(matching_initial_cycle_groups, feebas_vblank_count),
         using_white_flute: opts.using_white_flute,
+        consider_mgba_cycle_timing: opts.cycle_opts.consider_mgba_cycle_timing(),
 
         // overwritten below
         lead: Gen3Lead::Egg,

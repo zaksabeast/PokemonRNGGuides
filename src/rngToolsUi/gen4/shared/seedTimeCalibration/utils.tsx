@@ -68,25 +68,35 @@ export const getCalibrationColumns = (
       />
     ),
   },
-  {
-    title: t["Is Target"],
-    dataIndex: "isTarget",
-    render: (isTarget: boolean) =>
-      isTarget ? <Icon name="CheckCircle" color="Success" size={30} /> : null,
-  },
-  {
-    title: t["Flip Delay"],
-    dataIndex: "flipDelay",
-    render: (flipDelay: boolean) =>
-      flipDelay ? <Icon name="CheckCircle" color="Warning" size={30} /> : null,
-  },
-  { title: t["Delay Offset"], dataIndex: "delayOffset" },
-  { title: t["Second Offset"], dataIndex: "secondOffset" },
-  {
-    title: t["Seed"],
-    dataIndex: "seed",
-    render: (seed: number) => formatHex(seed),
-  },
-  { title: t["Delay"], dataIndex: "delay" },
-  { title: t["Second"], dataIndex: "second" },
+  ...getCalibrationResultColumns(t),
 ];
+
+export const getCalibrationResultColumns = (
+  t: Translations,
+): ResultColumn<CalibrationRow>[] => {
+  return [
+    {
+      title: t["Is Target"],
+      dataIndex: "isTarget",
+      render: (isTarget: boolean) =>
+        isTarget ? <Icon name="CheckCircle" color="Success" size={30} /> : null,
+    },
+    {
+      title: t["Flip Delay"],
+      dataIndex: "flipDelay",
+      render: (flipDelay: boolean) =>
+        flipDelay ? (
+          <Icon name="CheckCircle" color="Warning" size={30} />
+        ) : null,
+    },
+    { title: t["Delay Offset"], dataIndex: "delayOffset" },
+    { title: t["Second Offset"], dataIndex: "secondOffset" },
+    {
+      title: t["Seed"],
+      dataIndex: "seed",
+      render: (seed: number) => formatHex(seed),
+    },
+    { title: t["Delay"], dataIndex: "delay" },
+    { title: t["Second"], dataIndex: "second" },
+  ];
+};

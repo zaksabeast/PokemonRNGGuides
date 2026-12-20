@@ -2,7 +2,7 @@ use super::base_state::{BaseStatic4State, Static4State};
 use super::method1::get_method1_states;
 use super::methodjk::{GateOnCheck1, get_methodjk_states, get_methodjk_sync_state};
 use super::opts::{EncounterSlotLevel, SearchStatic4Opts, Static4LeadInput};
-use super::radar_shiny::get_radar_shiny_states;
+use super::radar_shiny::get_shiny_methodjk_states;
 use super::seed_filter::SeedFilters;
 use crate::gen4::Static4Method;
 use crate::gen4::game_logic::{DpptLogic, HgssLogic};
@@ -46,11 +46,16 @@ pub fn search_static4(opts: &SearchStatic4Opts) -> Vec<Static4State> {
         Static4Method::HgssK => {
             search_seeds!(opts, get_methodjk_states::<HgssLogic, StaticEncounter>)
         }
+        Static4Method::ShinyHgssK => {
+            search_seeds!(opts, get_shiny_methodjk_states::<HgssLogic>)
+        }
         Static4Method::Honey => {
             search_seeds!(opts, get_methodjk_states::<DpptLogic, HoneyEncounter>)
         }
         Static4Method::Radar => search_seeds!(opts, get_radar_states),
-        Static4Method::ShinyRadar => search_seeds!(opts, get_radar_shiny_states),
+        Static4Method::ShinyRadar => {
+            search_seeds!(opts, get_shiny_methodjk_states::<DpptLogic>)
+        }
         Static4Method::DpptWild => {
             search_seeds!(opts, get_methodjk_states::<DpptLogic, WildEncounter>)
         }
@@ -1515,6 +1520,41 @@ mod tests {
                 LeadAbility::CutecharmM,
                 "test_data/method_pokeradar/cutecharm_m.txt"
             );
+
+            assert_list_eq!(results, expected);
+        }
+    }
+
+    mod method_shiny_k {
+        use super::*;
+        use crate::{assert_list_eq, ivs};
+
+        #[test]
+        fn no_lead() {
+            let opts = SearchStatic4Opts {
+                tid: 12345,
+                sid: 54321,
+                offset: 0,
+                method: Static4Method::ShinyHgssK,
+                roamers: None,
+                species: Species::Gyarados,
+                lead: Static4LeadInput::None,
+                filter: PkmFilter {
+                    min_ivs: ivs!(28 / 28 / 28 / 28 / 28 / 28),
+                    ..Default::default()
+                },
+                year: Some(2000),
+                month: None,
+                encounter_slots: single_slot(0),
+                min_delay: 800,
+                max_delay: 900,
+                min_advance: 0,
+                max_advance: 30,
+                force_second: None,
+            };
+            let results = search_static4(&opts);
+            let expected =
+                pokefinder_static!(LeadAbility::None, "test_data/methodk/shiny_gyarados.txt");
 
             assert_list_eq!(results, expected);
         }

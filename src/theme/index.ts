@@ -160,6 +160,8 @@ export const getTheme = ({
   const customTokens = {
     // Text and icons that sit on colorPrimary
     colorOnPrimary: isLightMode ? "#FFFFFF" : "#003546",
+    // The same in both modes, because images don't change with the theme
+    colorImageHighlight: "rgba(123, 44, 191, 0.5)",
   };
 
   return {

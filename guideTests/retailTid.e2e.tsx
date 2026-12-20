@@ -63,8 +63,8 @@ describe("Retail TID/SID guide", () => {
       },
       consoleDateTime: { date: "Jan 1, 2000", time: "20:07" },
       timer: [
-        { duration: "30.646", label: "Seconds" },
-        { duration: "87.554", label: "Delay" },
+        { duration: "30.646", label: "Start game" },
+        { duration: "87.554", label: "Enter overworld" },
       ],
       calibrateTargetText: "Target TID: 23595 / SID: 23615",
     });
@@ -79,8 +79,8 @@ describe("Retail TID/SID guide", () => {
 
     expect(result).toEqual({ delayOffset: "+10", secondOffset: "0" });
     expect(await guide.timerAfterChange(before)).toEqual([
-      { duration: "30.763", label: "Seconds" },
-      { duration: "87.437", label: "Delay" },
+      { duration: "30.763", label: "Start game" },
+      { duration: "87.437", label: "Enter overworld" },
     ]);
   });
 
@@ -96,12 +96,12 @@ describe("Retail TID/SID guide", () => {
       timer: await guide.timerAfterChange(editedTimer),
     }).toEqual({
       editedTimer: [
-        { duration: "22.646", label: "Seconds" },
-        { duration: "87.554", label: "Delay" },
+        { duration: "22.646", label: "Start game" },
+        { duration: "87.554", label: "Enter overworld" },
       ],
       timer: [
-        { duration: "30.646", label: "Seconds" },
-        { duration: "87.554", label: "Delay" },
+        { duration: "30.646", label: "Start game" },
+        { duration: "87.554", label: "Enter overworld" },
       ],
     });
   });
@@ -138,8 +138,8 @@ describe("HGSS retail TID/SID guide", () => {
       },
       consoleDateTime: { date: "Jan 1, 2000", time: "20:07" },
       timer: [
-        { duration: "27.646", label: "Seconds" },
-        { duration: "87.554", label: "Delay" },
+        { duration: "27.646", label: "Start game" },
+        { duration: "87.554", label: "Enter overworld" },
       ],
       calibrateTargetText: "Target TID: 23595 / SID: 23615",
     });
@@ -154,8 +154,8 @@ describe("HGSS retail TID/SID guide", () => {
 
     expect(result).toEqual({ delayOffset: "+10", secondOffset: "0" });
     expect(await guide.timerAfterChange(before)).toEqual([
-      { duration: "27.763", label: "Seconds" },
-      { duration: "87.437", label: "Delay" },
+      { duration: "27.763", label: "Start game" },
+      { duration: "87.437", label: "Enter overworld" },
     ]);
   });
 });

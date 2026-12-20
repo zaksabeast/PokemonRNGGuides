@@ -17,18 +17,27 @@
   addedOn: "2025-05-09"
 ---
 
+<YouTubeTable
+  videos={[
+    {
+      title: "Get Pokérus",
+      id: "ySpe6-4xCNc",
+    },
+  ]}
+/>
+
 <Gist>Gist: Be infected by Pokérus</Gist>
-
-## Tools
-
-- [mGBA](/mgba-setup)
-- Download [Pokérus lua script](https://raw.githubusercontent.com/RainingChain/pk_emu_scripts/refs/heads/main/Gen3/pokerus.lua)
 
 ## Pokérus
 
 After each wild battle, there is a 1 / 21,845 chance that one of your Pokémon will be infected with Pokérus. While infected by Pokérus, EVs gained from battling are doubled. Pokérus is notably required to get optimal low-level Pokémon such as Level 5 Smeargle with Dragon Rage.
 
 ![Pokémon infected by Pokérus](/images/Emerald/pokerus.png)
+
+## Tools
+
+- [mGBA](/mgba-setup)
+- Download [Pokérus lua script](https://raw.githubusercontent.com/RainingChain/pk_emu_scripts/refs/heads/main/Gen3/pokerus.lua)
 
 ## Step 1 : Setup
 
@@ -55,8 +64,6 @@ After each wild battle, there is a 1 / 21,845 chance that one of your Pokémon w
 1. Reload your previous savestate (taken during the battle), and advance time with `Ctrl + N` until the Current advance matches the target advance calculated in the last step.
 1. Once they match, press `A` with the game paused, and while holding `A`, unpause the game with `Ctrl + P`.
 1. Check the summary of all your Pokémon to verify if one of them has Pokérus.
-
-<YouTubeVideo id="ySpe6-4xCNc" />
 
 ## Credits
 

@@ -26,7 +26,7 @@ import { targetAdvanceAfterPaintingTitle } from "./labels";
 export const validator = z
   .object({
     nature: z.enum(nature),
-    gender: z.enum(gender),
+    gender: z.enum(gender).nullable(),
     ability: z.enum(ability12).nullable(),
     generate_even_if_impossible: z.boolean(),
     rareCandy: z.number().min(0).max(99),
@@ -250,6 +250,7 @@ export const createColumns = (
   lastRareCandyValue: number,
   onRemove: (onRemove: CaughtMonResult) => void,
   onUpdateCalib?: (selected: CaughtMonResult) => void,
+  showAdvancedFields = true,
 ): ResultColumn<CaughtMonResult>[] => {
   return [
     {
@@ -307,6 +308,7 @@ export const createColumns = (
     {
       title: "Remove",
       dataIndex: "advance",
+      show: showAdvancedFields,
       render: (_, values) => {
         return (
           <Button
@@ -322,7 +324,7 @@ export const createColumns = (
         );
       },
     },
-    ...ivInfoColumns(lastRareCandyValue),
+    ...(showAdvancedFields ? ivInfoColumns(lastRareCandyValue) : []),
   ];
 };
 

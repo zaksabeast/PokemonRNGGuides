@@ -1,25 +1,21 @@
 import Sinnoh from "~/assets/sinnoh.webp";
 import {
   Typography,
-  PixelImage,
   Icon,
   InteractableMap,
-  MapTooltip,
-  MapGlow,
   MapKeepScale,
   MapMarker,
   type Point,
   type MapFeature,
   type MapCaptureConfig,
 } from "~/components";
-import styled from "@emotion/styled";
 import { type HoneyTreeLocation } from "~/rngTools";
-
-type FeatureTemplate = {
-  name: string;
-  label: string;
-  points: Point[];
-};
+import {
+  getAreaFeature,
+  getChatotFeature,
+  type FeatureTemplate,
+} from "./mapFeatures";
+import { MapSprite } from "./mapSprite";
 
 const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
@@ -685,82 +681,56 @@ type HoneyTreeFeature = {
 };
 
 const HONEY_TREES: HoneyTreeFeature[] = [
-  { x: 28.1, y: 42.7, location: "Route205North" },
-  { x: 23.4, y: 48.0, location: "EternaForestOutside" },
-  { x: 18.6, y: 50.4, location: "FuegoIronworksOutside" },
-  { x: 17.3, y: 54.1, location: "FloaromaMeadow" },
-  { x: 22.2, y: 57.4, location: "Route205South" },
-  { x: 25.7, y: 61.0, location: "ValleyWindworksOutside" },
-  { x: 8.5, y: 73.0, location: "Route218" },
-  { x: 29.1, y: 91.8, location: "Route221" },
-  { x: 31.3, y: 58.6, location: "Route206" },
-  { x: 33.8, y: 67.5, location: "Route207" },
-  { x: 44.2, y: 66.6, location: "Route208" },
-  { x: 46.6, y: 71.6, location: "Route212North" },
-  { x: 53.0, y: 84.2, location: "Route212South" },
-  { x: 67.8, y: 79.1, location: "Route213" },
-  { x: 83.1, y: 75.0, location: "Route222" },
-  { x: 72.7, y: 65.6, location: "Route214" },
-  { x: 61.1, y: 49.9, location: "Route215" },
-  { x: 57.3, y: 53.8, location: "Route210South" },
-  { x: 55.1, y: 41.5, location: "Route210North" },
-  { x: 43.4, y: 41.7, location: "Route211East" },
-  { x: 54.7, y: 67.0, location: "Route209" },
+  { x: 28.1, y: 46.2, location: "Route205North" },
+  { x: 23.4, y: 51.5, location: "EternaForestOutside" },
+  { x: 18.6, y: 53.9, location: "FuegoIronworksOutside" },
+  { x: 17.3, y: 57.6, location: "FloaromaMeadow" },
+  { x: 22.2, y: 60.9, location: "Route205South" },
+  { x: 25.7, y: 64.5, location: "ValleyWindworksOutside" },
+  { x: 8.5, y: 76.5, location: "Route218" },
+  { x: 29.1, y: 95.3, location: "Route221" },
+  { x: 31.3, y: 62.1, location: "Route206" },
+  { x: 33.8, y: 71.0, location: "Route207" },
+  { x: 44.2, y: 70.1, location: "Route208" },
+  { x: 46.6, y: 75.1, location: "Route212North" },
+  { x: 53.0, y: 87.7, location: "Route212South" },
+  { x: 67.8, y: 82.6, location: "Route213" },
+  { x: 83.1, y: 78.5, location: "Route222" },
+  { x: 72.7, y: 69.1, location: "Route214" },
+  { x: 61.1, y: 53.4, location: "Route215" },
+  { x: 57.3, y: 57.3, location: "Route210South" },
+  { x: 55.1, y: 45.0, location: "Route210North" },
+  { x: 43.4, y: 45.2, location: "Route211East" },
+  { x: 54.7, y: 70.5, location: "Route209" },
 ];
 
 const CHATOT_LOCATIONS: (Point & { games: ("dp" | "pt")[] })[] = [
   {
     x: 80.0,
-    y: 75.0,
+    y: 78.7,
     games: ["dp", "pt"],
   },
   {
     x: 35.0,
-    y: 42.0,
+    y: 45.7,
     games: ["dp", "pt"],
   },
   {
     x: 89.8,
-    y: 45.0,
+    y: 48.7,
     games: ["dp"],
   },
   {
     x: 70.6,
-    y: 83.0,
+    y: 86.7,
     games: ["pt"],
   },
   {
     x: 10.9,
-    y: 73.2,
+    y: 76.9,
     games: ["pt"],
   },
 ];
-
-const getChatotFeature = (point: Point): MapFeature => ({
-  type: "point",
-  point,
-  node: (
-    <MapKeepScale>
-      <MapMarker trackerId={`chatot-${point.x}-${point.y}`} p={4}>
-        <SpriteContainer>
-          <Sprite name="Chatot" />
-        </SpriteContainer>
-      </MapMarker>
-    </MapKeepScale>
-  ),
-});
-
-const SpriteContainer = styled.div({
-  width: 22,
-  height: 22,
-  overflow: "hidden",
-});
-
-const Sprite = styled(PixelImage)({
-  position: "relative",
-  top: -8,
-  left: -10,
-});
 
 type HoneyTreeMarkerProps = {
   isRecommended: boolean;
@@ -784,11 +754,7 @@ const HoneyTreeMarker = ({
       onClick={onClick ?? undefined}
     >
       <Icon name="TreeLine" color="Warning" size={20} />
-      {isMunchlax && (
-        <SpriteContainer>
-          <Sprite name="Munchlax" />
-        </SpriteContainer>
-      )}
+      {isMunchlax && <MapSprite name="Munchlax" />}
       {isRecommended && (
         <Typography.Text whiteSpace="nowrap" color="Success">
           Recommended
@@ -849,17 +815,7 @@ export const SinnohMap = ({
     return showDp || showPt;
   }).map(getChatotFeature);
 
-  const citiesAndRoutes = CITIES_AND_ROUTES.map(
-    ({ points, label }): MapFeature => ({
-      type: "polygon",
-      points,
-      node: (
-        <MapTooltip title={label}>
-          <MapGlow />
-        </MapTooltip>
-      ),
-    }),
-  );
+  const citiesAndRoutes = CITIES_AND_ROUTES.map(getAreaFeature);
 
   return (
     <InteractableMap

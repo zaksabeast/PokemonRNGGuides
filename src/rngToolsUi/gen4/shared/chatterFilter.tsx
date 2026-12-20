@@ -82,7 +82,7 @@ const playBuffer = (
   src.start();
 
   // Cap play time in seconds
-  src.stop(ctx.currentTime + 0.5);
+  src.stop(ctx.currentTime + 2.0);
 
   return src;
 };

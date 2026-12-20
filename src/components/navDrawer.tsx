@@ -32,7 +32,7 @@ const NewTag = () => {
     <Tag
       width={47}
       textAlign="center"
-      color="TextLightSolid"
+      color="OnPrimary"
       backgroundColor="Primary"
       mr={8}
     >

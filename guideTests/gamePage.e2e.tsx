@@ -6,14 +6,14 @@ describe("FireRed and LeafGreen game page", () => {
     const page = await openGamePage("/fire-red-and-leaf-green/");
 
     expect(page.readSetupGuides()).toEqual({
-      setup: "Retail",
+      setup: "Real time",
       pokemonRngGuides: ["Starter, Legend, and Fossil RNG"],
     });
 
-    const emulatorGuides = await page.pickSetup("Emulator");
+    const emulatorGuides = await page.pickSetup("Freeze time");
 
     expect(emulatorGuides).toEqual({
-      setup: "Emulator",
+      setup: "Freeze time",
       pokemonRngGuides: ["Egg RNG", "Static RNG", "Wild RNG"],
     });
   });

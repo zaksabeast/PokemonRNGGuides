@@ -6,6 +6,7 @@ import { Flex } from "./flex";
 import { settings } from "~/settings";
 import { Link } from "./link";
 import { LinkButton } from "./linkButton";
+import { useNavDrawerCollapsed } from "~/state/navDrawer";
 import { setTheme, type ThemeMode } from "~/theme/themeMode";
 import { styledPropGuard } from "~/utils/styled";
 import React from "react";
@@ -21,6 +22,29 @@ const NonMobileDisplay = styled(Flex)(({ theme }) => ({
     display: "none",
   },
 }));
+
+const DesktopDisplay = styled(Flex)(({ theme }) => ({
+  [theme.mediaQueries.down("desktop")]: {
+    display: "none",
+  },
+}));
+
+const NavDrawerToggleButton = () => {
+  const [navDrawerCollapsed, setNavDrawerCollapsed] = useNavDrawerCollapsed();
+
+  return (
+    <DesktopDisplay>
+      <Button
+        type="text"
+        trackerId="toggle_nav_drawer"
+        onClick={() => setNavDrawerCollapsed(!navDrawerCollapsed)}
+        icon={<Icon name="Menu" size={20} />}
+        aria-label="Navigation menu"
+        aria-expanded={!navDrawerCollapsed}
+      />
+    </DesktopDisplay>
+  );
+};
 
 type BaseContributeButtonProps = { id: string; children?: React.ReactNode };
 
@@ -73,8 +97,8 @@ const HeaderTitle = styled.span(({ theme }) => ({
   },
 }));
 
-const StyledHeader = styled(Layout.Header)({
-  zIndex: 100,
+const StyledHeader = styled(Layout.Header)(({ theme }) => ({
+  zIndex: theme.zIndex.appBar,
   position: "fixed",
   top: 0,
   width: "100%",
@@ -85,7 +109,7 @@ const StyledHeader = styled(Layout.Header)({
   paddingTop: 0,
   paddingBottom: 0,
   display: "flex",
-});
+}));
 
 export const Header = () => {
   return (
@@ -98,6 +122,7 @@ export const Header = () => {
         ph={18}
       >
         <Flex align="center">
+          <NavDrawerToggleButton />
           <Link href="/" display="flex">
             <Button trackerId="home" type="text">
               <HeaderTitle>Pokemon RNG</HeaderTitle>

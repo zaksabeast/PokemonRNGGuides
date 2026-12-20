@@ -21,6 +21,12 @@ Choose the game and console you're playing below then continue to the next step.
 
 <Gen4ConfigSetup />
 
+You need to use either the Coin Flip or Friendship Checker Poketch app to confirm your RNG seed during this process.
+
+Select the app you'll use. If you don't have the Coin Flip, choose the Friendship Checker.
+
+<Gen4SeedPoketchAppSetup />
+
 </Step>
 
 <Step step={1}>
@@ -39,16 +45,28 @@ Type your TID and other info below, then choose the lottery prize you want to wi
 
 1. If you're on Platinum, set your console date to **12/31/2099** on NDS or **12/31/2050** on 3DS.
 2. Have at least one Chatot with Chatter (two is optimal).
-3. Switch your Poketch to the Coin Flip app.
+3. Switch your Poketch to the <Gen4ShowIf seedPoketchApp="coinFlip">Coin Flip</Gen4ShowIf><Gen4ShowIf seedPoketchApp="friendshipChecker">Friendship Checker</Gen4ShowIf> app.
 4. Save next to the Group NPC, south of the Jubilife TV station.
 
 <Pixelate>
 
 <EqualColumnTable>
 
+<Gen4ShowIf seedPoketchApp="coinFlip">
+
 | Group NPC                                                   | Coin Flip App                                                           |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![Group NPC](/images/Diamond-Pearl-Platinum/group-npc.webp) | ![Poketch Coin Flip App](/images/Diamond-Pearl-Platinum/coin-flip.webp) |
+
+</Gen4ShowIf>
+
+<Gen4ShowIf seedPoketchApp="friendshipChecker">
+
+| Group NPC                                                   | Friendship Checker App                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![Group NPC](/images/Diamond-Pearl-Platinum/group-npc.webp) | ![Poketch Friendship Checker App](/images/Diamond-Pearl-Platinum/friendship-checker.webp) |
+
+</Gen4ShowIf>
 
 </EqualColumnTable>
 
@@ -82,7 +100,7 @@ Type your TID and other info below, then choose the lottery prize you want to wi
      Exit the settings on your console and restart your console.
    </Gen4ShowIf>
 3. When the first timer ends, <Gen4ShowIf is3dsNormalSettings is3dsAltSettings>press `L + R + Start + Select` to soft reset the game.</Gen4ShowIf><Gen4ShowIf isNdsDsi>press `A` to start the game.</Gen4ShowIf>
-4. Get to the screen where you load your save.
+4. Get to the screen where you load your save. <Gen4ShowIf seedPoketchApp="friendshipChecker">Start recording your bottom screen with your phone.</Gen4ShowIf>
 5. Immediately press `A` when the second timer to goes off.
 
 > [!TIP]
@@ -91,6 +109,8 @@ Type your TID and other info below, then choose the lottery prize you want to wi
 <Gen4EmbeddedTimer />
 
 ## Calibrate the seed
+
+<Gen4ShowIf seedPoketchApp="coinFlip">
 
 1. Click "Generate" below to generate a list of possible seeds you hit.
 2. Flip the coin in the Poketch and click the heads or tails buttons below to filter results.
@@ -107,17 +127,42 @@ Type your TID and other info below, then choose the lottery prize you want to wi
 
 <DpptCoinFlipSeedCalibrator />
 
+</Gen4ShowIf>
+
+<Gen4ShowIf seedPoketchApp="friendshipChecker">
+
+<FriendshipCheckerSeedCalibrator />
+
+After clicking "Find seed":
+
+1. If both animations match your recording, click "Matches". Otherwise, click "No match" to see the next one, or "Not sure, skip" to come back to it later.
+2. Clicking "Matches" calibrates your timer. If "Is Target" isn't checked, try to hit your target again.
+
+</Gen4ShowIf>
+
 </Step>
 
 <Step step={3}>
 
 ## Advance to target
 
+<Gen4ShowIf seedPoketchApp="coinFlip">
+
 1. Press "Generate" below to generate a list of coin flips.
 2. Flip the coin in the Poketch and click the heads or tails buttons to track your current advance.
 3. Stop right before your target advance, then move on to the next step.
 
 <DpptCoinFlipAdvanceFilter />
+
+</Gen4ShowIf>
+
+<Gen4ShowIf seedPoketchApp="friendshipChecker">
+
+You're already at your target advance. Opening the Friendship Checker twice used exactly the advances your prize needs.
+
+Move on to the next step without opening the Friendship Checker again.
+
+</Gen4ShowIf>
 
 </Step>
 

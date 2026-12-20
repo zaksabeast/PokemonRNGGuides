@@ -5,6 +5,7 @@ import {
   pokemonIconColumns,
   type PokemonIconCell,
 } from "~/utils/pokemonIconManifest";
+import { getPokemonIconGridPosition } from "~/utils/pokemonIconGrid";
 import { styledPropGuard } from "~/utils/styled";
 
 export type PokemonIconProps = {
@@ -19,18 +20,22 @@ const Sprite = styled(
 )<{
   $size: number;
   $cell: PokemonIconCell;
-}>(({ $size, $cell: [sheet, index] }) => ({
-  display: "inline-block",
-  width: "1em",
-  height: "1em",
-  fontSize: $size,
-  flexShrink: 0,
-  verticalAlign: "middle",
-  backgroundRepeat: "no-repeat",
-  backgroundImage: `url(${sheet.url})`,
-  backgroundSize: `${pokemonIconColumns}em ${sheet.rows}em`,
-  backgroundPosition: `${-(index % pokemonIconColumns)}em ${-Math.floor(index / pokemonIconColumns)}em`,
-}));
+}>(({ $size, $cell: [sheet, index] }) => {
+  const { column, row } = getPokemonIconGridPosition(index);
+
+  return {
+    display: "inline-block",
+    width: "1em",
+    height: "1em",
+    fontSize: $size,
+    flexShrink: 0,
+    verticalAlign: "middle",
+    backgroundRepeat: "no-repeat",
+    backgroundImage: `url(${sheet.url})`,
+    backgroundSize: `${pokemonIconColumns}em ${sheet.rows}em`,
+    backgroundPosition: `${-column}em ${-row}em`,
+  };
+});
 
 export const PokemonIcon = ({
   species,

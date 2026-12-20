@@ -20,7 +20,6 @@ import {
 import {
   Flex,
   Gist,
-  YouTubeVideo,
   PixelImage,
   Countdown,
   ShowIf,
@@ -78,7 +77,6 @@ const nonTools = {
   a: MarkdownA,
   Summary: MarkdownSummary,
   Text: MarkdownParagraph,
-  YouTubeVideo,
   PixelImage,
   Image: MarkdownImage,
   Alert,
@@ -194,13 +192,9 @@ const tools = {
     () => import("~/rngToolsUi/gen3/wild/wild3Calib"),
     (mod) => mod.Wild3Calib,
   ),
-  Wild3LeadCycleSpeedSelector: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3LeadCycleSpeedSelector"),
-    (mod) => mod.Wild3LeadCycleSpeedSelector,
-  ),
-  Wild3TargetSetupAndLeadInputStandalone: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3TargetSetupAndLeadInput"),
-    (mod) => mod.Wild3TargetSetupAndLeadInputStandalone,
+  Wild3LikelihoodCalibrator: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3LikelihoodCalibrator"),
+    (mod) => mod.Wild3LikelihoodCalibrator,
   ),
   Gen3PidSpeedCalculator: lazyLoad(
     () => import("~/rngToolsUi/gen3/pidSpeedCalculator"),
@@ -245,6 +239,14 @@ const tools = {
   Wild3TargetSetupSearcher_WithSetTargetSetup: lazyLoad(
     () => import("~/rngToolsUi/gen3/wild/wild3"),
     (mod) => mod.Wild3TargetSetupSearcher_WithSetTargetSetup,
+  ),
+  Wild3ShowInstructionsControl: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3ShowInstructionsControl,
+  ),
+  Wild3Instructions: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3"),
+    (mod) => mod.Wild3Instructions,
   ),
   Gen3TidSidGenerator: lazyLoad(
     () => import("~/rngToolsUi/gen3/tidsid"),
@@ -454,6 +456,14 @@ const tools = {
     () => import("~/rngToolsUi/gen4/shared/dpptCoinFlip/seedFinder"),
     (mod) => mod.DpptCoinFlipSeedFinder,
   ),
+  FriendshipCheckerSeedFinder: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/friendshipChecker/seedFinder"),
+    (mod) => mod.FriendshipCheckerSeedFinder,
+  ),
+  FriendshipCheckerSeedCalibrator: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/friendshipChecker/seedCalibrator"),
+    (mod) => mod.FriendshipCheckerSeedCalibrator,
+  ),
   HoneyTreeFindEncounter: lazyLoad(
     () => import("~/rngToolsUi/gen4/honeyTree/findEncounter"),
     (mod) => mod.HoneyTreeFindEncounter,
@@ -505,6 +515,10 @@ const tools = {
   Gen4AdvanceMethodSetup: lazyLoad(
     () => import("~/rngToolsUi/gen4/shared/advanceMethodSetup"),
     (mod) => mod.Gen4AdvanceMethodSetup,
+  ),
+  Gen4SeedPoketchAppSetup: lazyLoad(
+    () => import("~/rngToolsUi/gen4/shared/seedPoketchAppSetup"),
+    (mod) => mod.Gen4SeedPoketchAppSetup,
   ),
   Gen4EmbeddedTimer: lazyLoad(
     () => import("~/rngToolsUi/gen4/shared/timer"),
@@ -569,6 +583,10 @@ const tools = {
   PokeRadar4PatchGrid: lazyLoad(
     () => import("~/rngToolsUi/gen4/pokeradar/patchGrid"),
     (mod) => mod.PokeRadar4PatchGrid,
+  ),
+  StandaloneHgssMap: lazyLoad(
+    () => import("~/rngToolsUi/gen4/standaloneHgssMap"),
+    (mod) => mod.StandaloneHgssMap,
   ),
 };
 

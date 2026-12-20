@@ -2,10 +2,8 @@ import { expect } from "vitest";
 import type { Route } from "~/routes/defs";
 import { renderGuide } from "../utils/render";
 import {
-  closestAncestor,
-  getInnermostElementWithText,
+  getByLabel,
   getOnly,
-  getRadioOptionLabel,
   getText,
   readTextNodes,
   waitFor,
@@ -16,33 +14,29 @@ export type SetupGuides = {
   pokemonRngGuides: string[];
 };
 
-const SETUP_LABEL = "Your setup";
+const SETUP_LABEL = "Method";
 const POKEMON_RNG_HEADING = "Pokemon RNG";
-const RADIO_SELECTOR = "input[type=radio]";
 
-const hasRadios = (element: Element) => {
-  return element.querySelector(RADIO_SELECTOR) != null;
-};
-
-const getRadioGroupAround = (element: Element) => {
-  const group = closestAncestor(element, hasRadios);
-  if (group == null) {
-    throw new Error("No radios around the setup label");
-  }
-
-  return group;
+const readFirstText = (element: Element) => {
+  return readTextNodes(element)[0] ?? "";
 };
 
 const getSetupRadios = (root: ParentNode) => {
-  const label = getInnermostElementWithText(root, SETUP_LABEL);
-  const group = getRadioGroupAround(label);
+  const group = getByLabel(root, SETUP_LABEL);
 
-  return [...group.querySelectorAll<HTMLInputElement>(RADIO_SELECTOR)];
+  return [...group.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+};
+
+// Each option shows its name before its alias, description, and guide count
+const getSetupName = (radio: HTMLInputElement) => {
+  const option = radio.closest("label");
+
+  return option == null ? "" : readFirstText(option);
 };
 
 const getSetupRadio = (root: ParentNode, setup: string) => {
   const radios = getSetupRadios(root).filter(
-    (radio) => getRadioOptionLabel(radio) === setup,
+    (radio) => getSetupName(radio) === setup,
   );
 
   return getOnly(radios, `setup named "${setup}"`);
@@ -52,10 +46,6 @@ const isSectionHeadedBy = (section: Element, heading: string) => {
   const headingElement = section.querySelector("h2");
 
   return headingElement != null && getText(headingElement) === heading;
-};
-
-const readFirstText = (element: Element) => {
-  return readTextNodes(element)[0] ?? "";
 };
 
 const readGuideTitles = (root: ParentNode, heading: string) => {
@@ -78,7 +68,7 @@ export const openGamePage = async (route: Route) => {
     );
 
     return {
-      setup: checkedRadio == null ? null : getRadioOptionLabel(checkedRadio),
+      setup: checkedRadio == null ? null : getSetupName(checkedRadio),
       pokemonRngGuides: readGuideTitles(container, POKEMON_RNG_HEADING),
     };
   };

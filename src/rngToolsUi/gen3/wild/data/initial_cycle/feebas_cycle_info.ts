@@ -155,7 +155,7 @@ const getFeebasCycleDistributionsFromContext = (
     );
 };
 
-const getFeebasCycleDistributionsForAllVblankCounts = (
+export const getFeebasCycleDistributionsForAllVblankCounts = (
   feebasCycle: number,
   weather: Wild3Weather,
 ): Wild3InitialCycleDistribution[] => {

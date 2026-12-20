@@ -1,6 +1,16 @@
 import { atom } from "jotai";
 import { sanitizeFlips } from "../dpptCoinFlip/utils";
 import { sanitizeElmCalls } from "../hgssElmCalls/utils";
+import type { WithPartyFields } from "../friendshipChecker/partyForm";
+import type { FriendshipCheckerState } from "../friendshipChecker/progress";
+import type {
+  CalibrationRow,
+  SeedCalibratorFormState,
+} from "../seedTimeCalibration/utils";
+import type {
+  SeedTimeSearchFormState,
+  SeedTimeSearchRow,
+} from "../seedTimeSearch/utils";
 import {
   gen4TargetAtom,
   selectGen4TargetAtom,
@@ -10,6 +20,14 @@ import {
 export type Gen4Markers = {
   coinFlips: string;
   elmCalls: string;
+  friendshipCheckerFinder: FriendshipCheckerState<
+    SeedTimeSearchRow,
+    WithPartyFields<SeedTimeSearchFormState>
+  > | null;
+  friendshipCheckerCalibrator: FriendshipCheckerState<
+    CalibrationRow,
+    WithPartyFields<SeedCalibratorFormState>
+  > | null;
 };
 
 type TaggedGen4Markers = Gen4Markers & {
@@ -19,6 +37,8 @@ type TaggedGen4Markers = Gen4Markers & {
 const noGen4Markers: Gen4Markers = {
   coinFlips: "",
   elmCalls: "",
+  friendshipCheckerFinder: null,
+  friendshipCheckerCalibrator: null,
 };
 
 const markersAtom = atom<TaggedGen4Markers>({
@@ -39,6 +59,14 @@ export const setGen4MarkersAtom = atom(
     set(markersAtom, {
       coinFlips: sanitizeFlips(markers.coinFlips ?? prev.coinFlips),
       elmCalls: sanitizeElmCalls(markers.elmCalls ?? prev.elmCalls),
+      friendshipCheckerFinder:
+        markers.friendshipCheckerFinder === undefined
+          ? prev.friendshipCheckerFinder
+          : markers.friendshipCheckerFinder,
+      friendshipCheckerCalibrator:
+        markers.friendshipCheckerCalibrator === undefined
+          ? prev.friendshipCheckerCalibrator
+          : markers.friendshipCheckerCalibrator,
       targetId: get(gen4TargetAtom)?.id ?? null,
     });
   },

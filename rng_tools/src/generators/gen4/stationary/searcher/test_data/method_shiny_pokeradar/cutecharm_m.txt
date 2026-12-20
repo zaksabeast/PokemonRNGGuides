@@ -21,6 +21,7 @@ ED10036E	17	None	0: Snover	33	7AF18252	Star	Modest	0: Snow Warning	29	29	28	28	2
 ED10036E	2	None	0: Snover	33	7AF18252	Star	Modest	0: Snow Warning	29	29	28	28	29	30	Fire	35	♀	Likes to run
 DC080371	27	None	0: Snover	33	4183B920	Star	Careful	0: Snow Warning	29	29	29	31	31	30	Ice	65	♀	Mischievous
 8F16035D	18	None	0: Snover	33	33B8CB1E	Star	Jolly	0: Snow Warning	29	30	30	30	28	30	Fighting	49	♀	Proud of its power
+0F16035D	3	None	0: Snover	33	33B8CB1E	Star	Jolly	0: Snow Warning	29	30	30	30	28	30	Fighting	49	♀	Proud of its power
 480D033B	9	None	0: Snover	33	0EBFF61A	Star	Brave	0: Snow Warning	29	30	30	31	28	31	Bug	49	♀	Alert to sounds
 8C080370	23	None	0: Snover	33	BA9C4238	Star	Rash	0: Snow Warning	29	31	28	31	28	28	Rock	41	♀	Mischievous
 730B035A	4	None	0: Snover	33	A8A45006	Square	Adamant	0: Snow Warning	30	28	28	30	28	30	Fighting	45	♀	Highly curious

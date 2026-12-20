@@ -10,7 +10,7 @@ import { type Translation } from "~/translations";
 import { type SeedTimeSearchFormState } from "./utils";
 
 type Props = {
-  filterItemCountLabel: Translation;
+  filterItemCountLabel: Translation | null;
 };
 
 export const SeedTimeSearchFields = ({ filterItemCountLabel }: Props) => {
@@ -46,11 +46,13 @@ export const SeedTimeSearchFields = ({ filterItemCountLabel }: Props) => {
           numType="decimal"
         />
       </FieldRow>
-      <FormNumberField<SeedTimeSearchFormState>
-        name="filterItemCount"
-        label={t[filterItemCountLabel]}
-        numType="decimal"
-      />
+      {filterItemCountLabel != null && (
+        <FormNumberField<SeedTimeSearchFormState>
+          name="filterItemCount"
+          label={t[filterItemCountLabel]}
+          numType="decimal"
+        />
+      )}
     </FormSection>
   );
 };

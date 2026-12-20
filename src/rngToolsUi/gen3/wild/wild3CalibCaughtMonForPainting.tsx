@@ -6,6 +6,7 @@ import { formatLargeInteger } from "~/utils/formatLargeInteger";
 import { createAllStats0 } from "~/types";
 import { Nature, rngTools, Species } from "~/rngTools";
 import type { TargetSetup } from "./wild3TargetSetupInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import clamp from "lodash-es/clamp";
 import { Tooltip } from "antd";
 import { getGen3IvRating } from "../ivRater";
@@ -49,6 +50,8 @@ const createTargetSetupAtVictoryRoad = (targetPaintingAdvs: {
     safariPokeblock: null,
     aceSid: null, // Unused
     feebasVblankCount: null,
+    feebasCycle: null,
+    cycleOptions: { ...defaultWild3CycleOptions, leadCycleSpeed: 0 },
   };
 };
 

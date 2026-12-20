@@ -51,7 +51,8 @@ export type Gen4Target = {
   lcrngAdvance: number | null;
   mtAdvance: number | null;
   roamerAdvances: number;
-  coinFlipCount: number;
+  consumedMtAdvanceCount: number;
+  friendshipCheckerPartySize: number | null;
   details: Gen4TargetDetails | null;
 };
 
@@ -70,7 +71,8 @@ const createGen4Target = (
   lcrngAdvance: null,
   mtAdvance: null,
   roamerAdvances: 0,
-  coinFlipCount: 0,
+  consumedMtAdvanceCount: 0,
+  friendshipCheckerPartySize: null,
   details: null,
   ...input,
   id: uniqueId(),

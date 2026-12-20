@@ -2,8 +2,7 @@ import {
   type AceSidConfig,
   getSidResultingInShiny,
 } from "../pokemonRng/shared";
-import { Wild3SearcherCycleData, Gen3Method } from "~/rngTools";
-import { ResultColumn, ResultTable, Icon, Link, Flex } from "~/components";
+import { ResultColumn, ResultTable, Icon, Flex } from "~/components";
 import { formatLargeInteger } from "~/utils/formatLargeInteger";
 import { formatProbability } from "~/utils/formatProbability";
 import React from "react";
@@ -31,32 +30,21 @@ import { FeebasTileVisualizerButton } from "./feebasMap";
 import { Wild3UiMapNameWithAudioTooltip } from "./wild3UiMapNameWithAudioTooltip";
 
 import {
-  type Wild3AudioInfluences,
   getCommonWild3CycleData,
   formatWild3Likelihood,
 } from "./wild3AudioInfluences";
+import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
+import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 
-const getMethodLikelihoodColumValue = (
-  cycleData: Wild3SearcherCycleData,
-  method: Gen3Method,
-) => {
-  const content = formatProbability(cycleData.method_probability);
-  const end =
-    cycleData.initial_cycle_range.start + cycleData.initial_cycle_range.len;
-  const startTxt = formatLargeInteger(cycleData.initial_cycle_range.start);
-  const endTxt = formatLargeInteger(end);
-  const tooltip =
-    end === 0
-      ? `Method ${method} can't be triggered.`
-      : `Method ${method} is triggered if the cycle counter is between ${startTxt} and ${endTxt}.`;
-  return {
-    tooltip: tooltip,
-    content,
-  };
-};
+const formatLikelihoodMethod = ({
+  method,
+  feebas_vblank_count,
+}: ResultSetupInfo): string =>
+  feebas_vblank_count == null ? method : `${method}-F${feebas_vblank_count}`;
 
 const getResultSetupInfoColumns = ({
   rngManipulatedLeadPid,
+  showLevels,
   showMassOutbreak,
   showRequiredPokeblock,
   showRequiresWhiteFlute,
@@ -64,6 +52,7 @@ const getResultSetupInfoColumns = ({
   isFishingInFeebasMap,
 }: {
   rngManipulatedLeadPid: boolean;
+  showLevels: boolean;
   showMassOutbreak: boolean;
   showRequiredPokeblock: boolean;
   showRequiresWhiteFlute: boolean;
@@ -140,7 +129,7 @@ const getResultSetupInfoColumns = ({
         </Wild3UiMapNameWithAudioTooltip>
       ),
     },
-    { title: "Level", dataIndex: "lvl" },
+    { title: "Level", dataIndex: "lvl", show: showLevels },
     { title: "Player action", dataIndex: "actionName" },
     {
       title: "Fishing spot",
@@ -155,19 +144,6 @@ const getResultSetupInfoColumns = ({
           />
         ) : null;
       },
-    },
-    {
-      title: (
-        <span>
-          Feebas tile check
-          <br />
-          VBlanks
-        </span>
-      ),
-      key: "feebasVblankCount",
-      dataIndex: "feebas_vblank_count",
-      render: (count) => count ?? "N/A",
-      show: isFishingInFeebasMap,
     },
     {
       title: (
@@ -247,7 +223,7 @@ const getResultSetupInfoColumns = ({
         const text = formatWild3Likelihood(data);
         const isVeryReliableSetup =
           text === "100%" && values.lead === "Egg" && values.method === "Wild1";
-        const title = `Method ${values.method}${isVeryReliableSetup ? " (Very reliable setup)" : ""}`;
+        const title = `Method ${formatLikelihoodMethod(values)}${isVeryReliableSetup ? " (Very reliable setup)" : ""}`;
 
         return tooltipHelper({
           content: (
@@ -301,87 +277,20 @@ const getResultSetupInfoColumns = ({
         },
       },
       {
-        title: (
-          <div>
-            {"Method Likelihood by "}
-            <Link href="/gba-methods-lead-impact/" newTab>
-              Lead Speed
-            </Link>
-          </div>
-        ),
-        key: "methodLikelihoodByLeadSpeed",
-        type: "group",
-        columns: [
-          {
-            title: "Ideal",
-            dataIndex: "cycle_data_by_lead",
-            render: (cycle_data_by_lead, values) => {
-              if (cycle_data_by_lead == null) {
-                return "";
-              }
-              return tooltipHelper(
-                getMethodLikelihoodColumValue(
-                  cycle_data_by_lead.ideal_lead,
-                  values.method,
-                ),
-              );
-            },
-          },
-          {
-            title: "Fastest",
-            tooltip: "Lead PID speed equal to 18 cycles",
-            dataIndex: "cycle_data_by_lead",
-            render: (cycle_data_by_lead, values) => {
-              if (cycle_data_by_lead == null) {
-                return "";
-              }
-              return tooltipHelper(
-                getMethodLikelihoodColumValue(
-                  cycle_data_by_lead.fastest_lead,
-                  values.method,
-                ),
-              );
-            },
-          },
-          {
-            title: "Common",
-            tooltip:
-              "Lead PID speed between 608 and 868 cycles (99.9% of all PIDs)",
-            dataIndex: "cycle_data_by_lead",
-            render: (cycle_data_by_lead, values) => {
-              if (cycle_data_by_lead == null) {
-                return "";
-              }
-              const least_likely_common =
-                cycle_data_by_lead.common_lower_lead.method_probability <
-                cycle_data_by_lead.common_upper_lead.method_probability
-                  ? cycle_data_by_lead.common_lower_lead
-                  : cycle_data_by_lead.common_upper_lead;
-              return tooltipHelper(
-                getMethodLikelihoodColumValue(
-                  least_likely_common,
-                  values.method,
-                ),
-              );
-            },
-          },
-          {
-            title: "Slowest",
-            tooltip: "Lead PID speed equal to 900 cycles",
-            dataIndex: "cycle_data_by_lead",
-            render: (cycle_data_by_lead, values) => {
-              if (cycle_data_by_lead == null) {
-                return "";
-              }
-              return tooltipHelper(
-                getMethodLikelihoodColumValue(
-                  cycle_data_by_lead.slowest_lead,
-                  values.method,
-                ),
-              );
-            },
-          },
-        ],
+        title: "Ideal Likelihood",
+        dataIndex: "cycle_data_by_lead",
+        render: (cycle_data_by_lead, values) => {
+          if (cycle_data_by_lead == null) {
+            return "";
+          }
+
+          return tooltipHelper({
+            content: formatProbability(
+              cycle_data_by_lead.ideal_lead.method_probability,
+            ),
+            tooltip: `Method ${formatLikelihoodMethod(values)}`,
+          });
+        },
       },
     );
   }
@@ -391,15 +300,15 @@ const getResultSetupInfoColumns = ({
 type Props = {
   selectedPidPathResult: PidPathResult;
   rngManipulatedLeadPid: boolean;
+  showLevels: boolean;
   tidForAceSid: AceSidConfig | null;
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
-  setFeebasCycles: (feebasCycles: number | null) => void;
-  setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
 };
 
 const setupInfoToTargetSetup = (
   setupInfo: ResultSetupInfo,
   tidForAceSid: AceSidConfig | null,
+  rngManipulatedLeadPid: boolean,
 ): TargetSetup => {
   const aceSid =
     tidForAceSid == null
@@ -411,6 +320,7 @@ const setupInfoToTargetSetup = (
     action: setupInfo.action,
     feebasState: setupInfo.feebas_state,
     feebasVblankCount: setupInfo.feebas_vblank_count ?? null,
+    feebasCycle: setupInfo.primaryCycleData?.feebas_cycle ?? null,
     roamerState: setupInfo.roamer_state,
     massOutbreakState: setupInfo.mass_outbreak_state,
     targetPaintingAdvs: {
@@ -422,15 +332,26 @@ const setupInfoToTargetSetup = (
     requiresWhiteFlute: setupInfo.requiresWhiteFlute,
     safariPokeblock: setupInfo.used_safari_pokeblock ?? null,
     aceSid,
+    cycleOptions: {
+      ...defaultWild3CycleOptions,
+      useAdvancedCycleOptions: rngManipulatedLeadPid,
+      audioInfluences: setupInfo.targetAudioInfluences,
+      leadCycleSpeed:
+        setupInfo.lead === "Egg"
+          ? 0
+          : rngManipulatedLeadPid
+            ? (setupInfo.cycle_data_by_lead?.ideal_lead.lead_pid_cycle_count ??
+              AVERAGE_LEAD_CYCLE_SPEED)
+            : AVERAGE_LEAD_CYCLE_SPEED,
+    },
   };
 };
 
 export const Wild3ResultSetupInfos = ({
   setTargetSetup,
-  setFeebasCycles,
-  setAudioInfluences,
   selectedPidPathResult,
   rngManipulatedLeadPid,
+  showLevels,
   tidForAceSid,
 }: Props) => {
   const showMassOutbreak = selectedPidPathResult.resultSetupInfos.some(
@@ -455,6 +376,7 @@ export const Wild3ResultSetupInfos = ({
     ) ?? false;
   const resultSetupInfoColumns = getResultSetupInfoColumns({
     rngManipulatedLeadPid,
+    showLevels,
     showMassOutbreak,
     showRequiredPokeblock,
     showRequiresWhiteFlute,
@@ -466,13 +388,12 @@ export const Wild3ResultSetupInfos = ({
     const newTargetSetup =
       setupInfo == null
         ? null
-        : setupInfoToTargetSetup(setupInfo, tidForAceSid);
+        : setupInfoToTargetSetup(
+            setupInfo,
+            tidForAceSid,
+            rngManipulatedLeadPid,
+          );
     setTargetSetup(newTargetSetup);
-    setFeebasCycles(setupInfo?.primaryCycleData?.feebas_cycle ?? null);
-
-    if (setupInfo != null) {
-      setAudioInfluences(setupInfo.targetAudioInfluences);
-    }
   };
 
   return (

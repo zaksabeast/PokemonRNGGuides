@@ -1,6 +1,4 @@
-import { message } from "antd";
-import { useSetAtom } from "jotai";
-import { calibrateGen4TimerAtom } from "./state/timer";
+import { useCalibrateTimer } from "./useCalibrateTimer";
 import { useCurrentStep } from "~/components/stepper/state";
 import { Button } from "~/components";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
@@ -17,19 +15,18 @@ export const CalibrateTimerButton = ({
   lastStepOnClick = 1,
 }: CalibrateTimerButtonProps) => {
   const t = useActiveRouteTranslations();
-  const calibrateTimer = useSetAtom(calibrateGen4TimerAtom);
   const [, setCurrentStep] = useCurrentStep();
-  const [messageApi, contextHolder] = message.useMessage();
+
+  const { calibrateTimer, messageContextHolder } = useCalibrateTimer();
 
   const onClick = async () => {
     calibrateTimer(hitDelay);
     setCurrentStep((step) => step - lastStepOnClick);
-    messageApi.success("Calibrated timer");
   };
 
   return (
     <>
-      {contextHolder}
+      {messageContextHolder}
       <Button trackerId={trackerId} onClick={onClick}>
         {t["Calibrate"]}
       </Button>

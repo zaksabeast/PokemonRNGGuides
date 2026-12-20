@@ -9565,7 +9565,7 @@ export const guides = {
       addedOn: "2025-05-18",
       translation: null,
       layout: "guide",
-      lastUpdated: "2026-12-17",
+      lastUpdated: "2026-12-20",
       type: "baseGuide",
       canonical: "/retail-emerald-egg/",
       file: "guides/Gen 3/Emerald/Retail Egg.mdx",

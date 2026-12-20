@@ -1,0 +1,227 @@
+---
+title: "Feebas-Exclusive Methods in Emerald"
+navDrawerTitle: "Feebas-Exclusive Methods"
+description: "Explanation of the particularities of Feebas wild encounters."
+slug: "gba-methods-feebas"
+category:
+  - "Ruby and Sapphire"
+  - "Emerald"
+section: "technical_info"
+orderPriority: 4
+addedOn: "2026-12-12"
+---
+
+<Gist>
+  Gist: Understanding why VBlanks have a much bigger impact on Feebas
+  encounters.
+</Gist>
+
+## Prerequisite
+
+Having read [Methods 3-5](/gba-methods-3-5).
+
+## Feebas Logic
+
+In Pokémon Emerald, you catch Feebas by fishing on Route 119, where it only appears on 6 specific water tiles. Fishing on those spots gives you a 50% encounter rate.
+
+Here's what happens when a player fishes on Route 119:
+
+1.  Perform a 50% check.
+1.  **If it succeeds, determine if the player is standing on one of the 6 Feebas tiles.**
+1.  If on Feebas tile, generate a Feebas encounter.
+
+To determine if the player is standing on a Feebas tile, it counts the number of fishable tiles between the top-left corner and the player position. Then, it checks whether that count matches one of the 6 secret Feebas tiles of the player.
+
+## Cycle Counter
+
+The number of cycles spent during the Feebas tile check depends on the player position.
+A position closer to the top-left corner means less cycles, which makes Wild-1 encounters more likely.
+Being far away from the top-left corner means more cycles, increasing Wild-4 encounters likelihood.
+Each tile check takes ~413 cycles.
+
+## Impact on methods
+
+For regular non-Feebas encounters, the earliest point where VBlank can occur is during PID rerolls, because there isn't enough work before that to reach the 280K cycles required for a VBlank.
+
+When fishing in Route 119, thanks to the extra cycles for Feebas tile checking, we can trigger a VBlank before PID rerolls.
+
+For example, when fishing on tile NO_PROD, Feebas tile check takes around NO_PROD cycles, causing a VBlank to occur when choosing level.
+
+| Step                     | Cycles | Total Cycles   |
+| ------------------------ | ------ | -------------- |
+| 1- Update audio & visual | + 50K  | 50K            |
+| 2- Feebas tile check     | + 225K | 275K           |
+| 3- Choose level          | + 10K  | 285K (VBlank!) |
+| 4- Choose nature         | ...    | ...            |
+| 5- Generate valid PID    | ...    | ...            |
+| 6- Generate IVs          | ...    | ...            |
+
+By fishing on a closer tile, we can make the VBlank occur when choosing nature instead.
+
+| Step                     | Cycles | Total Cycles   |
+| ------------------------ | ------ | -------------- |
+| 1- Update audio & visual | + 50K  | 50K            |
+| 2- Feebas tile check     | + 215K | 265K           |
+| 3- Choose level          | + 10K  | 275K           |
+| 4- Choose nature         | + 8K   | 283K (VBlank!) |
+| 5- Generate valid PID    | ...    | ...            |
+| 6- Generate IVs          | ...    | ...            |
+
+Those two encounters will result in different Pokémon.
+
+Assuming no more VBlanks occur, the resulting PID and IVs will be identical to a Wild-1 Pokémon occuring on a different RNG advance.
+
+However, the combinaison of PID, IVs and level might be only possible with a VBlank occuring during before PID rerolls.
+
+## Multiple VBlanks
+
+By fishing on a very far away tile, multiple VBlanks can occur when checking the Feebas tile.
+
+The game starts processing the tile, then the VBlank occurs which resets the cycle counter to 0 and updates audio & visual,
+
+so slow in fact that vblank can occur while checking tiles.
+process + vblank + process
+
+great to trigger wild-1, because the cycle will be very low when reaching PID rerolls.
+
+soooo slow in fact that up to 3 vblanks can occur while checking tiles.
+process + vblank + process + vblank + process + vblank + process
+
+tile repartition: 10% -> 0 vblank, 50% -> 1 vblanks etc.
+
+---
+
+hold on, shouldnt that means existing rng tools are broken?
+
+yes, but the impact is less than it seems.
+
+tool says you must press A on RNG advance 1000, choose level occurs at 1001, and ... feebas will be generated on advance 1050
+in reality, there are 3 vblanks causing 3 additional advances.
+press A on RNG advance 1000, 3 vblank, choose level occurs at 1004, pokemon is entirely different
+
+BUT what people actually do is press A at advance 997, 3 vblank, choose level occurs at 1001 and feebas is generated.
+but that doesn't always work. the 50% feebas check is done on advance 997 rather than advance 1000. tool didn't valid whether 997 can have feebas.
+
+pokemonrng does support a custom nubmer of vblanks. but keep in mind that each vblank adds incertitude.
+
+duration of each vblank is random within a range. incertitude sums.
+20k-80k + 20k-80k + 20k-80k => 60k-180k. makes it harder so rng tool to predict accurately the result.
+
+Note: The exact logic is more complex. The game splits the map in 3 areas, and has precalculated tile count for each region.
+
+### How PID rerolls work in-game
+
+Before generating a wild Pokémon's PID, the game chooses the nature it wants. It then generates random PIDs until it finds one with that nature. Each rejected PID is discarded, and generating another is called a PID reroll.
+
+Here's a simplified example of the game logic:
+
+1. Choose the wanted nature.
+2. Generate the 1st half of a PID with one RNG call.
+3. Generate the 2nd half with another RNG call, then combine the halves.
+4. Check whether the PID has the wanted nature. If it doesn't, return to step 2.
+5. Keep the matching PID, create the Pokémon, then generate its IVs.
+
+The 1st half is the lower half of the PID, and the 2nd half is the upper half. For example, a 1st half of `1234` and a 2nd half of `ABCD` produce the PID `ABCD1234`.
+
+The game doesn't choose a new nature on each retry. The wanted nature stays the same throughout the loop. In Emerald, even without Synchronize, the game still chooses a nature first and rerolls PIDs to match it.
+
+### Pokémon Wild Encounter (Without a VBlank)
+
+Suppose the game wants an Adamant Pokémon. The first two PIDs don't match, but the third does:
+
+| Step                       | RNG Advances Used | Result                    |
+| -------------------------- | ----------------- | ------------------------- |
+| Generate 1st PID           | 1, 2              | Wrong nature: discard PID |
+| Generate 2nd PID           | 3, 4              | Wrong nature: discard PID |
+| Generate 3rd PID           | 5, 6              | Adamant: keep PID         |
+| Generate Def, Atk, HP IVs  | 7                 | First group of IVs        |
+| Generate SpD, SpA, Spe IVs | 8                 | Second group of IVs       |
+
+This is Wild-1. Rejected PIDs consume RNG advances, but don't change the method by themselves.
+
+### VBlank during PID rerolls
+
+Each PID attempt takes CPU cycles to generate both halves and check the resulting nature. If the game needs many retries, a VBlank may occur while it is still searching for a valid PID.
+
+When this happens, PID generation pauses while the VBlank advances the RNG by 1. Generation then resumes where it stopped, but the next RNG call now returns a different value. This changes which RNG values are combined into PIDs.
+
+If the VBlank separates the halves of a PID that passes the game's checks, the result is Wild-3. If the game rejects that PID, or the VBlank occurs between attempts, it continues trying new pairs of RNG values. A later accepted PID can then produce Wild-5.
+
+### Wild-3: VBlank between the halves of the accepted PID
+
+Wild-3 occurs when a VBlank separates the two halves of the PID that the game keeps.
+
+| Step                                                  | RNG Advance Used                    |
+| ----------------------------------------------------- | ----------------------------------- |
+| Generate 1st half PID                                 | 1                                   |
+| <Text color="Green" strong>VBLANK: Advance RNG</Text> | <Text color="Green" strong>2</Text> |
+| Generate 2nd half PID                                 | <Text strong>3</Text>               |
+| Check PID                                             | PID has wanted nature (No RNG call) |
+| Generate Def, Atk, HP IVs                             | <Text strong>4</Text>               |
+| Generate SpD, SpA, Spe IVs                            | <Text strong>5</Text>               |
+
+The accepted PID uses advances 1 and 3, and the IVs use advances 4 and 5. Advance 2 is consumed by the VBlank.
+
+This produces a different PID from the uninterrupted pair of advances 1 and 2. The new PID must still match the wanted nature and any required gender. A VBlank doesn't bypass those checks.
+
+There are only 80 CPU cycles (~0.03% of a frame) between the two RNG calls for a PID, making Wild-3 rare. Even when the game generates many PIDs, the VBlank must land between the halves of the one it accepts.
+
+### Wild-5: VBlank before a later PID attempt
+
+Wild-5 occurs when a VBlank consumes an RNG advance during the reroll process, and the game later accepts a PID made from two consecutive advances.
+
+For example, suppose the first PID is rejected, then a VBlank occurs before the next attempt:
+
+| Step                                                  | RNG Advances Used                   | Result                    |
+| ----------------------------------------------------- | ----------------------------------- | ------------------------- |
+| Generate 1st PID                                      | 1, 2                                | Wrong nature: discard PID |
+| <Text color="Green" strong>VBLANK: Advance RNG</Text> | <Text color="Green" strong>3</Text> |                           |
+| Generate 2nd PID                                      | <Text strong>4, 5</Text>            | Wrong nature: discard PID |
+| Generate 3rd PID                                      | <Text strong>6, 7</Text>            | Wanted nature: keep PID   |
+| Generate Def, Atk, HP IVs                             | <Text strong>8</Text>               | First group of IVs        |
+| Generate SpD, SpA, Spe IVs                            | <Text strong>9</Text>               | Second group of IVs       |
+
+Without the VBlank, PID attempts would use pairs 1 and 2, then 3 and 4, then 5 and 6. With the VBlank consuming advance 3, the later pairs become 4 and 5, then 6 and 7.
+
+These new pairs produce different PIDs. The game might find a valid PID sooner or later than it would without the VBlank, so the IVs aren't necessarily shifted by just one advance.
+
+Unlike Wild-3, the accepted PID in this example uses consecutive advances: 6 and 7. Looking only at that final PID and its IVs gives the same consecutive-call pattern as Wild-1. Wild-5 describes the interruption earlier in the wild generation process that led to this result.
+
+It is impossible to distinguish a Wild-1 and Wild-5 Pokémon by checking only its PID and IVs.
+
+> [!IMPORTANT]
+> If a VBlank occurs between the halves of a PID, but that PID is rejected, generation continues with new pairs. The later accepted Pokémon can therefore be Wild-5. A VBlank between PID halves only produces Wild-3 when that PID passes the game's checks.
+
+For example, move the VBlank from advance 3 to advance 2, between the halves of the first PID. Suppose this new first PID also has the wrong nature:
+
+| Step                                                  | RNG Advances Used                   | Result                    |
+| ----------------------------------------------------- | ----------------------------------- | ------------------------- |
+| Generate 1st half of 1st PID                          | 1                                   |                           |
+| <Text color="Green" strong>VBLANK: Advance RNG</Text> | <Text color="Green" strong>2</Text> |                           |
+| Generate 2nd half of 1st PID                          | 3                                   | Wrong nature: discard PID |
+| Generate 2nd PID                                      | <Text strong>4, 5</Text>            | Wrong nature: discard PID |
+| Generate 3rd PID                                      | <Text strong>6, 7</Text>            | Wanted nature: keep PID   |
+| Generate Def, Atk, HP IVs                             | <Text strong>8</Text>               | First group of IVs        |
+| Generate SpD, SpA, Spe IVs                            | <Text strong>9</Text>               | Second group of IVs       |
+
+The first PID now uses advances 1 and 3 instead of 1 and 2. However, both examples consume advances 1, 2, and 3 before the second attempt. From that point onward, they use exactly the same RNG values: 4 and 5 for the second PID, 6 and 7 for the accepted PID, then 8 and 9 for the IVs. The resulting Pokémon is therefore identical.
+
+This only works because the first PID is rejected in both examples. If the PID made from advances 1 and 3 passed the checks, the game would keep it and produce Wild-3 instead.
+
+### Optimizing Wild-3 and Wild-5
+
+There are 25 natures, so each random PID has a 1/25 chance of matching the wanted nature. The game therefore needs 25 PID rerolls on average to generate a valid PID.
+
+Synchronize changes how the wanted nature is chosen, but the generated PID still has to match that nature. The average remains 25 PID rerolls, whether Synchronize activates or not.
+
+In Emerald, Cute Charm can greatly increase the number of rerolls because the PID must match both the wanted nature and the required gender. To maximize retries, use a lead whose opposite gender is rare in the encountered species.
+
+For example, when male Cute Charm activates when encountering Relicanth (1/8 chance of being female), it requires in average 200 PID rerolls.
+
+This longer search gives a VBlank much more time to interrupt the reroll process, greatly increasing the chance of Wild-5.
+
+However, more retries don't give the same improvement to Wild-3. A VBlank must land in the 80-cycle gap between PID halves, and **that particular PID must pass all checks.** With Cute Charm in the Relicanth example, there are about 200 PID rerolls, but an interrupted PID has only about a 1/200 chance of being valid. The extra opportunities are offset by the lower acceptance chance, so the overall chance of Wild-3 stays approximately the same.
+
+## Credits
+
+- RainingChain for the article.

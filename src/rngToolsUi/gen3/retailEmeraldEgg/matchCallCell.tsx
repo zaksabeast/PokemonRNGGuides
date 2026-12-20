@@ -28,7 +28,7 @@ export const MatchCallCell = ({
       () => trainerName,
     )
     .with("Uncertain", () => (
-      <Flex gap={8} align="center" wrap="wrap">
+      <Flex gap={8} align="center">
         {trainerName}
         <Tag color="Warning">{t["Call uncertain"]}</Tag>
       </Flex>

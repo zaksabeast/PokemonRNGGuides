@@ -1,4 +1,3 @@
-// swarm/SwarmMap.tsx
 import { useAtomValue } from "jotai";
 import {
   HgssMap,
@@ -9,18 +8,17 @@ import {
   CITIES_AND_ROUTES as SINNOH_AREAS,
 } from "../shared/sinnohMap";
 import { getAreaCenter } from "../shared/mapFeatures";
-import { formatSpeciesLabel } from "~/types";
 import { MapSprite } from "../shared/mapSprite";
 import { gen4SetupAtom } from "../shared/state/setup";
 import { isGameRoute, useSwarmState } from "./state";
 import { gameMons, gameRoutes, type SwarmRoute } from "./constants";
 import type { Gen4GameVersion } from "~/types/games";
-import type { Species } from "~/rngTools";
 import {
   MapKeepScale,
   MapMarker,
   Typography,
   type MapFeature,
+  type PixelImageName,
 } from "~/components";
 
 const AREA_OVERRIDES: Partial<Record<SwarmRoute, string>> = {
@@ -37,7 +35,7 @@ const isHgss = (game: Gen4GameVersion) =>
 
 type SwarmMarkerProps = {
   route: SwarmRoute;
-  species: Species | undefined;
+  species: PixelImageName | undefined;
   selected: boolean;
   onClick: () => void;
 };
@@ -71,11 +69,11 @@ export const SwarmMap = () => {
   const hgss = isHgss(game);
   const areas = hgss ? JOHTO_KANTO_AREAS : SINNOH_AREAS;
   const routes: readonly SwarmRoute[] = gameRoutes[game];
-  const mons: Partial<Record<SwarmRoute, Species>> = gameMons[game];
+  const mons: Partial<Record<SwarmRoute, PixelImageName>> = gameMons[game];
 
   const features = routes.flatMap((route): MapFeature[] => {
     const name = getAreaName(route);
-    // DarkCave ha 3 aree con lo stesso nome: un marker per ognuna
+    // DarkCave has 3 areas with the same name: one marker for each
     return areas
       .filter((area) => area.name === name)
       .map(

@@ -1,5 +1,4 @@
-import { PixelImage } from "~/components";
-import type { Species } from "~/rngTools";
+import { PixelImage, type PixelImageName } from "~/components";
 import styled from "@emotion/styled";
 
 const SpriteContainer = styled.div({
@@ -15,7 +14,7 @@ const Sprite = styled(PixelImage)({
 });
 
 type MapSpriteProps = {
-  name: Extract<Species, keyof typeof image> | "Chatot" | "Munchlax";
+  name: PixelImageName;
 };
 
 export const MapSprite = ({ name }: MapSpriteProps) => (

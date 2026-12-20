@@ -588,6 +588,10 @@ const tools = {
     () => import("~/rngToolsUi/gen4/standaloneHgssMap"),
     (mod) => mod.StandaloneHgssMap,
   ),
+  SwarmMap: lazyLoad(
+    () => import("~/rngToolsUi/gen4/swarm/swarmMap"),
+    (mod) => mod.SwarmMap,
+  ),
 };
 
 export const markdownComponents = {

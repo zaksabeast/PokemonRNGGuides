@@ -5,7 +5,7 @@ export { Header } from "./header";
 export { Icon, type IconName } from "./icons";
 export { Typography } from "./typography";
 export { DesktopDrawer } from "./navDrawer";
-export { PixelImage } from "./pixelImage";
+export { PixelImage, type PixelImageName } from "./pixelImage";
 export { PokemonIcon, type PokemonIconProps } from "./pokemonIcon";
 export { PokemonName, type PokemonNameProps } from "./pokemonName";
 export { Loading } from "./loading";

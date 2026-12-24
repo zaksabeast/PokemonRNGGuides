@@ -13,7 +13,7 @@ import {
 
 const MIN_MAP_WIDTH = 660;
 
-const CITIES_AND_ROUTES: FeatureTemplate[] = [
+export const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
     name: "cianwoodCity",
     label: "Cianwood City",

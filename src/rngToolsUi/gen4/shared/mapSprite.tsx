@@ -1,4 +1,4 @@
-import { PixelImage } from "~/components";
+import { PixelImage, type PixelImageName } from "~/components";
 import styled from "@emotion/styled";
 
 const SpriteContainer = styled.div({
@@ -14,7 +14,7 @@ const Sprite = styled(PixelImage)({
 });
 
 type MapSpriteProps = {
-  name: "Chatot" | "Munchlax";
+  name: PixelImageName;
 };
 
 export const MapSprite = ({ name }: MapSpriteProps) => (

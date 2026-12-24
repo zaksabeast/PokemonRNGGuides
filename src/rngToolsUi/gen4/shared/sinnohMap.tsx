@@ -17,7 +17,7 @@ import {
 } from "./mapFeatures";
 import { MapSprite } from "./mapSprite";
 
-const CITIES_AND_ROUTES: FeatureTemplate[] = [
+export const CITIES_AND_ROUTES: FeatureTemplate[] = [
   {
     name: "snowpointCity",
     label: "Snowpoint City",

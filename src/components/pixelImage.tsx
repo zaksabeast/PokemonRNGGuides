@@ -49,6 +49,54 @@ import Togekiss from "~/assets/box-sprites/togekiss.png";
 import Totodile from "~/assets/box-sprites/totodile.png";
 import Venipede from "~/assets/box-sprites/venipede.png";
 import Vigoroth from "~/assets/box-sprites/vigoroth.png";
+import Absol from "~/assets/box-sprites/absol.png";
+import Baltoy from "~/assets/box-sprites/baltoy.png";
+import Beldum from "~/assets/box-sprites/beldum.png";
+import Buneary from "~/assets/box-sprites/buneary.png";
+import Chansey from "~/assets/box-sprites/chansey.png";
+import Clamperl from "~/assets/box-sprites/clamperl.png";
+import Corsola from "~/assets/box-sprites/corsola.png";
+import Cubone from "~/assets/box-sprites/cubone.png";
+import Delibird from "~/assets/box-sprites/delibird.png";
+import Ditto from "~/assets/box-sprites/ditto.png";
+import Doduo from "~/assets/box-sprites/doduo.png";
+import Drowzee from "~/assets/box-sprites/drowzee.png";
+import Dunsparce from "~/assets/box-sprites/dunsparce.png";
+import Electrike from "~/assets/box-sprites/electrike.png";
+import FarfetchD from "~/assets/box-sprites/farfetchd.png";
+import Gulpin from "~/assets/box-sprites/gulpin.png";
+import Krabby from "~/assets/box-sprites/krabby.png";
+import Kricketot from "~/assets/box-sprites/kricketot.png";
+import Larvitar from "~/assets/box-sprites/larvitar.png";
+import Lickitung from "~/assets/box-sprites/lickitung.png";
+import Luvdisc from "~/assets/box-sprites/luvdisc.png";
+import Magnemite from "~/assets/box-sprites/magnemite.png";
+import Makuhita from "~/assets/box-sprites/makuhita.png";
+import Mawile from "~/assets/box-sprites/mawile.png";
+import Natu from "~/assets/box-sprites/natu.png";
+import Nosepass from "~/assets/box-sprites/nosepass.png";
+import Phanpy from "~/assets/box-sprites/phanpy.png";
+import Pidgey from "~/assets/box-sprites/pidgey.png";
+import Pinsir from "~/assets/box-sprites/pinsir.png";
+import Poochyena from "~/assets/box-sprites/poochyena.png";
+import Qwilfish from "~/assets/box-sprites/qwilfish.png";
+import Relicanth from "~/assets/box-sprites/relicanth.png";
+import Remoraid from "~/assets/box-sprites/remoraid.png";
+import Sableye from "~/assets/box-sprites/sableye.png";
+import Skitty from "~/assets/box-sprites/skitty.png";
+import Slakoth from "~/assets/box-sprites/slakoth.png";
+import Smoochum from "~/assets/box-sprites/smoochum.png";
+import Snubbull from "~/assets/box-sprites/snubbull.png";
+import Spinda from "~/assets/box-sprites/spinda.png";
+import Spoink from "~/assets/box-sprites/spoink.png";
+import Surskit from "~/assets/box-sprites/surskit.png";
+import Swablu from "~/assets/box-sprites/swablu.png";
+import Voltorb from "~/assets/box-sprites/voltorb.png";
+import Whiscash from "~/assets/box-sprites/whiscash.png";
+import Wingull from "~/assets/box-sprites/wingull.png";
+import Yanma from "~/assets/box-sprites/yanma.png";
+import Zigzagoon from "~/assets/box-sprites/zigzagoon.png";
+
 import DpptHeads from "~/assets/dppt_heads.webp";
 import DpptTails from "~/assets/dppt_tails.webp";
 import { OneOf } from "~/types/utils";
@@ -103,6 +151,53 @@ const image = {
   Totodile,
   Venipede,
   Vigoroth,
+  Absol,
+  Baltoy,
+  Beldum,
+  Buneary,
+  Chansey,
+  Clamperl,
+  Corsola,
+  Cubone,
+  Delibird,
+  Ditto,
+  Doduo,
+  Drowzee,
+  Dunsparce,
+  Electrike,
+  FarfetchD,
+  Gulpin,
+  Krabby,
+  Kricketot,
+  Larvitar,
+  Lickitung,
+  Luvdisc,
+  Magnemite,
+  Makuhita,
+  Mawile,
+  Natu,
+  Nosepass,
+  Phanpy,
+  Pidgey,
+  Pinsir,
+  Poochyena,
+  Qwilfish,
+  Relicanth,
+  Remoraid,
+  Sableye,
+  Skitty,
+  Slakoth,
+  Smoochum,
+  Snubbull,
+  Spinda,
+  Spoink,
+  Surskit,
+  Swablu,
+  Voltorb,
+  Whiscash,
+  Wingull,
+  Yanma,
+  Zigzagoon,
   DpptHeads,
   DpptTails,
 } as const;
@@ -117,6 +212,8 @@ type Props = {
   name: keyof typeof image;
   src: string;
 }>;
+
+export type PixelImageName = keyof typeof image;
 
 export const PixelImage = ({ src, name, className }: Props) => {
   return <_PixelImage src={src ?? image[name]} className={className} />;

@@ -6291,7 +6291,7 @@ export const guides = {
       section: "technical_info",
       guideVariants: null,
       guideKey: "false-Methods & Audio",
-      isNew: true,
+      isNew: false,
       title: "How Audio Affects Wild Methods in Emerald",
       navDrawerTitle: "Methods & Audio",
       description:
@@ -7060,7 +7060,7 @@ export const guides = {
       section: "rng_technique",
       guideVariants: ["retail", "cfw-emu"],
       guideKey: "false-Save Preparation",
-      isNew: true,
+      isNew: false,
       title: "Prepare Your HeartGold and SoulSilver Save for RNG",
       navDrawerTitle: "Save Preparation",
       description:

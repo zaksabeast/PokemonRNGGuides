@@ -28,8 +28,8 @@ export const getAreaFeature = ({
 });
 
 export const getAreaCenter = (points: Point[]): Point => ({
-  x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
-  y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+  x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+  y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
 });
 
 export const getChatotFeature = (point: Point): MapFeature => ({

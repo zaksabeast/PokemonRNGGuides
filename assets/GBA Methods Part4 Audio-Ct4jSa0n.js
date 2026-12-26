@@ -1,0 +1,49 @@
+import{t as e}from"./jsx-runtime-LKYXHABd.js";import{s as t}from"./index-jcM4Kp_0.js";var n=e(),r={title:`How Audio Affects Wild Methods in Emerald`,navDrawerTitle:`Methods & Audio`,description:`How the music, weather, map, and animation timing affect wild methods in Emerald.`,slug:`gba-methods-audio`,category:[`Emerald`],section:`technical_info`,orderPriority:4,addedOn:`2026-12-15`};function i(e){let r={a:`a`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`,...t(),...e.components},{Gist:i}=r;return i||o(`Gist`,!0),(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(i,{children:(0,n.jsx)(r.p,{children:`Gist: How the song, weather, map internal ID, and animations influence wild
+Pokémon generation in Emerald.`})}),`
+`,(0,n.jsx)(r.h2,{children:`Prerequisite`}),`
+`,(0,n.jsxs)(r.p,{children:[`Read `,(0,n.jsx)(r.a,{href:`/gba-methods-lead-impact`,children:`Lead Impact on Wild Methods in Emerald`}),` and its prerequisites first.`]}),`
+`,(0,n.jsx)(r.h2,{children:`Overview`}),`
+`,(0,n.jsx)(r.p,{children:`The game updates audio and visuals, prepares the wild encounter, and then generates the Pokémon. Where a VBlank occurs during Pokémon generation determines which method is triggered (for example, Wild-1, Wild-2, or Wild-4). A VBlank occurs every 280,896 cycles.`}),`
+`,(0,n.jsx)(r.p,{children:`Players can influence the triggered method by changing:`}),`
+`,(0,n.jsxs)(r.ul,{children:[`
+`,(0,n.jsxs)(r.li,{children:[`The CPU cycles spent `,(0,n.jsx)(r.strong,{children:`preparing the wild encounter`}),`, primarily through their lead Pokémon. The fastest and slowest leads differ by ~71,000 cycles for a typical encounter.`]}),`
+`,(0,n.jsxs)(r.li,{children:[`The CPU cycles spent `,(0,n.jsx)(r.strong,{children:`before Pokémon generation`}),`, which this article covers.`]}),`
+`]}),`
+`,(0,n.jsx)(r.p,{children:`Reminder: Fewer cycles increase the chance of triggering Wild-1, while more cycles increase the chance of triggering Wild-2.`}),`
+`,(0,n.jsx)(r.h2,{children:`Map internal ID`}),`
+`,(0,n.jsx)(r.p,{children:`When preparing an encounter, the game must fetch the wild encounter header for the current map. A map farther down the list requires more work (more cycles).`}),`
+`,(0,n.jsx)(r.p,{children:`For example, Golbat can be caught in both Victory Road 1F and Steven's Cave in Meteor Falls. Catching a Wild-1 Golbat is more likely in Victory Road 1F because its smaller map internal ID requires fewer lookup cycles.`}),`
+`,(0,n.jsxs)(r.table,{children:[(0,n.jsx)(r.thead,{children:(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.th,{children:`Map`}),(0,n.jsx)(r.th,{children:`Internal ID`}),(0,n.jsx)(r.th,{children:`Lookup cycles`})]})}),(0,n.jsxs)(r.tbody,{children:[(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`Victory Road 1F`}),(0,n.jsx)(r.td,{children:`19`}),(0,n.jsx)(r.td,{children:`1,766`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`Steven's Cave`}),(0,n.jsx)(r.td,{children:`123`}),(0,n.jsx)(r.td,{children:`10,930`})]})]})]}),`
+`,(0,n.jsx)(r.h2,{children:`Music`}),`
+`,(0,n.jsx)(r.p,{children:`The game updates the current music before the encounter. The work depends on the song and its playback position. On retail hardware, it's very difficult to line up a specific audio position with a specific target RNG advance.`}),`
+`,(0,n.jsx)(r.p,{children:`Still, it's possible to significantly increase the odds of a particular method by selecting the optimal song.`}),`
+`,(0,n.jsxs)(r.p,{children:[`For example, when fishing on Route 102, the song playing may be the route's normal music, the bike song, or the surf song. The route's normal music has a median of `,(0,n.jsx)(r.strong,{children:`35,000 cycles`}),`, while the bike song's median is `,(0,n.jsx)(r.strong,{children:`48,500 cycles`}),`.`]}),`
+`,(0,n.jsx)(r.p,{children:`For that particular map, the route's normal music is more likely than the bike song to trigger Wild-1 because it requires fewer cycles on average.`}),`
+`,(0,n.jsxs)(r.p,{children:[`Sound effects also have a big impact on work. Rock Smash and fishing have no sound effect when the encounter starts, so their minimum is much lower (`,(0,n.jsx)(r.strong,{children:`9,000 cycles`}),`) than Sweet Scent's (`,(0,n.jsx)(r.strong,{children:`24,500 cycles`}),`). All actions have around the same maximum cycles caused by audio (`,(0,n.jsx)(r.strong,{children:`~68,000 cycles`}),`).`]}),`
+`,(0,n.jsx)(r.h2,{children:`Weather effects`}),`
+`,(0,n.jsx)(r.p,{children:`Weather also impacts the audio work. These measurements come from Route 119, using Sweet Scent on land while the map song plays:`}),`
+`,(0,n.jsxs)(r.table,{children:[(0,n.jsx)(r.thead,{children:(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.th,{children:`Weather`}),(0,n.jsx)(r.th,{children:`Minimum cycles`}),(0,n.jsx)(r.th,{children:`Median cycles`}),(0,n.jsx)(r.th,{children:`Maximum cycles`})]})}),(0,n.jsxs)(r.tbody,{children:[(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`Sunny`}),(0,n.jsx)(r.td,{children:`36,000`}),(0,n.jsx)(r.td,{children:`49,000`}),(0,n.jsx)(r.td,{children:`64,000`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`Thunderstorm`}),(0,n.jsx)(r.td,{children:`46,000`}),(0,n.jsx)(r.td,{children:`52,000`}),(0,n.jsx)(r.td,{children:`66,000`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`Rain`}),(0,n.jsx)(r.td,{children:`47,000`}),(0,n.jsx)(r.td,{children:`53,000`}),(0,n.jsx)(r.td,{children:`66,000`})]})]})]}),`
+`,(0,n.jsx)(r.p,{children:`Sunny weather is more likely than rain to trigger Wild-1 because it requires fewer cycles.`}),`
+`,(0,n.jsx)(r.h2,{children:`Mono vs stereo audio`}),`
+`,(0,n.jsx)(r.p,{children:`Surprisingly, switching between Mono and Stereo audio does not change the CPU cycles spent generating audio. The game still generates both the left and right audio channels in Mono mode. It sends both channels to the GBA sound hardware, which combines them for mono output. That final mixing happens in the sound card, so it does not change the CPU cycle count or the wild method.`}),`
+`,(0,n.jsx)(r.h2,{children:`Animation updates`}),`
+`,(0,n.jsx)(r.p,{children:`Tile animations are split into groups. On a given frame, only one of these general tile groups is updated. The sequence repeats every 16 frames.`}),`
+`,(0,n.jsx)(r.p,{children:`Other animations, such as weather and player-sprite updates, can occur on the same frame.`}),`
+`,(0,n.jsxs)(r.table,{children:[(0,n.jsx)(r.thead,{children:(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.th,{children:`Frame position in the sequence`}),(0,n.jsx)(r.th,{children:`Tile update`}),(0,n.jsx)(r.th,{children:`Added cycles`})]})}),(0,n.jsxs)(r.tbody,{children:[(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`0`}),(0,n.jsx)(r.td,{children:`Flowers`}),(0,n.jsx)(r.td,{children:`~250`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`1`}),(0,n.jsx)(r.td,{children:`Water`}),(0,n.jsx)(r.td,{children:`~1,500`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`2`}),(0,n.jsx)(r.td,{children:`Sand-water edge`}),(0,n.jsx)(r.td,{children:`~530`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`3`}),(0,n.jsx)(r.td,{children:`Waterfall`}),(0,n.jsx)(r.td,{children:`~340`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`4`}),(0,n.jsx)(r.td,{children:`Land-water edge`}),(0,n.jsx)(r.td,{children:`~530`})]}),(0,n.jsxs)(r.tr,{children:[(0,n.jsx)(r.td,{children:`5-15`}),(0,n.jsx)(r.td,{children:`No update`}),(0,n.jsx)(r.td,{children:`0`})]})]})]}),`
+`,(0,n.jsx)(r.h2,{children:`Other work during VBlank`}),`
+`,(0,n.jsx)(r.p,{children:`VBlank involves other work that this guide does not explore in detail. The approximate cycle ranges below depend on what needs updating in a given frame:`}),`
+`,(0,n.jsxs)(r.ul,{children:[`
+`,(0,n.jsxs)(r.li,{children:[`Copying queued sprite images (ex: moving NPCs) takes `,(0,n.jsx)(r.strong,{children:`0 to ~21,500 cycles`}),`.`]}),`
+`,(0,n.jsxs)(r.li,{children:[`Processing queued memory copies and fills takes `,(0,n.jsx)(r.strong,{children:`0 to 11,700 cycles`}),`.`]}),`
+`,(0,n.jsxs)(r.li,{children:[`Transferring sprite attributes takes `,(0,n.jsx)(r.strong,{children:`~2,750 cycles`}),`.`]}),`
+`,(0,n.jsxs)(r.li,{children:[`Transferring palette data takes `,(0,n.jsx)(r.strong,{children:`~2,200 cycles`}),`.`]}),`
+`,(0,n.jsxs)(r.li,{children:[`Updating background scrolling takes `,(0,n.jsx)(r.strong,{children:`~1,000 cycles`}),`.`]}),`
+`]}),`
+`,(0,n.jsxs)(r.p,{children:[`Overall, the quickest non-audio work is underwater in Route 126 with `,(0,n.jsx)(r.strong,{children:`~9,000 cycles`}),`. The slowest occurs while surfing on Route 119 during a thunderstorm, at `,(0,n.jsx)(r.strong,{children:`~80,000 cycles`}),`.`]}),`
+`,(0,n.jsx)(r.h2,{children:`Conclusion`}),`
+`,(0,n.jsxs)(r.p,{children:[`Depending on the map, song, weather, and animation timing, the game spends roughly `,(0,n.jsx)(r.strong,{children:`22,000 - 141,000 cycles`}),` while preparing the encounter. Including the choice of lead Pokémon gives players control over a range of roughly `,(0,n.jsx)(r.strong,{children:`190,000 cycles`}),`, which they can use to influence wild methods.`]}),`
+`,(0,n.jsx)(r.h2,{children:`Credits`}),`
+`,(0,n.jsxs)(r.ul,{children:[`
+`,(0,n.jsx)(r.li,{children:`RainingChain for the cycle research and article.`}),`
+`,(0,n.jsxs)(r.li,{children:[(0,n.jsx)(r.a,{href:`https://github.com/pret/pokeemerald`,children:`pret team`}),` for the Emerald decompilation.`]}),`
+`]})]})}function a(e={}){let{wrapper:r}={...t(),...e.components};return r?(0,n.jsx)(r,{...e,children:(0,n.jsx)(i,{...e})}):i(e)}function o(e,t){throw Error(`Expected `+(t?`component`:`object`)+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}export{a as default,r as frontmatter};

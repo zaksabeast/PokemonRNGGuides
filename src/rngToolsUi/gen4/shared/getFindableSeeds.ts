@@ -4,6 +4,7 @@ import {
   RngDate,
   SeedTime4,
   ElmCall,
+  type ChatterPitch,
   type HgssRoamers,
 } from "~/rngTools";
 import { addRngTime, RngTime } from "~/utils/time";
@@ -47,6 +48,7 @@ const getFindableSeeds = async ({
 export type GetSeedTime4WithMarkersOpts = {
   filterItemCount: number;
   includeCoinFlips: boolean;
+  includeChatterPitches: boolean;
 } & (
   | { includeElmCalls: false }
   | { includeElmCalls: true; roamers: HgssRoamers }
@@ -59,6 +61,7 @@ export type SeedTime4WithMarkers = {
   seedTime: SeedTime4;
   coinFlips: SmallCoinFlip[];
   elmCalls: ElmCall[];
+  chatterPitches: ChatterPitch[];
 };
 
 export const getSeedTime4WithMarkers = async (
@@ -78,9 +81,16 @@ export const getSeedTime4WithMarkers = async (
         roamers: opts.roamers,
       })
     : [];
+  const chatterPitches = opts.includeChatterPitches
+    ? await rngTools.chatter_pitches_for_seeds({
+        seeds: [...seedList],
+        count: opts.filterItemCount,
+      })
+    : [];
 
   const coinFlipsBySeed = keyBy(coinFlips, ({ seed }) => seed);
   const elmCallsBySeed = keyBy(elmCalls, ({ seed }) => seed);
+  const chatterPitchesBySeed = keyBy(chatterPitches, ({ seed }) => seed);
 
   return [...seedList].map((seed): SeedTime4WithMarkers => {
     return {
@@ -89,6 +99,7 @@ export const getSeedTime4WithMarkers = async (
       seedTime: seedTimesBySeed[seed],
       coinFlips: shrinkCoinFlips(coinFlipsBySeed[seed]?.coin_flips ?? []),
       elmCalls: elmCallsBySeed[seed]?.elm_calls ?? [],
+      chatterPitches: chatterPitchesBySeed[seed]?.pitches ?? [],
     };
   });
 };

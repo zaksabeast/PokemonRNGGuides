@@ -1006,7 +1006,7 @@ export const guides = {
       title: "Gen 4 RNG Seed & Advance Finder",
       navDrawerTitle: "Seed & Advance Finder",
       description:
-        "Track your RNG advance in Pokémon Diamond, Pearl, Platinum, HeartGold, and SoulSilver with Chatot pitches or Pokégear calls. In Diamond, Pearl, and Platinum, you can also find your seed with the Friendship Checker.",
+        "Find your seed and track your RNG advances in Pokémon Diamond, Pearl, Platinum, HeartGold, and SoulSilver using Chatot pitches, Pokégear calls, and the Friendship Checker.",
       slug: "/chatot-pitch-elm-call-finder/",
       isRoughDraft: false,
       orderPriority: 2,
@@ -1045,7 +1045,7 @@ export const guides = {
       title: "Gen 4 RNG Seed & Advance Finder",
       navDrawerTitle: "Seed & Advance Finder",
       description:
-        "Track your RNG advance in Pokémon Diamond, Pearl, Platinum, HeartGold, and SoulSilver with Chatot pitches or Pokégear calls. In Diamond, Pearl, and Platinum, you can also find your seed with the Friendship Checker.",
+        "Find your seed and track your RNG advances in Pokémon Diamond, Pearl, Platinum, HeartGold, and SoulSilver using Chatot pitches, Pokégear calls, and the Friendship Checker.",
       slug: "/chatot-pitch-finder/",
       isRoughDraft: false,
       orderPriority: 2,

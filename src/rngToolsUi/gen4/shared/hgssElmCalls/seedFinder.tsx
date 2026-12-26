@@ -37,6 +37,7 @@ export const HgssElmCallSeedFinder = () => {
     const results = await getSeedTime4WithMarkers({
       ...opts,
       includeCoinFlips: false,
+      includeChatterPitches: false,
       includeElmCalls: true,
       roamers: getGen4Roamers(setup),
     });

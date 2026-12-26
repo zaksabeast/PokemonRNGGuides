@@ -1,16 +1,39 @@
+import React from "react";
 import { match } from "ts-pattern";
 import { Flex } from "~/components";
 import { FormCard, RadioField, type RadioOption } from "~/components/form";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
-import { ChatterFilterBase } from "./shared/chatterFilter";
+import { ChatterAdvanceFinder } from "./shared/chatterFilter";
+import { ChatterSeedFinder } from "./shared/chatterSeedFinder";
 import { FriendshipCheckerSeedFinder } from "./shared/friendshipChecker/seedFinder";
 import { HgssElmCallAdvanceFilterBase } from "./shared/hgssElmCalls/advanceFilter";
+import { gen4MarkersAtom, setGen4MarkersAtom } from "./shared/state/markers";
 import { gen4TargetAtom } from "./shared/state/target";
-import { atom, useAtom, useAtomValue } from "jotai";
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai";
 
-type FilterMode = "chatot" | "elm" | "friendshipChecker";
+type FilterMode = "chatot" | "elm" | "friendshipChecker" | "chatotSeed";
 
 const filterModeAtom = atom<FilterMode>("chatot");
+
+const StandaloneChatterAdvanceFinder = () => {
+  const target = useAtomValue(gen4TargetAtom);
+  const { chatterPitches } = useAtomValue(gen4MarkersAtom);
+  const setMarkers = useSetAtom(setGen4MarkersAtom);
+
+  // Kept from the first render because a new initial value resets the form while pitches are being added.
+  const [initialMaxAdvance] = React.useState(chatterPitches.length + 10);
+
+  return (
+    <ChatterAdvanceFinder
+      seed={target?.seedTime.seed}
+      initialMaxAdvance={initialMaxAdvance}
+      heardPitches={chatterPitches}
+      setHeardPitches={(chatterPitches) => setMarkers({ chatterPitches })}
+      mode="standalone"
+      submitTrackerId="standalone_chatter_filter"
+    />
+  );
+};
 
 export const StandaloneGen4AdvanceFilter = () => {
   const t = useActiveRouteTranslations();
@@ -18,19 +41,14 @@ export const StandaloneGen4AdvanceFilter = () => {
   const target = useAtomValue(gen4TargetAtom);
 
   const filterModeOptions: RadioOption<FilterMode>[] = [
-    { label: t["Chatot Pitches"], value: "chatot" },
+    { label: t["Chatot Advance Finder"], value: "chatot" },
     { label: t["Pokégear Calls"], value: "elm" },
     { label: t["Friendship Checker"], value: "friendshipChecker" },
+    { label: t["Chatot Seed Finder"], value: "chatotSeed" },
   ];
 
   const filter = match(filterMode)
-    .with("chatot", () => (
-      <ChatterFilterBase
-        seed={target?.seedTime.seed}
-        mode="standalone"
-        submitTrackerId="standalone_chatter_filter"
-      />
-    ))
+    .with("chatot", () => <StandaloneChatterAdvanceFinder />)
     .with("elm", () => (
       <HgssElmCallAdvanceFilterBase
         seed={target?.seedTime.seed}
@@ -40,6 +58,7 @@ export const StandaloneGen4AdvanceFilter = () => {
       />
     ))
     .with("friendshipChecker", () => <FriendshipCheckerSeedFinder />)
+    .with("chatotSeed", () => <ChatterSeedFinder />)
     .exhaustive();
 
   return (

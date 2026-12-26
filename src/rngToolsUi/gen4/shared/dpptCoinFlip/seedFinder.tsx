@@ -35,6 +35,7 @@ export const DpptCoinFlipSeedFinder = () => {
       ...opts,
       includeCoinFlips: true,
       includeElmCalls: false,
+      includeChatterPitches: false,
     });
     setFilterItemCount(opts.filterItemCount);
     setAllResults(results);

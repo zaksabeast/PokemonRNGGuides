@@ -25,6 +25,7 @@ type Props<T extends { advance: number }> = {
   seed?: number | null;
   targetAdvance?: number | null;
   minAdvance?: number;
+  initialMaxAdvance?: number;
   generate: (opts: AdvanceRangeOpts) => Promise<T[]>;
   filter: string | readonly unknown[];
   findMatches: (results: AdvanceFilterResult<T>[]) => IndexRange[];
@@ -36,6 +37,7 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
   seed: maybeSeed,
   targetAdvance: maybeTargetAdvance,
   minAdvance = 0,
+  initialMaxAdvance,
   generate,
   filter,
   findMatches,
@@ -88,6 +90,7 @@ export const useAdvanceFilterResults = <T extends { advance: number }>({
     seed,
     targetAdvance,
     minAdvance,
+    initialMaxAdvance,
   );
   const hasResults = results.length > 0;
 

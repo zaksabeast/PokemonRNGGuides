@@ -1,5 +1,4 @@
 import React from "react";
-import { match } from "ts-pattern";
 import Chatter900 from "~/assets/chatter-900.wav";
 import {
   getSharedAudioContext,
@@ -20,6 +19,7 @@ import { SequenceButtons } from "./advanceFilter/sequenceButtons";
 import { useActiveRouteTranslations } from "~/hooks/useActiveRoute";
 import { findSubArrayIndices } from "~/utils/findIndexBy";
 import {
+  getErrorMessage,
   LooseAdvanceFilterFormState,
   renderAdvanceFilterStatus,
   type AdvanceFilterBaseProps,
@@ -27,6 +27,11 @@ import {
 } from "./advanceFilter/utils";
 import { AdvanceFilterFields } from "./advanceFilter/fields";
 import { useAdvanceFilterResults } from "./advanceFilter/useAdvanceFilterResults";
+import {
+  isMiniPitch,
+  isMiniPitchEqualToChatter,
+  type MiniPitch,
+} from "./chatterPitch";
 
 const loadAudioBuffer = async (
   ctx: AudioContext,
@@ -117,7 +122,7 @@ const useChatterAudio = () => {
   return { playChatter: play };
 };
 
-const ChatterSounds = () => {
+export const ChatterSounds = () => {
   const t = useActiveRouteTranslations();
   const { playChatter } = useChatterAudio();
 
@@ -187,68 +192,40 @@ const getColumns = (t: Translations): ResultColumn<Result>[] => [
   },
 ];
 
-type SimpleChatterPitch = Exclude<ChatterPitch, "MediumLow" | "MediumHigh">;
-type MiniPitch = "L" | "M" | "H";
-
-const isMiniPitch = (char: string): char is MiniPitch =>
-  char === "L" || char === "M" || char === "H";
-
-const MINI_PITCH_MAP = {
-  // eslint-disable-next-line id-length
-  L: "Low",
-  // eslint-disable-next-line id-length
-  M: "Medium",
-  // eslint-disable-next-line id-length
-  H: "High",
-} as const satisfies Record<MiniPitch, SimpleChatterPitch>;
-
-const isMiniPitchEqualToChatter = (
-  { pitch }: Result,
-  mini: MiniPitch,
-): boolean => {
-  const miniPitch = MINI_PITCH_MAP[mini];
-  return match({ pitch, miniPitch })
-    .with({ pitch: "Low", miniPitch: "Low" }, () => true)
-    .with({ pitch: "Medium", miniPitch: "Medium" }, () => true)
-    .with({ pitch: "High", miniPitch: "High" }, () => true)
-    .with({ pitch: "MediumLow", miniPitch: "Medium" }, () => true)
-    .with({ pitch: "MediumHigh", miniPitch: "Medium" }, () => true)
-    .with({ pitch: "MediumLow", miniPitch: "Low" }, () => true)
-    .with({ pitch: "MediumHigh", miniPitch: "High" }, () => true)
-    .otherwise(() => false);
-};
-
 type ChatterFilterButtonsProps = {
   pitches: MiniPitch[];
   setPitches: (pitches: MiniPitch[]) => void;
-  onClickPitch: (pitch: MiniPitch) => void;
+  hasResults: boolean;
+  maxPitches: number;
 };
 
-const ChatterFilterButtons = ({
+export const ChatterFilterButtons = ({
   pitches,
   setPitches,
-  onClickPitch,
+  hasResults,
+  maxPitches,
 }: ChatterFilterButtonsProps) => {
   const t = useActiveRouteTranslations();
+  const addPitch = (pitch: MiniPitch) => setPitches([...pitches, pitch]);
 
   return (
     <FormSection title={t["Filters"]}>
       <SequenceButtons>
         <OutlinedButton
           trackerId="chatter_filter_low"
-          onClick={() => onClickPitch("L")}
+          onClick={() => addPitch("L")}
         >
           Low
         </OutlinedButton>
         <OutlinedButton
           trackerId="chatter_filter_medium"
-          onClick={() => onClickPitch("M")}
+          onClick={() => addPitch("M")}
         >
           Medium
         </OutlinedButton>
         <OutlinedButton
           trackerId="chatter_filter_high"
-          onClick={() => onClickPitch("H")}
+          onClick={() => addPitch("H")}
         >
           High
         </OutlinedButton>
@@ -257,6 +234,12 @@ const ChatterFilterButtons = ({
         label={t["Chatot Pitches"]}
         value={pitches.join("")}
         placeholder="LMH"
+        errorMessage={getErrorMessage({
+          filter: pitches.join(""),
+          hasResults,
+          maxResults: maxPitches,
+          unitName: "Chatot pitches",
+        })}
         onChange={(value) => setPitches(value.split("").filter(isMiniPitch))}
         onClear={() => setPitches([])}
       />
@@ -264,30 +247,42 @@ const ChatterFilterButtons = ({
   );
 };
 
-export const ChatterFilterBase = ({
+type ChatterAdvanceFinderProps = AdvanceFilterBaseProps & {
+  initialMaxAdvance?: number;
+  heardPitches: MiniPitch[];
+  setHeardPitches: (pitches: MiniPitch[]) => void;
+};
+
+export const ChatterAdvanceFinder = ({
   seed,
   targetAdvance,
   minAdvance,
+  initialMaxAdvance,
   submitTrackerId,
   mode,
-}: AdvanceFilterBaseProps) => {
-  const [filter, setFilter] = React.useState<MiniPitch[]>([]);
+  heardPitches,
+  setHeardPitches,
+}: ChatterAdvanceFinderProps) => {
+  const { hasResults, resultCount, hasNoMatches, toolFormProps } =
+    useAdvanceFilterResults({
+      mode,
+      seed,
+      targetAdvance,
+      minAdvance,
+      initialMaxAdvance,
+      generate: (opts) => rngTools.get_chatters(opts),
+      filter: heardPitches,
+      findMatches: (results) => {
+        const pitches = results.map(({ pitch }) => pitch);
 
-  React.useEffect(() => {
-    setFilter([]);
-  }, [seed, targetAdvance]);
-
-  const { hasResults, hasNoMatches, toolFormProps } = useAdvanceFilterResults({
-    mode,
-    seed,
-    targetAdvance,
-    minAdvance,
-    generate: (opts) => rngTools.get_chatters(opts),
-    filter,
-    findMatches: (results) =>
-      findSubArrayIndices(results, filter, isMiniPitchEqualToChatter),
-    mark: "Heard",
-  });
+        return findSubArrayIndices(
+          pitches,
+          heardPitches,
+          isMiniPitchEqualToChatter,
+        );
+      },
+      mark: "Heard",
+    });
 
   return (
     <ToolForm<LooseAdvanceFilterFormState, Result>
@@ -296,11 +291,12 @@ export const ChatterFilterBase = ({
         <>
           <ChatterSounds />
           <ChatterFilterButtons
-            pitches={filter}
-            setPitches={setFilter}
-            onClickPitch={(pitch) => setFilter((prev) => [...prev, pitch])}
+            pitches={heardPitches}
+            setPitches={setHeardPitches}
+            hasResults={hasResults}
+            maxPitches={resultCount}
           />
-          {(hasNoMatches || (filter.length > 0 && !hasResults)) && (
+          {hasNoMatches && (
             <Alert
               showIcon
               type="error"
@@ -315,6 +311,23 @@ export const ChatterFilterBase = ({
     >
       <AdvanceFilterFields mode={mode} targetAdvance={targetAdvance} />
     </ToolForm>
+  );
+};
+
+export const ChatterFilterBase = (props: AdvanceFilterBaseProps) => {
+  const { seed, targetAdvance } = props;
+  const [heardPitches, setHeardPitches] = React.useState<MiniPitch[]>([]);
+
+  React.useEffect(() => {
+    setHeardPitches([]);
+  }, [seed, targetAdvance]);
+
+  return (
+    <ChatterAdvanceFinder
+      {...props}
+      heardPitches={heardPitches}
+      setHeardPitches={setHeardPitches}
+    />
   );
 };
 

@@ -118,10 +118,11 @@ export const getAdvanceFilterInitialValues = (
   seed: number | null,
   targetAdvance: number | null,
   minAdvance: number,
+  maxAdvance: number = (targetAdvance ?? 0) + 10,
 ): LooseAdvanceFilterFormState => ({
   seed,
   minAdvance,
-  maxAdvance: (targetAdvance ?? 0) + 10,
+  maxAdvance,
   targetAdvance: targetAdvance ?? 0,
 });
 
@@ -142,7 +143,7 @@ export const getErrorMessage = ({
   filter: string;
   hasResults: boolean;
   maxResults: number;
-  unitName: "elm calls" | "coin flips";
+  unitName: "elm calls" | "coin flips" | "Chatot pitches";
 }) => {
   if (filter.length === 0) {
     return undefined;

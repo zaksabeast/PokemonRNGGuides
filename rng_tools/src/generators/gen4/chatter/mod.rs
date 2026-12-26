@@ -79,6 +79,38 @@ pub fn get_chatters(opts: &ChatterOpts) -> Vec<ChatterState> {
         .collect()
 }
 
+fn chatter_pitches(seed: u32, count: usize) -> Vec<ChatterPitch> {
+    Pokerng::new(seed)
+        .take(count)
+        .map(|rand| ChatterPitch::from_value(get_pitch(rand >> 16)))
+        .collect()
+}
+
+#[derive(Debug, Tsify, Serialize, Deserialize)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+pub struct ChatterPitchesForSeedsOpts {
+    pub seeds: Vec<u32>,
+    pub count: usize,
+}
+
+#[derive(Debug, PartialEq, Tsify, Serialize, Deserialize)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+pub struct ChatterPitchesResult {
+    pub seed: u32,
+    pub pitches: Vec<ChatterPitch>,
+}
+
+#[wasm_bindgen]
+pub fn chatter_pitches_for_seeds(opts: ChatterPitchesForSeedsOpts) -> Vec<ChatterPitchesResult> {
+    opts.seeds
+        .iter()
+        .map(|&seed| ChatterPitchesResult {
+            seed,
+            pitches: chatter_pitches(seed, opts.count),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use crate::assert_list_eq;
@@ -137,6 +169,41 @@ mod tests {
         };
         let result = get_chatters(&opts);
         let expected = pokefinder!("test_data/initial_advances.txt");
+        assert_list_eq!(result, expected);
+    }
+
+    #[test]
+    fn pitches_for_seeds() {
+        let result = chatter_pitches_for_seeds(ChatterPitchesForSeedsOpts {
+            seeds: vec![0, 0x6073],
+            count: 6,
+        });
+
+        let expected = vec![
+            ChatterPitchesResult {
+                seed: 0,
+                pitches: vec![
+                    ChatterPitch::Low,
+                    ChatterPitch::MediumLow,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Low,
+                ],
+            },
+            ChatterPitchesResult {
+                seed: 0x6073,
+                pitches: vec![
+                    ChatterPitch::MediumLow,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Medium,
+                    ChatterPitch::Low,
+                    ChatterPitch::Medium,
+                ],
+            },
+        ];
+
         assert_list_eq!(result, expected);
     }
 }

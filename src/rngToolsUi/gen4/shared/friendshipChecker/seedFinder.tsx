@@ -45,6 +45,7 @@ const searchSeeds = async (
     ...searchOpts,
     includeCoinFlips: false,
     includeElmCalls: false,
+    includeChatterPitches: false,
   });
 
   return results.map(({ id, seed, seedTime }) => ({ id, seed, seedTime }));

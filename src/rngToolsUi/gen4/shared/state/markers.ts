@@ -1,4 +1,5 @@
 import { atom } from "jotai";
+import type { MiniPitch } from "../chatterPitch";
 import { sanitizeFlips } from "../dpptCoinFlip/utils";
 import { sanitizeElmCalls } from "../hgssElmCalls/utils";
 import type { WithPartyFields } from "../friendshipChecker/partyForm";
@@ -20,6 +21,7 @@ import {
 export type Gen4Markers = {
   coinFlips: string;
   elmCalls: string;
+  chatterPitches: MiniPitch[];
   friendshipCheckerFinder: FriendshipCheckerState<
     SeedTimeSearchRow,
     WithPartyFields<SeedTimeSearchFormState>
@@ -37,6 +39,7 @@ type TaggedGen4Markers = Gen4Markers & {
 const noGen4Markers: Gen4Markers = {
   coinFlips: "",
   elmCalls: "",
+  chatterPitches: [],
   friendshipCheckerFinder: null,
   friendshipCheckerCalibrator: null,
 };
@@ -59,6 +62,7 @@ export const setGen4MarkersAtom = atom(
     set(markersAtom, {
       coinFlips: sanitizeFlips(markers.coinFlips ?? prev.coinFlips),
       elmCalls: sanitizeElmCalls(markers.elmCalls ?? prev.elmCalls),
+      chatterPitches: markers.chatterPitches ?? prev.chatterPitches,
       friendshipCheckerFinder:
         markers.friendshipCheckerFinder === undefined
           ? prev.friendshipCheckerFinder

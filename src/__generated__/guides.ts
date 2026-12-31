@@ -6321,6 +6321,46 @@ export const guides = {
       return file.default;
     }),
   },
+  "/gba-methods-feebas/": {
+    meta: {
+      id: "/gba-methods-feebas/",
+      categories: ["Ruby and Sapphire", "Emerald"],
+      section: "technical_info",
+      guideVariants: null,
+      guideKey: "false-Feebas-Exclusive Methods",
+      isNew: true,
+      title: "Feebas-Exclusive Methods in Emerald",
+      navDrawerTitle: "Feebas-Exclusive Methods",
+      description:
+        "How your fishing spot on Route 119 influences the method of Feebas encounters",
+      slug: "/gba-methods-feebas/",
+      isRoughDraft: false,
+      orderPriority: 4,
+      difficulty: null,
+      hideFromNavDrawer: false,
+      addedOn: "2026-12-30",
+      translation: null,
+      layout: "guide",
+      lastUpdated: "2026-12-31",
+      type: "baseGuide",
+      canonical: "/gba-methods-feebas/",
+      file: "guides/Gen 3/Emerald/GBA Methods Part5 Feebas.mdx",
+      translations: null,
+      guideGroupId:
+        "en:false-Feebas-Exclusive Methods:Emerald|Ruby and Sapphire",
+      guideVariantLinks: null,
+      displayAttributes: [],
+    },
+    Guide: React.lazy(
+      () => import("~/../guides/Gen 3/Emerald/GBA Methods Part5 Feebas.mdx"),
+    ),
+    getRawFile: memoize(async () => {
+      const file = await import(
+        "~/../guides/Gen 3/Emerald/GBA Methods Part5 Feebas.mdx?raw"
+      );
+      return file.default;
+    }),
+  },
   "/gba-methods-lead-impact/": {
     meta: {
       id: "/gba-methods-lead-impact/",
@@ -20655,6 +20695,7 @@ export const guideSlugs = [
   "/gamecube/",
   "/gba-methods-3-5/",
   "/gba-methods-audio/",
+  "/gba-methods-feebas/",
   "/gba-methods-lead-impact/",
   "/gba-methods/",
   "/gba-overview/",

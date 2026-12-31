@@ -68,6 +68,12 @@ On some tiles, this happens up to **3 times** before the game chooses Feebas's l
 > [!NOTE]
 > The game divides Route 119 into 3 sections and stores the number of fishable tiles in each section. It only needs to count tiles in the section you're fishing in. This is why a tile farther south can take fewer cycles to check.
 
+Suppose the 50% check passes on both advances 997 and 1,000. Starting the encounter on advance 997 with 3 VBlanks during the tile check puts the RNG in exactly the same state as starting on advance 1,000 with 0 VBlanks. In both cases, the game uses advance 1,001 to choose Feebas's level and generates the same Feebas if no further VBlanks occur. 
+
+If the 50% check is not the same for both advances, then the results are different.
+
+RNG manipulation tools that don't consider VBlank during the Feebas tile check return valid results only 50% of the time. 
+
 ## Impact on method likelihood
 
 Your fishing spot affects the likelihood of getting Wild-1, Wild-2, or Wild-4 encounters. Within a section of Route 119, the farther the game has to count, the more cycles the tile check takes. This usually leaves less time to generate Feebas before the next VBlank.

@@ -68,6 +68,12 @@ On some tiles, this happens up to **3 times** before the game chooses Feebas's l
 > [!NOTE]
 > The game divides Route 119 into 3 sections and stores the number of fishable tiles in each section. It only needs to count tiles in the section you're fishing in. This is why a tile farther south can take fewer cycles to check.
 
+![Route 119 grid with the orange circle one row below and eight tiles left of the red circle.](/images/Emerald/FeebasTileCycles.png)
+
+The **red** tile 131 at (32, 45) takes the most cycles to check (~757K). The **orange** tile 133 at (24, 46) is in the first row of the next section and takes the fewest (~26K).
+
+## Why ignoring VBlanks often works  
+
 Suppose the 50% check passes on both advances 997 and 1,000. Starting the encounter on advance 997 with 3 VBlanks during the tile check puts the RNG in exactly the same state as starting on advance 1,000 with 0 VBlanks. In both cases, the game uses advance 1,001 to choose Feebas's level and generates the same Feebas if no further VBlanks occur. 
 
 If the 50% check is not the same for both advances, then the results are different.

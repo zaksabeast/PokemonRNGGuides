@@ -12,7 +12,8 @@ addedOn: "2026-12-30"
 ---
 
 <Gist>
-  Gist: How your fishing spot on Route 119 influences the method of Feebas encounters.
+  Gist: How your fishing spot on Route 119 influences the method of Feebas
+  encounters.
 </Gist>
 
 ## Prerequisite
@@ -27,11 +28,20 @@ To identify your fishing spot, the game scans your section of the route from lef
 
 ## Impact on generated Pokémon
 
-For regular wild encounters on other routes, the earliest point at which a VBlank can occur is during PID rerolls because there isn't enough work before that to reach the 280,896 cycles required for a VBlank.
+For regular wild encounters on other routes, the earliest point at which a VBlank can occur is during PID generation because there isn't enough work before that to reach the 280,896 cycles required for a VBlank.
 
-When fishing on Route 119, thanks to the extra cycles for the Feebas tile check, we can trigger a VBlank before PID rerolls.
+| Step                       | Method           |
+| -------------------------- | ---------------- |
+| Choose level               | Impossible       |
+| Choose nature              | Impossible       |
+| Generate valid PID         | Wild-3 or Wild-5 |
+| Generate Def, Atk, HP IVs  | Wild-4           |
+| Generate SpD, SpA, Spe IVs | Wild-2           |
+| After generating IVs       | Wild-1           |
 
-For example, when we fish on tile 349, the Feebas tile check takes ~225K cycles, which causes a VBlank to occur when the game chooses the level.
+When fishing on Route 119, thanks to the extra cycles for the Feebas tile check, the VBlank can be triggered before PID generation.
+
+For example, when fishing on tile 349, the Feebas tile check takes ~225K cycles, which causes a VBlank to occur when the game chooses the level.
 
 | Step                      | Cycles | Total Cycles   |
 | ------------------------- | ------ | -------------- |
@@ -42,7 +52,7 @@ For example, when we fish on tile 349, the Feebas tile check takes ~225K cycles,
 | 5- Generate valid PID     | ...    | ...            |
 | 6- Generate IVs           | ...    | ...            |
 
-By fishing on a tile closer to the top-left corner (ex: tile 338 at ~221K cycles), we can make the VBlank occur when the game chooses the nature instead.
+By fishing on a tile closer to the top-left corner (ex: tile 338 at ~221K cycles), the VBlank can occur when the game chooses the nature instead.
 
 | Step                     | Cycles | Total Cycles   |
 | ------------------------ | ------ | -------------- |
@@ -55,9 +65,9 @@ By fishing on a tile closer to the top-left corner (ex: tile 338 at ~221K cycles
 
 Those two encounters will result in different Pokémon.
 
-Assuming no more VBlanks occur, the resulting PID and IVs will be identical to those of a Wild-1 Pokémon generated on a different RNG advance.
+Depending on the specific fishing spot on Route 119, the VBlank can occur at any possible step: right before Synchronize check, Cute Charm check, Hustle check, etc. This applies to both Feebas and non-Feebas encounters (ex: Carvanha) because the Feebas tile check is always performed.
 
-However, the combination of PID, IVs, and level might only be possible if a VBlank occurs before PID rerolls.
+Assuming no more VBlanks occur, the resulting PID and IVs will be identical to those of a Wild-1 Pokémon generated on a different RNG advance. However, the combination of PID, IVs, and level might only be possible if a VBlank occurs before PID generation.
 
 ## Multiple VBlanks
 
@@ -72,13 +82,13 @@ On some tiles, this happens up to **3 times** before the game chooses Feebas's l
 
 The **red** tile 131 at (32, 45) takes the most cycles to check (~757K). The **orange** tile 133 at (24, 46) is in the first row of the next section and takes the fewest (~26K).
 
-## Why ignoring VBlanks often works  
+## Why ignoring VBlanks often works
 
-Suppose the 50% check passes on both advances 997 and 1,000. Starting the encounter on advance 997 with 3 VBlanks during the tile check puts the RNG in exactly the same state as starting on advance 1,000 with 0 VBlanks. In both cases, the game uses advance 1,001 to choose Feebas's level and generates the same Feebas if no further VBlanks occur. 
+Suppose the 50% check passes on both advances 997 and 1,000. Starting the encounter on advance 997 with 3 VBlanks during the tile check puts the RNG in exactly the same state as starting on advance 1,000 with 0 VBlanks. In both cases, the game uses advance 1,001 to choose Feebas's level and generates the same Feebas if no further VBlanks occur.
 
 If the 50% check is not the same for both advances, then the results are different.
 
-RNG manipulation tools that don't consider VBlank during the Feebas tile check return valid results only 50% of the time. 
+RNG manipulation tools that don't consider VBlank during the Feebas tile check return valid results only 50% of the time.
 
 ## Impact on method likelihood
 

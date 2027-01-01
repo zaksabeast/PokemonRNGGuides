@@ -1,0 +1,112 @@
+---
+title: "Feebas-Exclusive Methods in Emerald"
+navDrawerTitle: "Feebas-Exclusive Methods"
+description: "How your fishing spot on Route 119 influences the method of Feebas encounters"
+slug: "gba-methods-feebas"
+category:
+  - "Ruby and Sapphire"
+  - "Emerald"
+section: "technical_info"
+orderPriority: 4
+addedOn: "2026-12-30"
+---
+
+<Gist>
+  Gist: How your fishing spot on Route 119 influences the method of Feebas
+  encounters.
+</Gist>
+
+## Prerequisite
+
+Read [Methods 3-5](/gba-methods-3-5) first.
+
+## How the Feebas tile check works
+
+In Pokémon Emerald, each fishing encounter on Route 119 starts with a 50% check. If it passes, the game checks whether **your fishing spot** is one of your 6 Feebas spots. If both checks pass, you encounter Feebas.
+
+To identify your fishing spot, the game scans your section of the route from left to right, one row at a time, counting fishable tiles. Each tile it examines takes ~413 cycles. The farther it scans, the longer the check takes.
+
+## Impact on generated Pokémon
+
+For regular wild encounters on other routes, the earliest point at which a VBlank can occur is during PID generation because there isn't enough work before that to reach the 280,896 cycles required for a VBlank.
+
+| Step                       | Method           |
+| -------------------------- | ---------------- |
+| Choose level               | Impossible       |
+| Choose nature              | Impossible       |
+| Generate valid PID         | Wild-3 or Wild-5 |
+| Generate Def, Atk, HP IVs  | Wild-4           |
+| Generate SpD, SpA, Spe IVs | Wild-2           |
+| After generating IVs       | Wild-1           |
+
+When fishing on Route 119, thanks to the extra cycles for the Feebas tile check, the VBlank can be triggered before PID generation.
+
+For example, when fishing on tile 349, the Feebas tile check takes ~225K cycles, which causes a VBlank to occur when the game chooses the level.
+
+| Step                      | Cycles | Total Cycles   |
+| ------------------------- | ------ | -------------- |
+| 1- Update audio & visuals | + 50K  | 50K            |
+| 2- Feebas tile check      | + 225K | 275K           |
+| 3- Choose level           | + 10K  | 285K (VBlank!) |
+| 4- Choose nature          | ...    | ...            |
+| 5- Generate valid PID     | ...    | ...            |
+| 6- Generate IVs           | ...    | ...            |
+
+By fishing on a tile closer to the top-left corner (ex: tile 338 at ~221K cycles), the VBlank can occur when the game chooses the nature instead.
+
+| Step                     | Cycles | Total Cycles   |
+| ------------------------ | ------ | -------------- |
+| 1- Update audio & visual | + 50K  | 50K            |
+| 2- Feebas tile check     | + 215K | 265K           |
+| 3- Choose level          | + 10K  | 275K           |
+| 4- Choose nature         | + 8K   | 283K (VBlank!) |
+| 5- Generate valid PID    | ...    | ...            |
+| 6- Generate IVs          | ...    | ...            |
+
+Those two encounters will result in different Pokémon.
+
+Depending on the specific fishing spot on Route 119, the VBlank can occur at any possible step: right before Synchronize check, Cute Charm check, Hustle check, etc. This applies to both Feebas and non-Feebas encounters (ex: Carvanha) because the Feebas tile check is always performed.
+
+Assuming no more VBlanks occur, the resulting PID and IVs will be identical to those of a Wild-1 Pokémon generated on a different RNG advance. However, the combination of PID, IVs, and level might only be possible if a VBlank occurs before PID generation.
+
+## Multiple VBlanks
+
+A VBlank occurs every 280,896 cycles. If the game is still counting tiles when a VBlank occurs, it pauses the count, advances the RNG by 1, then updates audio and visuals. Afterwards, it resumes counting where it left off.
+
+On some tiles, this happens up to **3 times** before the game chooses Feebas's level.
+
+> [!NOTE]
+> The game divides Route 119 into 3 sections and stores the number of fishable tiles in each section. It only needs to count tiles in the section you're fishing in. This is why a tile farther south can take fewer cycles to check.
+
+![Route 119 grid with the orange circle one row below and eight tiles left of the red circle.](/images/Emerald/FeebasTileCycles.png)
+
+The **red** tile 131 at (32, 45) takes the most cycles to check (~757K). The **orange** tile 133 at (24, 46) is in the first row of the next section and takes the fewest (~26K).
+
+## Why ignoring VBlanks often works
+
+Suppose the 50% check passes on both advances 997 and 1,000. Starting the encounter on advance 997 with 3 VBlanks during the tile check puts the RNG in exactly the same state as starting on advance 1,000 with 0 VBlanks. In both cases, the game uses advance 1,001 to choose Feebas's level and generates the same Feebas if no further VBlanks occur.
+
+If the 50% check is not the same for both advances, then the results are different.
+
+RNG manipulation tools that don't consider VBlank during the Feebas tile check return valid results only 50% of the time.
+
+## Impact on method likelihood
+
+Your fishing spot affects the likelihood of getting Wild-1, Wild-2, or Wild-4 encounters. Within a section of Route 119, the farther the game has to count, the more cycles the tile check takes. This usually leaves less time to generate Feebas before the next VBlank.
+
+However, if the check takes long enough for a VBlank to occur, the cycle counter resets to 0 while the game is still counting tiles. A longer check can therefore leave **more time before the next VBlank**, making Wild-1 more likely.
+
+For example, suppose the game starts the check at ~80K cycles on either of these two Feebas tiles.
+
+| Tile ID | Cycles to check the tile | Cycle counter after the check | Cycles until the next VBlank |
+| ------- | ------------------------ | ----------------------------- | ---------------------------- |
+| 302     | ~157K                    | ~237K                         | ~44K                         |
+| 333     | ~207K                    | ~56K (after 1 VBlank)         | ~225K                        |
+
+On tile 302, the game finishes counting with ~44K cycles left. This makes Wild-4 very likely.
+
+On tile 333, a VBlank occurs with ~6K cycles of counting left. If updating audio and visuals takes ~50K cycles, the game finishes counting at ~56K cycles into the new frame. This makes Wild-1 very likely.
+
+## Credits
+
+- RainingChain for the article.
